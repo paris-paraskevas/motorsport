@@ -136,6 +136,12 @@ describe('seriesOverview', () => {
     expect(unseasoned).not.toContain('round-1/');
   });
 
+  it('names the season as the series does where its family says so, and by its year otherwise', () => {
+    expect(seriesOverview({ ...f1, seasonLabel: 'Season 12 · 2025–26' }).body).toContain('<h1>Formula 1</h1><p>Season 12 · 2025–26 · 3 rounds · 1 run · ');
+    expect(seriesOverview({ ...f1, seasonLabel: 'A <b>season</b>' }).body).toContain('<p>A &lt;b&gt;season&lt;/b&gt; · 3 rounds · 1 run · ');
+    expect(body).toContain('<h1>Formula 1</h1><p>2026 season · 3 rounds · 1 run · ');
+  });
+
   it('shows the top ten drivers with bars against the leader and race wins, and every constructor', () => {
     // The count opens the Standings page (O16).
     expect(body).toContain('<h2>Drivers</h2><p><a href="/series/f1/standings/">All 12 →</a></p>');

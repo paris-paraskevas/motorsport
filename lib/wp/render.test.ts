@@ -940,6 +940,20 @@ describe('calendarMonthPages', () => {
     expect(october.body).toContain('<span>30 October – 1 November</span>');
   });
 
+  // 24 October 2026 is a Saturday and 26 October a Monday: a race moved to the Monday, as IndyCar's Nashville was.
+  it('keeps a round that ends on a Monday with the weekend it began in, its band running on into the Monday', () => {
+    const calendar = [at('2026-10-24T21:00:00.000Z', 'Qualifying'), at('2026-10-26T19:00:00.000Z', 'Race')];
+    const moved: SeriesData = { ...f1, calendar, rounds: [{ round: 18, name: 'United States Grand Prix', startDate: '2026-10-24', endDate: '2026-10-26', venue: null }] };
+    const body = calendarMonthPages([moved], now)[0].body;
+    expect(body).toContain('<div class="pd-cal-wkend" data-from="2026-10-23" data-to="2026-10-25"><h2 class="pd-cal-wkh"><span>23–25 October</span><small>1 event</small>');
+    expect(body).not.toContain('<div class="pd-cal-wkend" data-from="2026-10-30"');
+    expect(body).toContain('pd-c6 pd-w2 pd-r1" data-s="f1" data-from="2026-10-24" data-to="2026-10-26"');
+    expect(body).toContain('pd-c1 pd-w1 pd-r1" data-s="f1" data-from="2026-10-24" data-to="2026-10-26"');
+    // A round that begins and ends before a Friday of one week keeps that week's weekend, as before.
+    const midweek: SeriesData = { ...f1, calendar: [], rounds: [{ round: 18, name: 'United States Grand Prix', startDate: '2026-10-27', endDate: '2026-10-28', venue: null }] };
+    expect(calendarMonthPages([midweek], now)[0].body).toContain('<div class="pd-cal-wkend" data-from="2026-10-30" data-to="2026-11-01">');
+  });
+
   it("opens a Formula 1 weekend's page from its card, once the season is known (O19)", () => {
     expect(october.body).not.toContain('Weekend page');
     const seasoned = calendarMonthPages([{ ...f1, season: 2026 }], now)[0].body;

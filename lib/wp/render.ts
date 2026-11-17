@@ -843,6 +843,9 @@ export interface SeriesData {
    *  its front matter (overview.md), the teams with their colours and drivers (drivers.json), and the rounds that will
    *  not run (rounds.json cancelledRounds). */
   season?: number;
+  /** The season as the series names it, where its family's pages give one (FamilyKit.pageData): Formula E's
+   *  "Season 12 · 2025–26". Without it the series band reads "2026 season". */
+  seasonLabel?: string;
   about?: string;
   teams?: SeriesTeam[];
   /** With the first dates and the reason (rounds.json originalStartDate, originalEndDate, reason), for the season page's
@@ -919,6 +922,11 @@ export interface FamilyKit {
    *  drivers' top ten beside the constructors, which a series whose standings are kept by class does not fit (family C,
    *  O34). */
   overviewStandings?(d: SeriesData): string;
+  /** The series' data as this family's pages read it, where they read it otherwise than as stored: a round's name
+   *  without the place it carries in brackets, the season as the series names it (seasonLabel). Its Overview, Results,
+   *  Standings, Champions and weekend pages are drawn from what it returns; the Calendar, the series list and the status
+   *  page read the data as stored. */
+  pageData?(d: SeriesData): SeriesData;
 }
 
 export interface SeriesTeam {
@@ -1226,11 +1234,15 @@ function weekendCard({ d, r }: Held): string {
   );
 }
 
-/** The month's race weekends, Friday to Sunday, each round a card: the agenda, which a phone opens. */
+/** The month's race weekends, Friday to Sunday, each round a card: the agenda, which a phone opens. A round sits with
+ *  the weekend its end falls in; one that ends on a Monday to Thursday having begun in an earlier week (a race moved to
+ *  the Monday by rain: IndyCar's Nashville, 18 to 20 July 2026) stays with the weekend it began in. */
 function agenda(first: string, last: string, held: Held[]): string {
   const weekends = new Map<string, Held[]>();
   for (const h of held) {
-    const monday = addDays(h.r.endDate, -weekdayOf(h.r.endDate));
+    const endDay = weekdayOf(h.r.endDate);
+    const endWeek = addDays(h.r.endDate, -endDay);
+    const monday = endDay < 4 && h.r.startDate < endWeek ? addDays(h.r.startDate, -weekdayOf(h.r.startDate)) : endWeek;
     if (addDays(monday, 6) < first || addDays(monday, 4) > last) continue;
     weekends.set(monday, [...(weekends.get(monday) ?? []), h]);
   }

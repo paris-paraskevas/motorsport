@@ -175,10 +175,12 @@ export function tabs(d: SeriesData, on: SeriesTab | null): string {
   return `<nav class="pd-sr-tabs" aria-label="${escapeHtml(d.name)} pages"><div class="pd-sr-tabs-in">${items.join('')}</div></nav>`;
 }
 
-/** The series band: its name, the season in a line, a bar of its rounds, Follow (the theme's script) and Session emails. */
+/** The series band: its name, the season in a line (as the series names it where its family says so, seasonLabel), a
+ *  bar of its rounds, Follow (the theme's script) and Session emails. */
 export function band(d: SeriesData, wins: Map<number, RoundWin>, current: CalendarRound | undefined): string {
   const rounds = d.rounds ?? [];
-  const line = [d.season ? `${escapeHtml(String(d.season))} season` : '', `${rounds.length} rounds`, `${rounds.filter(r => wins.has(r.round)).length} run`].filter(Boolean).join(' · ');
+  const season = d.seasonLabel !== undefined ? escapeHtml(d.seasonLabel) : d.season ? `${escapeHtml(String(d.season))} season` : '';
+  const line = [season, `${rounds.length} rounds`, `${rounds.filter(r => wins.has(r.round)).length} run`].filter(Boolean).join(' · ');
   const next = current ? ` · ${wk(current, `next: round ${current.round}`, `round ${current.round} this weekend`)}` : '';
   const bar = rounds.map(r => `<i${wins.has(r.round) ? ' class="is-done"' : r === current ? ' class="is-now"' : ''}></i>`).join('');
   return (
