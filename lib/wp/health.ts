@@ -52,12 +52,19 @@ export function decideFeed<T>(fresh: Fresh<T>, previous: T | null, usable: (v: T
 /** Whether a fetched season holds fewer rounds or races than the stored one: a short answer the
  *  results registry cannot see, its floor being 1 (jolpi.ca's paging stops at the first failed
  *  page, the F1 sprint list fails on its own, a FOM call is lost). A newer season starting small
- *  is no shrink. A real drop (a race struck out) stays STALE until the stored file is removed. */
+ *  is no shrink: one in a later year, or one in the same year that opens with its round 1 after
+ *  every stored race (Formula E's seasons open in December; its rounds alone, without round 1,
+ *  would be the stored season answering with its latest rounds only). A real drop (a race struck
+ *  out) stays STALE until the stored file is removed. Dates are YYYY-MM-DD, so they compare as text. */
 export function resultsShrank(fresh: ResultRound[], stored: ResultRound[] | null): boolean {
   if (!stored || stored.length === 0) return false;
   const newestYear = (rounds: ResultRound[]) =>
     rounds.reduce((year, r) => (r.date !== null && r.date.slice(0, 4) > year ? r.date.slice(0, 4) : year), '');
   if (newestYear(fresh) > newestYear(stored)) return false;
+  const days = (rounds: ResultRound[]) => rounds.flatMap(r => (r.date !== null ? [r.date] : [])).sort();
+  const [first] = days(fresh);
+  const last = days(stored).pop();
+  if (first !== undefined && last !== undefined && first > last && fresh.some(r => r.round === 1)) return false;
   const races = (rounds: ResultRound[]) => rounds.reduce((n, r) => n + r.sessions.length, 0);
   return fresh.length < stored.length || races(fresh) < races(stored);
 }

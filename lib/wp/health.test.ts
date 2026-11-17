@@ -46,6 +46,22 @@ describe('resultsShrank', () => {
     expect(resultsShrank([round(1, '2027-03-07', 2)], season)).toBe(false);
   });
 
+  // Formula E's season 12 ran from 6 December 2025 to 16 August 2026; season 13 opens on 18 and 19 December 2026
+  // (fiaformulae.com/en/news/1074658), the year season 12 closed.
+  it('takes a season that opens in the year the last one closed, by its round 1 after every stored race', () => {
+    const twelfth = [round(1, '2025-12-06'), round(16, '2026-08-15'), round(17, '2026-08-16')];
+    expect(resultsShrank([round(1, '2026-12-18'), round(2, '2026-12-19')], twelfth)).toBe(false);
+    expect(resultsShrank([round(1, '2026-12-18')], twelfth)).toBe(false);
+  });
+
+  it('still sees a short answer in the stored season’s own year: its latest rounds alone, a round 1 no later than the stored races, or one without a date', () => {
+    const twelfth = [round(1, '2025-12-06'), round(15, '2026-07-26'), round(16, '2026-08-15'), round(17, '2026-08-16')];
+    expect(resultsShrank([round(16, '2026-08-15'), round(17, '2026-08-16')], twelfth.slice(0, 3))).toBe(true);
+    expect(resultsShrank([round(17, '2026-08-16')], twelfth.slice(0, 3))).toBe(true);
+    expect(resultsShrank([round(1, '2025-12-06')], twelfth)).toBe(true);
+    expect(resultsShrank([{ ...round(1, '2026-12-18'), date: null }], twelfth)).toBe(true);
+  });
+
   it("counts races only, never a round's other sessions (O15: every finisher, practice and qualifying stored)", () => {
     const practised = season.map(r => ({ ...r, others: [{ label: 'Practice 1', tables: [] }, { label: 'Qualifying', tables: [] }] }));
     expect(resultsShrank(season, practised)).toBe(false);
