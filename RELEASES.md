@@ -6,7 +6,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 ## 1.0.312 — 2026-11-17
 
-Behind the scenes: on the calendar, IndyCar's Nashville weekend now runs to the Monday its rain-delayed race was held. And a championship whose new season starts in the same year the last one ended, as Formula E's next does in December, will show its new results from the first race.
+Behind the scenes: on the calendar, IndyCar's Nashville weekend now runs to the Monday its rain-delayed race was held. And a championship whose new season starts in the same year the last one ended will show its new results from the first race.
 
 ## 1.0.311 — 2026-11-17
 

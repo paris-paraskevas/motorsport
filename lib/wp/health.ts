@@ -53,8 +53,8 @@ export function decideFeed<T>(fresh: Fresh<T>, previous: T | null, usable: (v: T
  *  results registry cannot see, its floor being 1 (jolpi.ca's paging stops at the first failed
  *  page, the F1 sprint list fails on its own, a FOM call is lost). A newer season starting small
  *  is no shrink: one in a later year, or one in the same year that opens with its round 1 after
- *  every stored race (Formula E's seasons open in December; its rounds alone, without round 1,
- *  would be the stored season answering with its latest rounds only). A real drop (a race struck
+ *  every stored race (Formula E's season 12 opened on 6 December 2025; later rounds without a
+ *  round 1 would be the stored season answering with its latest rounds only). A real drop (a race struck
  *  out) stays STALE until the stored file is removed. Dates are YYYY-MM-DD, so they compare as text. */
 export function resultsShrank(fresh: ResultRound[], stored: ResultRound[] | null): boolean {
   if (!stored || stored.length === 0) return false;
