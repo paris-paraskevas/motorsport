@@ -1094,6 +1094,11 @@
    "date": "2026-11-18",
    "change": "The runbook starts, as one file: docs/RUNBOOK.md, one task a heading, numbered steps, each entry with When, Last done and From (rules.md § 12, whose tag “the runbook, still to be made” now names the file). Its first entries: a publish run on GitHub, a publish from the operator’s computer, a theme’s upload, a season’s end (the champion’s line), a new season (listed, not ready by hand: the year also sits in two code constants and the season chooser is not built) and a change to a file under content/; then the tasks not written yet and the list of what still needs Claude, the operator’s idea of 22 Oct. The file’s name was the open question in O35’s, O36’s and O37’s needsWord; each still owes its own entry there.",
    "word": "the operator, 2026-11-18 (session 73): “Yes, start it”, answering the desk’s “Start the runbook now, as one file (docs/RUNBOOK.md)?”"
+  },
+  {
+   "date": "2026-11-18",
+   "change": "The last step of building Paddock, by the operator: a check that everything works as it should, when the time comes. The operator’s comments follow it, not before; their examples: the limits of the GitHub job, changing data by hand, having articles. Nothing starts now and no slot is written yet. The desk’s readings, to be confirmed when the time comes: the check comes after the last piece in the order is built and before the old stack is deleted; what it covers is listed then, and the before-opening list noted on 18 Nov (IDEAS.md) is part of it.",
+   "word": "the operator, 2026-11-18 (session 73): “when the time comes, the last step of building pt should be checking everything works as it should. then i will have some comments (e.g. what limitations might the gh job have, what if i want to change data by hand? what if i want to have articles, etc.) not for now.”"
   }
  ],
  "phases": {
