@@ -24,6 +24,8 @@ This replaces the per-user memory handoff that lived at `~/.claude/projects/C--D
 
 **Session 73, PR 3 started (18 Nov, 07:50Z).** On the operator's "Start PR 3" the desk started the session "Task 2.c · family C: Standings and Champions" (local_da33cab3-28b2-49de-8bdc-4a31c48eecec, its own worktree from `next` 717b474c, on Opus), briefed from Task 2.c's note, section 3, and told to read the desk's ledger and handoff from the main checkout. It plans in plan mode first; the `others` field, three `historic-team-colors.json` files and the champion note's wording get the operator's word there. Still to come from the operator: the four steps on their own phone for #1203. The desk is told when the session's turn ends.
 
+**Session 73, the operator's phone check of #1203 passed (18 Nov).** The four steps were answered "its ok", "good", "good", "ok": the three findings of 17 Nov are closed. Running: PR 3's session (family C's Standings and Champions), which asks the operator for its plan's approval. Nothing waits at the desk; Las Vegas's runs come from Fri 20 Nov 00:30Z, each on the word.
+
 ### 🔴 Start here — the handoff prompt for the next DESK session (copy it whole)
 
 ```
