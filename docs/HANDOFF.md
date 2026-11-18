@@ -26,6 +26,8 @@ This replaces the per-user memory handoff that lived at `~/.claude/projects/C--D
 
 **Session 73, the operator's phone check of #1203 passed (18 Nov).** The four steps were answered "its ok", "good", "good", "ok": the three findings of 17 Nov are closed. Running: PR 3's session (family C's Standings and Champions), which asks the operator for its plan's approval. Nothing waits at the desk; Las Vegas's runs come from Fri 20 Nov 00:30Z, each on the word.
 
+**Session 73, PR 3's plan approved and its build at its checks (18 Nov, read 09:05Z).** The operator approved the plan in its session at 08:20Z (`C:\Users\ppara\.claude\plans\cozy-rolling-eclipse.md`): the hook `standingsPage` and `championsPage` on `FamilyKit` (family A uses the same hook), the `others` field in `champions.json`, three `historic-team-colors.json` files, FIA WEC's 2026 words. Its worktree (`o34/family-c-standings`, nothing committed or pushed) held 15 files changed and 3 new; by its own messages the pages render as drawn (6 new, 40 changed, Formula 1's 144 identical) and 168 family C and series tests pass. Still to come there, each on the word: "Push and open PR", the review, the merge; then the desk: the theme's upload (0.1.26 if nothing merges first), a publish a family (never `--only /series/`), the compare, the test list read in the signed-in pane. A slip to avoid: a `cd` into another session's worktree inside a Bash command stays for every later call, and the harness then names that worktree the working directory; read a worktree with `git -C <path>` and absolute paths, and confirm `pwd` and the branch before any commit.
+
 ### 🔴 Start here — the handoff prompt for the next DESK session (copy it whole)
 
 ```
