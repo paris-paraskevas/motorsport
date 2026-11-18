@@ -1,0 +1,327 @@
+# The Paddock runbook
+
+Every task that keeps paddock-tracker.com running, as steps a person can follow without an AI (`docs/plan/rules.md`, section 12: "every recurring task is written in a runbook a person can follow"). Started on 18 November 2026 on the operator's word. One task a heading, numbered steps.
+
+Until the programme is done, the desk session follows these same steps, each on the operator's word.
+
+## How to read it
+
+- **When** says what sets a task off.
+- **Last done** says who last followed the steps, when, and what proved it. "Never by hand" means the steps are read from the code and the records: the first person to follow them corrects the entry.
+- A step that quotes a screen quotes words read on that screen. Where a screen has not been seen, the step says so.
+- **From** names where each fact was read. Line numbers are left out because they move; the words quoted can be searched for.
+
+The commands are written for Git Bash, the shell they were proven in, and are run from the repository's folder. `MSYS_NO_PATHCONV=1` in front of a command stops Git Bash from turning a page path such as `/series/wec/` into a Windows folder. The tools: `git`, `gh` (GitHub's command line, signed in) and Node, with `npm ci` run once in the folder.
+
+The entries:
+
+- Publish pages: a run on GitHub
+- Publish pages from this computer
+- Upload a new theme
+- A season's end: the champion's line
+- A new season (not ready by hand)
+- Ship a change to a file under `content/`
+- Not written yet
+- Still needs Claude
+
+## Page paths
+
+A run writes the pages whose address starts with the path it is given, and the pages above them: `/series/wec/` also rewrites `/series/`, the series list.
+
+The paths on the site on 18 November 2026: `/calendar/`, `/series/f1/`, `/series/wec/`, `/series/imsa/` and `/series/gt-world/`. Several are joined by commas: `/calendar/,/series/f1/`.
+
+Not `/series/` alone, not `all` on GitHub, and not a run from this computer without `--only`: each would also create the plain pages of the eleven series whose designs are not built (41 pages on 18 November 2026).
+
+*From: `scripts/wp-publish.mts` (its opening comment and the `--only` checks); `docs/HANDOFF.md`, "Landmines met on 21 Oct"; the dry run of 18 November 2026.*
+
+## Publish pages: a run on GitHub
+
+**When:** a session or a race has ended, or a merged change or a new theme has to reach the pages. The job is kept switched off between runs, so every run is started by hand.
+
+**What it does:** asks every source, keeps the answers on the `paddock-data` branch, and writes the pages under your path. A source that does not answer keeps its last data. A page the job did not write is left alone.
+
+**Last done:** by the desk session on 17 November 2026, twice: runs 44041832119 and 44079846847, both "success". The second took 9 minutes 38 seconds.
+
+1. Look at the clock. The job's timetable has two marks an hour, at 13 and 43 minutes past. Keep well away from both: while the job is switched on, a mark starts a run of its own for `/calendar/` and `/series/f1/`. The job stays on for about a minute.
+2. Switch the job on.
+
+   ```bash
+   gh workflow enable wp-publish.yml
+   ```
+
+3. Wait 35 seconds. A run started in the same second as the switch never gets a job and cannot be cancelled.
+4. Start the run, with your path after `only=`.
+
+   ```bash
+   MSYS_NO_PATHCONV=1 gh workflow run wp-publish.yml --ref next -f mode=publish -f only=/series/wec/
+   ```
+
+5. Read the run's number (`databaseId`) and its state. Repeat until `status` reads `in_progress`.
+
+   ```bash
+   gh run list --workflow wp-publish.yml --limit 1 --json databaseId,status,conclusion
+   ```
+
+6. Switch the job off again, once the run is in progress and not before.
+
+   ```bash
+   gh workflow disable wp-publish.yml
+   ```
+
+7. Wait for the end. The job stops itself at 20 minutes.
+
+   ```bash
+   gh run watch <number>
+   ```
+
+8. Read the run's last publishing line.
+
+   ```bash
+   gh run view <number> --log | grep " P " | tail -1
+   ```
+
+   It ends like this: `paddock-tracker.com: 62 created, 1 updated, 0 unchanged, 0 conflicts, 0 moved, 0 failed, 1 retries after a 429`. A good run has 0 conflicts, 0 moved and 0 failed.
+9. Open one of the pages on the site, signed in: the site is in Coming Soon.
+
+**After several Formula 1 sessions without a run:** add `-f openf1_max=50` to step 4. A run asks OpenF1 about 12 sessions unless told otherwise.
+
+**When it fails:** the job opens a note on GitHub titled "wp-publish is failing". The note names the causes and closes itself at the next good run. A `429` on the `P` lines is WordPress.com refusing GitHub's computers, as on 27 October and 12 November 2026: the run has still stored the data, so follow "Publish pages from this computer".
+
+**On GitHub's own page:** https://github.com/paris-paraskevas/motorsport/actions/workflows/wp-publish.yml lists the runs and reads "This workflow was disabled manually." while the job is off. Read signed out, it shows no button for switching the job on or starting a run. The desk has not seen the signed-in page, so these steps use `gh`.
+
+*From: `.github/workflows/wp-publish.yml` (the `cron` line, the three inputs, `ONLY`, `timeout-minutes`, "Commit the data only when it changed", "Open an issue when publishing fails"); `docs/HANDOFF.md`, "Landmines met on 21 Oct" and "Dispatching the publish workflow in the same second it is enabled"; the log of run 44079846847.*
+
+## Publish pages from this computer
+
+**When:** WordPress.com refuses GitHub's runs with a `429`, or the pages changed with no new data: after a merged change or a theme upload.
+
+**What it does:** writes the pages from the data last stored on `paddock-data`. It asks no source, so the data is as fresh as the last run on GitHub, good or failed.
+
+**Last done:** by the desk session on 18 November 2026, after theme 0.1.25, a path at a time (`docs/HANDOFF.md`, "#1203 on the site"); before that on 27 October and 12 November. The desk ran steps 2 to 5 from its own branch, which holds `next`'s code. Step 3 was run again for this entry on 18 November: 53 pages, exit 0, 15 seconds.
+
+**It needs:** the file `.env.wp` in the repository's folder, with three values: `WP_SITE_URL`, `WP_USER` and `WP_APP_PASSWORD` (an application password made in WordPress for the publisher). Git ignores the file. Its contents are never printed or committed.
+
+1. Bring this folder to `next` as it is on GitHub. The pull also brings the stored data.
+
+   ```bash
+   git switch next
+   ```
+
+   ```bash
+   git pull
+   ```
+
+2. Build the content bundle. The pages read the files under `content/` through it.
+
+   ```bash
+   npx tsx scripts/bundle-content.mts
+   ```
+
+   Its last line reads like `bundled 323 files -> lib\content-bundle.generated.ts (1.85 MB)`.
+3. Dry run first: the pages go to a folder, not to the site.
+
+   ```bash
+   MSYS_NO_PATHCONV=1 npx tsx scripts/wp-publish.mts --from-ref origin/paddock-data --dry-run --out out/wp-pages --only /series/wec/
+   ```
+
+   Its last two lines read like `P dry run: 53 pages written to out/wp-pages; WordPress not called` and `= feeds 42 OK, 0 STALE, 0 MISSING; 53 pages; exit 0`. Git ignores the folder `out/`.
+4. Publish.
+
+   ```bash
+   MSYS_NO_PATHCONV=1 npx tsx --env-file=.env.wp scripts/wp-publish.mts --from-ref origin/paddock-data --only /series/wec/
+   ```
+
+   Its last `P` line reads like the one in "Publish pages: a run on GitHub", step 8: 0 conflicts, 0 moved, 0 failed.
+5. Open one of the pages on the site, signed in.
+
+*From: `scripts/wp-publish.mts` (its opening comment; the summary line in `publish`); `docs/HANDOFF.md`, "#1203 on the site" and "publish from the operator's computer from that stored data"; `.gitignore` (`/out/`, `.env*`); the dry run of 18 November 2026.*
+
+## Upload a new theme
+
+**When:** a merged change brings a new theme number: the `Version:` line of `wp-theme/paddock/style.css` on `next` is higher than the site's.
+
+**Last done:** by the operator on 18 November 2026, theme 0.1.25. The desk has built every zip with step 2's command, and ran it again for this entry into a scratch folder: 33 files. It read the screens of steps 3 and 4 on 18 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
+
+1. With this folder on `next`, up to date, read the two numbers. The repository's:
+
+   ```bash
+   grep -m1 "^Version:" wp-theme/paddock/style.css
+   ```
+
+   The site's:
+
+   ```bash
+   curl -s "https://paddock-tracker.com/wp-content/themes/paddock/style.css?nc=$RANDOM" | grep -m1 "^Version:"
+   ```
+
+2. Build the zip. Git does not keep it.
+
+   ```bash
+   rm -f wp-theme/paddock.zip && /c/Windows/System32/tar.exe -a -c -f wp-theme/paddock.zip -C wp-theme paddock
+   ```
+
+3. In WordPress open "Themes", https://paddock-tracker.com/wp-admin/themes.php, and press "Add Theme". On "Add Themes" press "Upload Theme".
+4. Under "Theme zip file" choose `wp-theme/paddock.zip`, then press "Install Now".
+5. WordPress shows a screen comparing the installed theme with the uploaded one. Press "Replace installed with uploaded". Without it the old theme stays, as at 0.1.10 and 0.1.17.
+6. Run step 1's second command again. It shows the new number.
+7. Publish the pages the change touches: "Publish pages from this computer" when no new data is needed, otherwise "Publish pages: a run on GitHub".
+8. Work through the change's "Test after upload" list in `docs/pull-requests.md`, on a laptop and a phone, Day and Night.
+
+*From: `docs/HANDOFF.md`, "A theme upload can leave the old version active" and "Build the theme zip"; `docs/pull-requests.md`, "Test after upload"; the two WordPress screens, read signed in on 18 November 2026.*
+
+## A season's end: the champion's line
+
+**When:** a series' last round has run and its champion is official.
+
+**What the site reads:** the season's line in `content/series/<slug>/champions.json`, and the season's story in `content/series/<slug>/champion-notes.json`. The series list's card reads "2026 champion: …" from the line, and a series' Champions page lists it with its story (Formula 1's today).
+
+**Last done:** never by hand. The 2026 lines on `next` were written in pull requests by Claude sessions, the facts read on each series' own site. Step 1's command was run on 18 November 2026.
+
+1. List the series whose calendar is over, and what each still lacks.
+
+   ```bash
+   node -e '
+   const fs = require("fs");
+   const today = new Date().toISOString().slice(0, 10);
+   const read = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null);
+   for (const slug of fs.readdirSync("content/series")) {
+     const dir = "content/series/" + slug + "/";
+     const meta = read(dir + "meta.json");
+     const rounds = read(dir + "rounds.json");
+     if (meta === null || rounds === null) continue;
+     const last = rounds.rounds.map((r) => r.endDate || r.startDate).sort().pop();
+     if (last >= today) continue;
+     const line = (read(dir + "champions.json") || []).some((c) => c.year === meta.season);
+     const note = Boolean((read(dir + "champion-notes.json") || {})[meta.season]);
+     console.log(slug, "| last round ended", last, "| line:", line ? "yes" : "NO", "| note:", note ? "yes" : "NO");
+   }'
+   ```
+
+   "Ended" means the last round in `rounds.json` has passed. It does not say the title is official.
+2. Read the champion on the series' own site: the driver or the crew, the team, and the teams' or makes' champion.
+3. In `champions.json` add the season's line, shaped as the line above it in the same file. Formula 3's for 2026: `{"year":2026,"driver":"Ugo Ugochukwu","constructor":"Campos Racing","constructorChampion":"Campos Racing"}`. Formula 1's lines also carry the points, the wins and the runner-up.
+4. In `champion-notes.json` add the season under its year: `clinched` (the race, the place, the date) and `note` (how it was won). Check every claim against the series' own report.
+5. Follow "Ship a change to a file under `content/`".
+6. Publish the series' path if it has pages on the site. Any series' path also rewrites the series list.
+7. Formula 1 only, after its last race: the title race page, by the four steps at the top of `scripts/fetch-title-race.mts`. The operator approves its turning points before they publish.
+
+*From: `scripts/wp-publish.mts` ("the season's champion as champions.json writes it"); `lib/series-content.ts` (`loadCuratedChampions`, `loadChampionNotes`); `scripts/fetch-title-race.mts`; the ledger, O30; the series list as rendered on 18 November 2026.*
+
+## A new season (not ready by hand)
+
+**When:** a series publishes its next season's calendar. One date is on record: Formula E's season 13 opens on 16 January 2027 in Mexico City (`docs/HANDOFF.md`). The other series' first dates of 2027 are not listed here.
+
+**Last done:** never. The WordPress publisher was built during the 2026 season.
+
+**Two things come first, both a developer's work.**
+
+- The year also sits in two lines of code, one year for every series at once: `HEALTH_SEASON` in `lib/standings-health.ts` and `RESULTS_HEALTH_SEASON` in `lib/results-health.ts`. The standings of MotoGP, WorldSBK and GT World and the results of Formula 2, Formula 3, MotoGP, WorldSBK and WRC are asked for that year, whatever each series' own file says.
+- The season chooser on the series pages, set aside on 17 November 2026 to be drawn before the 2027 seasons. What a change of `season` does to a series' 2026 pages has not been tried.
+
+**What holds the year, as read on 18 November 2026.** The first walk will find what this list misses.
+
+| Where | What it holds | Changed |
+|---|---|---|
+| `content/series/<slug>/meta.json` | `season`, the year, and `seasonPage`, the name of the season's Wikipedia page. Formula E's `season` is the year its season ends. | by hand |
+| `content/series/<slug>/rounds.json` | `season`, each round's number, name, first and last day, and the rounds called off (`cancelledRounds`) | by hand |
+| `content/series/<slug>/sessions.json` | `season`, and the session times written by hand, as IndyCar's and NASCAR's practice and qualifying are | by hand |
+| `content/series/imsa/alkamel-rounds.json` | `season`, and each round's file addresses on imsa.results.alkamelcloud.com | by hand |
+| `content/series/wec/fiawec-races.json` | `season`, each round's race number on fiawec.com, and the three classes' numbers | by hand |
+| `content/series/gt-world/event-rounds.json` | `season`, and each round's venue name | by hand |
+| `content/series/wrc/stage-results.json` | `season` | by hand |
+| `lib/standings-health.ts`, `lib/results-health.ts` | the two lines of code above | a code change |
+| Follows from `season` by itself | the pages' addresses (`/series/<slug>/<season>/round-<n>/`), NASCAR's feed folder, Formula E's season number, DTM's results folder | nothing to do |
+
+*From: every `.json` under `content/series/` with `season` at its top, listed on 18 November 2026; `scripts/wp-publish.mts` (`seasonOf`, `runStandingsHealth()`, `runResultsHealth()`, `nascarFamilyB`, `formulaEFamilyB`, `DTM_RESULTS`); `lib/wp/render.ts` (`seasonPath`, `weekendPath`); the ledger's changes of 17 November 2026; `IDEAS.md`, 14 and 18 November 2026.*
+
+## Ship a change to a file under `content/`
+
+**When:** a fact no source carries has changed: a champion's line, a note, a round called off, a timetable written by hand.
+
+**Last done:** never by hand. It is the path every merged change has taken, with a Claude session at the keyboard.
+
+1. Start from `next` as it is on GitHub, on a branch of your own.
+
+   ```bash
+   git switch next
+   ```
+
+   ```bash
+   git pull
+   ```
+
+   ```bash
+   git switch -c content/<what-changes>
+   ```
+
+2. Check the fact against its primary source, then edit the file.
+3. Build the content bundle. Without it the change shows nowhere.
+
+   ```bash
+   npx tsx scripts/bundle-content.mts
+   ```
+
+4. Look at the result: the dry run of "Publish pages from this computer", step 3, with the series' path.
+5. Run the checks. Lint ends with 0 errors and 2 known warnings.
+
+   ```bash
+   npx tsc --noEmit
+   ```
+
+   ```bash
+   npm run lint
+   ```
+
+   ```bash
+   npm test
+   ```
+
+6. Add what every pull request carries: the next free version in `package.json`, an entry in `CHANGELOG.md`, words for readers in `RELEASES.md`, and the pull request's own entry in `docs/pull-requests.md`.
+7. Commit, push the branch and open the pull request into `next`.
+
+   ```bash
+   git push -u origin HEAD
+   ```
+
+   ```bash
+   gh pr create --base next
+   ```
+
+8. After its review, squash-merge it into `next`. Never into `main`.
+9. Publish the series' path.
+
+*From: `CLAUDE.md`, "Laws" and "Landmines"; `docs/pull-requests.md`, its opening lines.*
+
+## Not written yet
+
+Tasks with no entry, and what each waits for.
+
+| Task | Where it stands |
+|---|---|
+| A weekend's story; a mark on a session called off, late or moved | Waits for the control room in WordPress (the ledger, O26). A round called off is a line in `rounds.json` today (`cancelledRounds`). |
+| After each rally: the result from the official sheet | Waits for the rally pages (the ledger, O36), which are done only when this entry is written. |
+| After each Nordschleife race: the result from the official sheet | Waits for the Nordschleife pages (the ledger, O37), which are done only when this entry is written. |
+| A source that stops answering | Nothing by hand: its pages keep the last data. Who is told, and after how many days, is not decided. When the source has changed its pages, the repair is a code change. |
+| The note "wp-publish is failing" | The note's own text names the causes. An entry follows the first one worked through by hand. |
+| A new application password for the publisher | Never by hand: a new one made in WordPress, then saved on GitHub as the secret `WP_APP_PASSWORD` and in `.env.wp`. |
+| After a quiet winter: is the job still on? | GitHub turns a timed job off after 60 days without activity in the repository. It matters once the timetable is back on. |
+| Getting posts back from the weekly copy | Never by hand: the copy is JSON under `backup/` on `paddock-data`, made on Sundays by `wp-backup.yml`. |
+
+*From: `IDEAS.md`, the operator's list of 22 October 2026 and the desk's lines of 18 November 2026; the ledger, O19, O26, O36 and O37; the two workflow files.*
+
+## Still needs Claude
+
+The operator, 22 October 2026: a runbook "with each task that still needs Claude listed and closed one by one".
+
+1. **Every publish run and every theme zip** is made by the desk session, on the operator's word. Closed when the operator has followed the first three entries once, or when the timetable is back on.
+2. **The timetable** is off, and it names `/calendar/` and `/series/f1/` only. Closed by the plan's pass 3: the timetable back on, with each family's paths added.
+3. **The facts no source carries** (a champion, a note, a round called off, a timetable, a team's colour) are read, checked and written into files by Claude sessions. Closed by the control room in WordPress (the ledger, O26), or by "Ship a change to a file under `content/`" followed once by hand.
+4. **The review before a merge** is read by a Sonnet reader. Not decided for the time after.
+5. **A new season** needs two lines of code changed and the season chooser built: see "A new season".
+6. **A source that changes its pages or its key** is a code change, at any time: a developer's work, with or without an AI.
+
+*From: `IDEAS.md`, 22 October 2026; `docs/HANDOFF.md`, "The desk builds nothing"; `.github/workflows/wp-publish.yml` (`ONLY`); `CLAUDE.md`, rule 6 and "Content is rule one"; `docs/HANDOFF.md`, "pass 3".*
+
+## Keeping this file true
+
+An entry is added or corrected in the same pull request as the change that makes it true: "A slot that adds a recurring task is done only when its by-hand path is written" (`docs/plan/rules.md`, section 12).
