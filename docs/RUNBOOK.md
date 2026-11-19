@@ -225,7 +225,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 | `content/series/<slug>/meta.json` | `season`, the year, and `seasonPage`, the name of the season's Wikipedia page. Formula E's `season` is the year its season ends. | by hand |
 | `content/series/<slug>/rounds.json` | `season`, each round's number, name, first and last day, and the rounds called off (`cancelledRounds`) | by hand |
 | `content/series/<slug>/sessions.json` | `season`, and the session times written by hand, as IndyCar's and NASCAR's practice and qualifying are | by hand |
-| `content/series/imsa/alkamel-rounds.json` | `season`, and each round's file addresses on imsa.results.alkamelcloud.com | by hand |
+| `content/series/imsa/alkamel-rounds.json` | `season`, and each round's file addresses on imsa.results.alkamelcloud.com. Since #1205, IMSA's standings also find their points files from its newest round. | by hand |
 | `content/series/wec/fiawec-races.json` | `season`, each round's race number on fiawec.com, and the three classes' numbers | by hand |
 | `content/series/gt-world/event-rounds.json` | `season`, and each round's venue name | by hand |
 | `content/series/wrc/stage-results.json` | `season` | by hand |
