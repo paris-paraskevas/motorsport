@@ -40,7 +40,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **What it does:** asks every source, keeps the answers on the `paddock-data` branch, and writes the pages under your path. A source that does not answer keeps its last data. A page the job did not write is left alone.
 
-**Last done:** by the desk session on 17 November 2026, twice: runs 44041832119 and 44079846847, both "success". The second took 9 minutes 38 seconds.
+**Last done:** by the desk session on 19 November 2026: run 44538750283 for `/series/imsa/`, "success" in 4 minutes 24 seconds, with the job on for 44 seconds. Before that on 17 November 2026, twice: runs 44041832119 and 44079846847, both "success"; the second took 9 minutes 38 seconds.
 
 1. Look at the clock. The job's timetable has two marks an hour, at 13 and 43 minutes past. Keep well away from both: while the job is switched on, a mark starts a run of its own for `/calendar/` and `/series/f1/`. The job stays on for about a minute.
 2. Switch the job on.
@@ -80,8 +80,20 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
    gh run view <number> --log | grep " P " | tail -1
    ```
 
-   It ends like this: `paddock-tracker.com: 62 created, 1 updated, 0 unchanged, 0 conflicts, 0 moved, 0 failed, 1 retries after a 429`. A good run has 0 conflicts, 0 moved and 0 failed.
-9. Open one of the pages on the site, signed in: the site is in Coming Soon.
+   It ends like this: `paddock-tracker.com: 62 created, 1 updated, 0 unchanged, 0 conflicts, 0 moved, 0 failed, 1 retries after a 429`. A good run has 0 conflicts, 0 moved and 0 failed. A `429` that passed on a retry is counted there and is not a failure.
+9. Read how the sources answered.
+
+   ```bash
+   gh run view <number> --log | grep " = feeds"
+   ```
+
+   It ends like this: `= feeds 41 OK, 1 STALE, 0 MISSING; 63 pages; exit 0`. A STALE source gave no usable answer and keeps its last data. To see which one:
+
+   ```bash
+   gh run view <number> --log | grep " N " | grep STALE
+   ```
+
+10. Open one of the pages on the site, signed in: the site is in Coming Soon.
 
 **After several Formula 1 sessions without a run:** add `-f openf1_max=50` to step 4. A run asks OpenF1 about 12 sessions unless told otherwise.
 
@@ -215,7 +227,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **Two things come first, both a developer's work.**
 
-- The year also sits in two lines of code, one year for every series at once: `HEALTH_SEASON` in `lib/standings-health.ts` and `RESULTS_HEALTH_SEASON` in `lib/results-health.ts`. The standings of MotoGP, WorldSBK and GT World and the results of Formula 2, Formula 3, MotoGP, WorldSBK and WRC are asked for that year, whatever each series' own file says.
+- The year also sits in the code. Two lines hold one year for every series at once: `HEALTH_SEASON` in `lib/standings-health.ts` and `RESULTS_HEALTH_SEASON` in `lib/results-health.ts`. The standings of MotoGP, WorldSBK and GT World and the results of Formula 2, Formula 3, MotoGP, WorldSBK and WRC are asked for that year, whatever each series' own file says. And eight fetcher files name 2026 themselves, as a season's address or as a default: `lib/standings/dtm.ts`, `lib/standings/gt-world.ts`, `lib/standings/nascar-cup.ts`, `lib/standings/wrc.ts`, `lib/results/indycar.ts` (with each event's date), `lib/results/nascar-cup.ts`, `lib/results/nls.ts` and `lib/results/wrc.ts`.
 - The season chooser on the series pages, set aside on 17 November 2026 to be drawn before the 2027 seasons. What a change of `season` does to a series' 2026 pages has not been tried.
 
 **What holds the year, as read on 18 November 2026.** The first walk will find what this list misses.
@@ -229,16 +241,16 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 | `content/series/wec/fiawec-races.json` | `season`, each round's race number on fiawec.com, and the three classes' numbers | by hand |
 | `content/series/gt-world/event-rounds.json` | `season`, and each round's venue name | by hand |
 | `content/series/wrc/stage-results.json` | `season` | by hand |
-| `lib/standings-health.ts`, `lib/results-health.ts` | the two lines of code above | a code change |
+| `lib/standings-health.ts`, `lib/results-health.ts` and the eight fetcher files above | the year in the code | a code change |
 | Follows from `season` by itself | the pages' addresses (`/series/<slug>/<season>/round-<n>/`), NASCAR's feed folder, Formula E's season number, DTM's results folder | nothing to do |
 
-*From: every `.json` under `content/series/` with `season` at its top, listed on 18 November 2026; `scripts/wp-publish.mts` (`seasonOf`, `runStandingsHealth()`, `runResultsHealth()`, `nascarFamilyB`, `formulaEFamilyB`, `DTM_RESULTS`); `lib/wp/render.ts` (`seasonPath`, `weekendPath`); the ledger's changes of 17 November 2026; `IDEAS.md`, 14 and 18 November 2026.*
+*From: every `.json` under `content/series/` with `season` at its top, listed on 18 November 2026; `scripts/wp-publish.mts` (`seasonOf`, `runStandingsHealth()`, `runResultsHealth()`, `nascarFamilyB`, `formulaEFamilyB`, `DTM_RESULTS`); `lib/wp/render.ts` (`seasonPath`, `weekendPath`); the ledger's changes of 17 November 2026; `IDEAS.md`, 14 and 18 November 2026; the fetchers under `lib/standings/` and `lib/results/`, searched for 2026 on 19 November 2026.*
 
 ## Ship a change to a file under `content/`
 
 **When:** a fact no source carries has changed: a champion's line, a note, a round called off, a timetable written by hand.
 
-**Last done:** never by hand. It is the path every merged change has taken, with a Claude session at the keyboard.
+**Last done:** never by hand. It is the path every merged change has taken, with a Claude session at the keyboard. Step 5's three checks were run as written on 19 November 2026, on `next`'s code: all three passed.
 
 1. Start from `next` as it is on GitHub, on a branch of your own.
 
@@ -317,7 +329,7 @@ The operator, 22 October 2026: a runbook "with each task that still needs Claude
 2. **The timetable** is off, and it names `/calendar/` and `/series/f1/` only. Closed by the plan's pass 3: the timetable back on, with each family's paths added.
 3. **The facts no source carries** (a champion, a note, a round called off, a timetable, a team's colour) are read, checked and written into files by Claude sessions. Closed by the control room in WordPress (the ledger, O26), or by "Ship a change to a file under `content/`" followed once by hand.
 4. **The review before a merge** is read by a Sonnet reader. Not decided for the time after.
-5. **A new season** needs two lines of code changed and the season chooser built: see "A new season".
+5. **A new season** needs the year changed in ten files of code and the season chooser built: see "A new season".
 6. **A source that changes its pages or its key** is a code change, at any time: a developer's work, with or without an AI.
 
 *From: `IDEAS.md`, 22 October 2026; `docs/HANDOFF.md`, "The desk builds nothing"; `.github/workflows/wp-publish.yml` (`ONLY`); `CLAUDE.md`, rule 6 and "Content is rule one"; `docs/HANDOFF.md`, "pass 3".*
