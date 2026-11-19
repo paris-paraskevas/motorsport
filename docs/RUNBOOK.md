@@ -152,7 +152,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **When:** a merged change brings a new theme number: the `Version:` line of `wp-theme/paddock/style.css` on `next` is higher than the site's.
 
-**Last done:** by the operator on 18 November 2026, theme 0.1.25. The desk has built every zip with step 2's command, and ran it again for this entry into a scratch folder: 33 files. It read the screens of steps 3 and 4 on 18 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
+**Last done:** by the operator on 18 November 2026, theme 0.1.25. Steps 1 and 2 were run as written by the desk session on 19 November 2026, for theme 0.1.26: a zip of 33 files, identical to the theme folder. The desk read the screens of steps 3, 4 and 6 on 18 and 19 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
 
 1. With this folder on `next`, up to date, read the two numbers. The repository's:
 
@@ -175,7 +175,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 3. In WordPress open "Themes", https://paddock-tracker.com/wp-admin/themes.php, and press "Add Theme". On "Add Themes" press "Upload Theme".
 4. Under "Theme zip file" choose `wp-theme/paddock.zip`, then press "Install Now".
 5. WordPress shows a screen comparing the installed theme with the uploaded one. Press "Replace installed with uploaded". Without it the old theme stays, as at 0.1.10 and 0.1.17.
-6. Run step 1's second command again. It shows the new number.
+6. Run step 1's second command again. It shows the new number. So does WordPress: https://paddock-tracker.com/wp-admin/themes.php?theme=paddock opens Paddock's details, which read "Active Theme" and "Version:" with the number.
 7. Publish the pages the change touches: "Publish pages from this computer" when no new data is needed, otherwise "Publish pages: a run on GitHub".
 8. Work through the change's "Test after upload" list in `docs/pull-requests.md`, on a laptop and a phone, Day and Night.
 
