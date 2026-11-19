@@ -109,7 +109,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **What it does:** writes the pages from the data last stored on `paddock-data`. It asks no source, so the data is as fresh as the last run on GitHub, good or failed.
 
-**Last done:** by the desk session on 18 November 2026, after theme 0.1.25, a path at a time (`docs/HANDOFF.md`, "#1203 on the site"); before that on 27 October and 12 November. The desk ran steps 2 to 5 from its own branch, which holds `next`'s code. Step 3 was run again for this entry on 18 November: 53 pages, exit 0, 15 seconds.
+**Last done:** by the desk session on 19 November 2026, after theme 0.1.26: three runs, a path each (`/series/wec/`, `/series/imsa/`, `/series/gt-world/`), 6 pages created and 39 updated, none failed, each run under a minute. Before that on 18 November 2026 after theme 0.1.25 (`docs/HANDOFF.md`, "#1203 on the site"), and on 27 October and 12 November. The desk runs steps 2 to 5 from its own branch, which holds `next`'s code.
 
 **It needs:** the file `.env.wp` in the repository's folder, with three values: `WP_SITE_URL`, `WP_USER` and `WP_APP_PASSWORD` (an application password made in WordPress for the publisher). Git ignores the file. Its contents are never printed or committed.
 
