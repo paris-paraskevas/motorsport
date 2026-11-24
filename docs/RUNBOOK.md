@@ -17,6 +17,7 @@ The entries:
 
 - Publish pages: a run on GitHub
 - Publish pages from this computer
+- The job's timetable for a race weekend
 - Upload a new theme
 - A season's end: the champion's line
 - A new season (not ready by hand)
@@ -37,7 +38,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 ## Publish pages: a run on GitHub
 
-**When:** a session or a race has ended, or a merged change or a new theme has to reach the pages. The job is kept switched off between runs, so every run is started by hand.
+**When:** a session or a race has ended, or a merged change or a new theme has to reach the pages. The job is kept switched off between runs, so every run is started by hand, unless a race weekend has been given to the timetable (see "The job's timetable for a race weekend").
 
 **What it does:** asks every source, keeps the answers on the `paddock-data` branch, and writes the pages under your path. A source that does not answer keeps its last data. A page the job did not write is left alone.
 
@@ -148,6 +149,59 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 5. Open one of the pages on the site, signed in.
 
 *From: `scripts/wp-publish.mts` (its opening comment; the summary line in `publish`); `docs/HANDOFF.md`, "#1203 on the site" and "publish from the operator's computer from that stored data"; `.gitignore` (`/out/`, `.env*`); the dry run of 18 November 2026.*
+
+## The job's timetable for a race weekend
+
+**When:** the operator gives a weekend's runs to the timetable. First on 24 November 2026, for the weekend of 27 to 29 November: "Timetable, Fri to Sun".
+
+**What it does:** while the job is on, GitHub starts a run at 13 and 43 minutes past each hour, with no one starting it. A timed run asks every source and keeps the answers, as every run does, and writes `/calendar/` and `/series/f1/`. The job's file calls the timetable "best-effort": a run can start late, and a result can take hours to appear.
+
+**Last done:** never. Every run so far was started by hand: 33 runs from 20 October to 22 November 2026, none by the timetable. Set for Friday 27 November 2026, 08:00 in Athens, an hour before that weekend's first session.
+
+1. Switch the job on, about an hour before the weekend's first session.
+
+   ```bash
+   gh workflow enable wp-publish.yml
+   ```
+
+2. Read that it is on. While the job is off the line reads `disabled_manually` (read on 24 November 2026); switched on, GitHub's word is `active` (not yet read on this line).
+
+   ```bash
+   gh workflow list --all | grep "to WordPress"
+   ```
+
+3. Read the first timed run. `[]` means GitHub has started none yet: look again after the next mark.
+
+   ```bash
+   gh run list --workflow wp-publish.yml --event schedule --limit 5 --json databaseId,status,conclusion,createdAt
+   ```
+
+   Then read that run with steps 7 to 9 of "Publish pages: a run on GitHub".
+4. Through the weekend there is nothing to do by hand. To start a run yourself while the timetable is on, use step 4 of "Publish pages: a run on GitHub" alone: its steps 2, 3 and 6 are for a job that is off, and step 6 would switch the timetable off.
+5. After the weekend's last session, read that its result is stored. The line names Formula 1's last stored round and its sessions: the weekend is in once it names that round with `Race`.
+
+   ```bash
+   git fetch -q origin paddock-data && git show origin/paddock-data:f1/results.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).pop();console.log("round "+r.round+" | "+r.name+" | stored: "+[...r.sessions,...(r.others||[])].map(x=>x.label).join(", "))})'
+   ```
+
+   It reads like this: `round 21 | Las Vegas Grand Prix | stored: Race, Practice 2, Practice 3, Qualifying`.
+6. Switch the job off.
+
+   ```bash
+   gh workflow disable wp-publish.yml
+   ```
+
+7. Read that it is off, with step 2's command. Then count the weekend's timed runs, with the weekend's first day in place of the date.
+
+   ```bash
+   gh run list --workflow wp-publish.yml --event schedule --limit 200 --json conclusion,createdAt --jq 'map(select(.createdAt >= "2026-11-27")) | group_by(.conclusion) | map("\(.[0].conclusion): \(length)") | join(", ")'
+   ```
+
+**A change merged while it is on reaches the pages by itself:** a timed run uses the code on `next` as it is at that moment. A family's pages merged during the weekend are not written by the timetable, but the series list, which it does write, links them from the next run on: publish that family's paths at once, or merge after the weekend.
+
+**When it fails:** as for a run started by hand. The note "wp-publish is failing" opens on GitHub and closes itself at the next good run, and the next mark tries again.
+
+*From: `.github/workflows/wp-publish.yml` ("The schedule is best-effort", "a scheduled run has no inputs", "this one runs only from the default", the `cron` line, `ONLY`); GitHub's list of the job's runs on 24 November 2026 (33, every one started by hand); the stored results of Formula 1 on the `paddock-data` branch, 22 November 2026.*
 
 ## Upload a new theme
 
@@ -348,7 +402,7 @@ Tasks with no entry, and what each waits for.
 The operator, 22 October 2026: a runbook "with each task that still needs Claude listed and closed one by one".
 
 1. **Every publish run and every theme zip** is made by the desk session, on the operator's word. Closed when the operator has followed the first three entries once, or when the timetable is back on.
-2. **The timetable** is off, and it names `/calendar/` and `/series/f1/` only. Closed by the plan's pass 3: the timetable back on, with each family's paths added.
+2. **The timetable** is off, and it names `/calendar/` and `/series/f1/` only. Since 24 November 2026 it is switched on for one race weekend at a time, on the operator's word ("The job's timetable for a race weekend"). Closed by the plan's pass 3: the timetable back on for good, with each family's paths added.
 3. **The facts no source carries** (a champion, a note, a round called off, a timetable, a team's colour) are read, checked and written into files by Claude sessions. Closed by the control room in WordPress (the ledger, O26), or by "Ship a change to a file under `content/`" followed once by hand.
 4. **The review before a merge** is read by a Sonnet reader. Not decided for the time after.
 5. **A new season** needs the year changed in ten files of code and the season chooser built: see "A new season".
