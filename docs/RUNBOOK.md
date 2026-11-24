@@ -20,6 +20,7 @@ The entries:
 - Upload a new theme
 - A season's end: the champion's line
 - A new season (not ready by hand)
+- A session that ended with no results
 - Ship a change to a file under `content/`
 - Not written yet
 - Still needs Claude
@@ -152,7 +153,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **When:** a merged change brings a new theme number: the `Version:` line of `wp-theme/paddock/style.css` on `next` is higher than the site's.
 
-**Last done:** by the operator on 18 November 2026, theme 0.1.25. Steps 1 and 2 were run as written by the desk session on 19 November 2026, for theme 0.1.26: a zip of 33 files, identical to the theme folder. The desk read the screens of steps 3, 4 and 6 on 18 and 19 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
+**Last done:** by the operator on 24 November 2026, theme 0.1.27, and on 19 November 2026, theme 0.1.26. Steps 1 and 2 were run as written by the desk session both times: a zip of 33 files, identical to the theme folder. The desk read the screens of steps 3, 4 and 6 on 18, 19 and 24 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
 
 1. With this folder on `next`, up to date, read the two numbers. The repository's:
 
@@ -245,6 +246,27 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 | Follows from `season` by itself | the pages' addresses (`/series/<slug>/<season>/round-<n>/`), NASCAR's feed folder, Formula E's season number, DTM's results folder | nothing to do |
 
 *From: every `.json` under `content/series/` with `season` at its top, listed on 18 November 2026; `scripts/wp-publish.mts` (`seasonOf`, `runStandingsHealth()`, `runResultsHealth()`, `nascarFamilyB`, `formulaEFamilyB`, `DTM_RESULTS`); `lib/wp/render.ts` (`seasonPath`, `weekendPath`); the ledger's changes of 17 November 2026; `IDEAS.md`, 14 and 18 November 2026; the fetchers under `lib/standings/` and `lib/results/`, searched for 2026 on 19 November 2026.*
+
+## A session that ended with no results
+
+**When:** a Formula 1 session has ended and the series' own site lists no results for it, as when no driver set a lap time. A session that never started is called off: that is the round's `calledOff`, written the same way.
+
+**What the site reads:** the round's `noResults` in `content/series/f1/rounds.json`. Without that line, once a later session of the weekend has results, the session reads "not stored" in the weekend's row of boxes and "No results are stored for this session." on its own page. The site never says "no results" by itself, because results a run failed to fetch look the same to it. So "not stored" on a session that has ended is the sign to look: if the series' own site lists results for it, a later publish run fetches them; if it lists none, write the line.
+
+**Last done:** by a Claude session on 23 November 2026, for the first practice of the Las Vegas Grand Prix (pull request #1206). Never by hand.
+
+1. Read what happened on the FIA's site or the series' own, and keep the page's address.
+2. In `content/series/f1/rounds.json`, on the round's entry, add the line. Las Vegas's reads:
+
+   ```json
+   "noResults": [{ "session": "Practice 1", "note": "It ran in the rain and no driver set a lap time", "source": "https://www.fia.com/news/f1-rain-limits-running-opening-practice-las-vegas-grand-prix" }]
+   ```
+
+   `session` is the session's name as the weekend's page writes it. Capitals do not matter, but a name the page does not have ("FP1") does nothing. `note` is the reason with no full stop: the page adds ": no results are available for this session." `source` starts with `https://`, or the line is ignored.
+3. Follow "Ship a change to a file under `content/`".
+4. Publish `/series/f1/`.
+
+*From: `lib/wp/weekend.ts` (`sessionState`, `sessionPage`); `lib/wp/render.ts` (`calledOffOf`); `scripts/wp-publish.mts` (`calendarRounds`); the note of pull request #1206's session, 24 November 2026.*
 
 ## Ship a change to a file under `content/`
 
