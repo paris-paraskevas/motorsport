@@ -138,7 +138,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
    MSYS_NO_PATHCONV=1 npx tsx scripts/wp-publish.mts --from-ref origin/paddock-data --dry-run --out out/wp-pages --only /series/wec/
    ```
 
-   Its last two lines read like `P dry run: 53 pages written to out/wp-pages; WordPress not called` and `= feeds 42 OK, 0 STALE, 0 MISSING; 53 pages; exit 0`. Git ignores the folder `out/`.
+   Its last two lines read like `P dry run: 53 pages written to out/wp-pages; WordPress not called` and `= feeds 42 OK, 0 STALE, 0 MISSING; 53 pages; exit 0`. Git ignores the folder `out/`. Compare that line with the last run on GitHub before publishing: this command does not read a stored file larger than 1 MiB, says nothing, and treats its series as having no data (a build session saw 41 feeds counted instead of 42 on 24 November 2026). GT World's results were 1,034,662 bytes on 22 November 2026.
 4. Publish.
 
    ```bash
@@ -148,7 +148,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
    Its last `P` line reads like the one in "Publish pages: a run on GitHub", step 8: 0 conflicts, 0 moved, 0 failed.
 5. Open one of the pages on the site, signed in.
 
-*From: `scripts/wp-publish.mts` (its opening comment; the summary line in `publish`); `docs/HANDOFF.md`, "#1203 on the site" and "publish from the operator's computer from that stored data"; `.gitignore` (`/out/`, `.env*`); the dry run of 18 November 2026.*
+*From: `scripts/wp-publish.mts` (its opening comment; the summary line in `publish`; `readStored`, which reads a stored file through `git show` with Node's default limit of 1 MiB); `docs/HANDOFF.md`, "#1203 on the site" and "publish from the operator's computer from that stored data"; `.gitignore` (`/out/`, `.env*`); the dry run of 18 November 2026.*
 
 ## The job's timetable for a race weekend
 
@@ -156,9 +156,9 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **What it does:** while the job is on, GitHub starts a run at 13 and 43 minutes past each hour, with no one starting it. A timed run asks every source and keeps the answers, as every run does, and writes `/calendar/` and `/series/f1/`. The job's file calls the timetable "best-effort": a run can start late, and a result can take hours to appear.
 
-**Last done:** never. Every run so far was started by hand: 33 runs from 20 October to 22 November 2026, none by the timetable. Set for Friday 27 November 2026, 08:00 in Athens, an hour before that weekend's first session.
+**Last done:** never. Every run so far was started by hand: 33 runs from 20 October to 22 November 2026, none by the timetable. Set for Friday 27 November 2026, 08:00 in Athens: hours before that weekend's first session (MotoGP's FP1 at 11:45), so that the timetable's first run is read before any session.
 
-1. Switch the job on, about an hour before the weekend's first session.
+1. Switch the job on, about an hour before the weekend's first session. In a stored calendar an entry marked `dateOnly` has no published time yet: its hour is a placeholder.
 
    ```bash
    gh workflow enable wp-publish.yml
