@@ -80,10 +80,20 @@ export function colourOf(d: SeriesData, team: string): string {
   return HEX.test(c) ? c : NEUTRAL;
 }
 
-/** A driver's three-letter code from drivers.json, matched by surname; else the surname's first three letters. */
+/** A code made from a name: the surname's first three letters; with `initial`, the given name's first letter and the
+ *  surname's first two (family A where two people of a series would share three: Álex Márquez AMA, Marc Márquez MMA). */
+export function madeCode(name: string, initial = false): string {
+  const given = (name.trim().split(/\s+/)[0] ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  return (initial ? `${given.slice(0, 1)}${bare(name).slice(0, 2)}` : bare(name).slice(0, 3)).toUpperCase();
+}
+
+/** A driver's three-letter code: the series' own for the name (family A's, SeriesData.codes); else drivers.json's,
+ *  matched by surname; else the surname's first three letters. */
 export function codeOf(d: SeriesData, name: string): string {
+  const own = d.codes?.get(name);
+  if (own) return own;
   for (const t of d.teams ?? []) for (const x of t.drivers) if (x.code && bare(x.name) === bare(name)) return x.code;
-  return bare(name).slice(0, 3).toUpperCase();
+  return madeCode(name);
 }
 
 /** A driver's car number from drivers.json, matched by surname as codeOf is; null when it holds none. */

@@ -2068,7 +2068,7 @@ async function build(now: Date): Promise<{ pages: Page[]; health: FeedHealth[] }
       if (site.family === 'A') {
         const roster = ((await loadCuratedDrivers(slug))?.teams ?? []) as unknown as (RosterTeam & { color?: string })[];
         const spelled = spelledAsRoster(d, roster.map(t => ({ ...t, colour: t.color })));
-        ({ results: d.results, standings: d.standings, teams: d.teams } = spelled);
+        ({ results: d.results, standings: d.standings, teams: d.teams, codes: d.codes } = spelled);
         for (const name of spelled.grey) log('R', `teams ${slug} ${name}: no roster team, drawn grey`);
       }
       d.cancelled = file.cancelled.flatMap(c =>

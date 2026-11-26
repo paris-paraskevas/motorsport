@@ -50,7 +50,7 @@ import {
   type RosterTeam,
 } from './multi-race';
 import { calledOffOf, padHour, siteOf, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type SeriesData, type Table } from './render';
-import { seriesFamily } from './series';
+import { codeOf, seriesFamily } from './series';
 import { weekendOf } from './weekend';
 
 // Rows as FOM's API wrote them for Formula 2's 2026 sessions (probed 12 Nov 2026): a placed driver, a "666" with
@@ -723,6 +723,7 @@ function seriesA(slug: SlugA, extra: Partial<SeriesData> = {}): SeriesData {
     calendar: s.calendar,
     rounds: s.rounds,
     teams: spelled.teams,
+    codes: spelled.codes,
     cancelled: s.cancelled ?? [],
     champions: { seasons: s.champions.seasons, notes: s.champions.notes, records: null, historic: {}, names: null },
     ...extra,
@@ -778,6 +779,31 @@ describe("family A: the roster's spellings (default 17)", () => {
     expect([dtm.grey, dtm.teams.find(t => t.name === 'Mercedes-AMG Team Winward')?.colour]).toEqual([[], '#D2232A']);
     // A name the roster does not hold stays as the feed writes it.
     expect(spelledAsRoster({ results: null, standings: [{ title: 'Riders', columns: ['Pos', 'Rider', 'Team', 'Pts'], rows: [['1', 'Aleix Espargaro', 'Honda HRC', '9']] }] }, savedA.motogp.teams).standings?.[0].rows[0][1]).toBe('Aleix Espargaro');
+  });
+
+  it("codes a rider drivers.json gives none: the surname's three letters, or the initial where two would share them (the operator's \"Initial where two clash\", 26 Nov)", () => {
+    const codes = (slug: SlugA): ReadonlyMap<string, string> => seriesA(slug).codes ?? new Map();
+    const moto = codes('motogp');
+    expect(['Marc Márquez', 'Álex Márquez', 'Jorge Martín', 'Luca Marini', 'Franco Morbidelli', 'Diogo Moreira', 'Francesco Bagnaia'].map(n => moto.get(n))).toEqual(['MMA', 'AMA', 'JMA', 'LMA', 'FMO', 'DMO', 'BAG']);
+    // A wildcard counts: Augusto Fernández, as the feed writes him (not in drivers.json), raced for Yamaha's factory team.
+    expect([moto.get('Raúl Fernández'), moto.get('Augusto Fernandez')]).toEqual(['RFE', 'AFE']);
+    const wsbk = codes('wsbk');
+    expect(['Sam Lowes', 'Alex Lowes', 'Nicolò Bulega'].map(n => wsbk.get(n))).toEqual(['SLO', 'ALO', 'BUL']);
+    const dtm = codes('dtm');
+    expect(['Maro Engel', 'Luca Engstler', 'Christian Engelhart', 'Lucas Auer'].map(n => dtm.get(n))).toEqual(['MEN', 'LEN', 'CEN', 'AUE']);
+    // A code typed in drivers.json wins (Formula 2's), for the feed's spelling too, and one who would share it takes the initial.
+    expect(codes('f2').get('Dino Beganovic')).toBe('BEG');
+    expect([codes('f2').get('Emerson Fittipaldi Jr.'), codes('f2').get('Emerson Fittipaldi')]).toEqual(['FIT', 'FIT']);
+    const brothers = spelledAsRoster({ results: null, standings: null }, [{ name: 'Ducati', drivers: [{ name: 'Marc Márquez', code: 'MAR' }, { name: 'Álex Márquez' }] }]);
+    const d = { ...seriesA('motogp'), teams: brothers.teams, codes: brothers.codes };
+    expect([codeOf(d, 'Marc Márquez'), codeOf(d, 'Álex Márquez')]).toEqual(['MAR', 'AMA']);
+    // On the pages: MotoGP's season tiles, round 4's bar, DTM's round 8 points.
+    const overview = at(MOTO, '/series/motogp/');
+    for (const [n, code] of [[4, 'AMA'], [5, 'JMA'], [8, 'MMA']] as const) expect(overview).toMatch(new RegExp(`<small>R${n}</small><b>[^<]+</b><span class="pd-sr-win"[^>]*><b>${code}</b>`));
+    expect(barA(at(MOTO, W('motogp', 4))).filter(x => /^(Sprint|Race) \|/.test(x))).toEqual(['Sprint | Sat · MMA', 'Race | Sun · AMA']);
+    const r8 = at(DTM, W('dtm', 8));
+    expect(r8).toContain('<b>MEN</b><span>Maro Engel</span>');
+    expect(r8).toContain('<b>LEN</b><span>Luca Engstler</span>');
   });
 
   it('folds accents, case, dashes and the letters NFD keeps whole', () => {
@@ -850,6 +876,13 @@ describe("family A: a weekend's pages and their states (the label bridge; the op
     const moto = seriesA('motogp');
     const typed = pagesA({ ...moto, rounds: moto.rounds?.map(r => (r.round === 17 ? { ...r, noResults: line } : r)) });
     expect(at(typed, W('motogp', 17))).toContain('<p class="pd-sc-empty">Rain stopped it before a lap was timed: no results are available for this session.</p>');
+  });
+
+  it("names the series first in a weekend's and a session's title (the operator's \"Series first\", 26 Nov)", () => {
+    expect(MOTO.get(W('motogp', 18))?.title).toBe('MotoGP · Australian Grand Prix 2026');
+    expect(MOTO.get(`${W('motogp', 18)}sprint/`)?.title).toBe('MotoGP · Australian Grand Prix 2026: Sprint');
+    expect(F2.get(W('f2', 11))?.title).toMatch(/^Formula 2 · .+ 2026$/);
+    expect(WSBK.get(`${W('wsbk', 9)}race-1/`)?.title).toBe('WorldSBK · Magny-Cours Round 2026: Race 1');
   });
 
   it("WorldSBK's round 9, its Race 1 restarted (default 18): one classification, every session Bulega's, three tabs", () => {
@@ -950,7 +983,8 @@ describe("family A: MotoGP's round 18, as drawn (12 Nov)", () => {
   it('the Final line gives the reason, the race is struck through, the Sprint is the round’s only result', () => {
     expect(r18).toContain('<span class="pd-wk-sum">The Grand Prix was called off: poor visibility for the medical helicopter. <b>Marc Márquez</b> won the Sprint.</span>');
     expect(r18).toContain('<span class="is-x">Race<small>Sun · called off</small></span>');
-    expect(barA(r18).slice(-3)).toEqual(['Sprint | Sat · MAR', 'Warm Up | Sun · called off', 'Race | Sun · called off']);
+    // MMA, not the drawn MAR: four MotoGP riders would share MAR (the operator's "Initial where two clash", 26 Nov).
+    expect(barA(r18).slice(-3)).toEqual(['Sprint | Sat · MMA', 'Warm Up | Sun · called off', 'Race | Sun · called off']);
     expect(r18).toContain("<h2>Results</h2><p class=\"pd-wk-hint\">The Sprint, the weekend's only race</p>");
     expect(tabsA(r18)).toEqual([]);
     expect(MOTO.has(`${W('motogp', 18)}race/`)).toBe(false);
@@ -958,7 +992,7 @@ describe("family A: MotoGP's round 18, as drawn (12 Nov)", () => {
 
   it('the season tile, the Overview tile and the Results row name the Sprint’s winner and the race called off', () => {
     expect(at(MOTO, '/series/motogp/2026/')).toContain('<small>Round 18 · 23–25 Oct</small><b>Australian Grand Prix</b><span><i class="pd-tc" style="--t:#CC0000"></i>Sprint: Márquez · Grand Prix called off</span>');
-    expect(at(MOTO, '/series/motogp/')).toContain('<small>R18</small><b>Australian Grand Prix</b><span class="pd-sr-win" style="--t:#CC0000"><b>MAR</b>Sprint</span>');
+    expect(at(MOTO, '/series/motogp/')).toContain('<small>R18</small><b>Australian Grand Prix</b><span class="pd-sr-win" style="--t:#CC0000"><b>MMA</b>Sprint</span>');
     expect(at(MOTO, '/series/motogp/results/')).toContain('<b>Sprint: Marc Márquez</b><small>Ducati Lenovo Team · GP called off</small>');
   });
 

@@ -7,7 +7,7 @@ import * as cheerio from 'cheerio';
 import type { FomResultRow } from '../results/fom-api';
 import type { SessionClassificationEntry } from '../results/openf1';
 import { built, escapeHtml, seasonPath, seriesPath, sessionKind, sessionSlug, type CalendarEntry, type FamilyKit, type Page, type ResultRound, type ResultSession, type SeriesData, type SeriesTeam, type Table } from './render';
-import { codeOf, col, htmlBlock, outline, raceWins, seriesChampions, seriesStandings, standingsBlock, teamLabel, tick, type WinCount } from './series';
+import { codeOf, col, htmlBlock, madeCode, outline, raceWins, seriesChampions, seriesStandings, standingsBlock, teamLabel, tick, type WinCount } from './series';
 import {
   aside,
   bar,
@@ -1041,7 +1041,9 @@ function overviewPage(w: Weekend, units: readonly Unit[], states: readonly UnitS
   const body =
     `<div class="pd-wkp pd-s-${esc(w.d.slug)}">${weekendBand(w, { tags: tags(units) })}${strip(toRun.length ? { ...w, sessions: toRun } : w, final)}${unitBar(w, units, states, null)}` +
     `<div class="pd-wk-main"><div class="pd-wk-col">${parts.join('')}</div>${aside(w, after, { facts })}</div>${circuit}${credit(used)}</div>`;
-  return { path: w.path, title: `${w.r.name} ${w.season}`, body: htmlBlock(body), template: 'page-wide' };
+  // The series first in the tab and search title (the operator's "Series first", 26 Nov): Formula 2's Australian Grand
+  // Prix would otherwise share Formula 1's title, as Formula 3's and MotoGP's would.
+  return { path: w.path, title: `${w.d.name} · ${w.r.name} ${w.season}`, body: htmlBlock(body), template: 'page-wide' };
 }
 
 // ── A session's page ─────────────────────────────────────────────────────────
@@ -1078,7 +1080,7 @@ function unitPage(w: Weekend, units: readonly Unit[], states: readonly UnitState
   const body =
     `<div class="pd-wkp pd-s-${esc(w.d.slug)}">${unitBand(w, u)}${unitBar(w, units, states, u)}` +
     `<div class="pd-wk-main"><div class="pd-wk-col">${parts.join('')}</div><aside class="pd-wk-aside">${side}${nextRound(w)}</aside></div>${credit(used)}</div>`;
-  return { path: sessionPath(w, u.page), title: `${w.r.name} ${w.season}: ${u.page}`, body: htmlBlock(body), template: 'page-wide' };
+  return { path: sessionPath(w, u.page), title: `${w.d.name} · ${w.r.name} ${w.season}: ${u.page}`, body: htmlBlock(body), template: 'page-wide' };
 }
 
 // ── Standings: points left, wins, the head ───────────────────────────────────
@@ -1252,12 +1254,13 @@ export function foldName(s: string): string {
  * `also`, a name the roster does not hold kept as written; and the teams with, for each team name a result or the
  * standings write that the roster names otherwise
  * (its name folded, or listed under `also`), an entry under that name with the roster team's colour and drivers, so the
- * shared ticks, tiles and rows find its colour. `grey` names each team name that finds none, for the log.
+ * shared ticks, tiles and rows find its colour. `grey` names each team name that finds none, for the log; `codes`, each
+ * person's code (codesOf).
  */
 export function spelledAsRoster(
   data: Pick<SeriesData, 'results' | 'standings'>,
   roster: readonly RosterTeam[],
-): { results: ResultRound[] | null; standings: Table[] | null; teams: SeriesTeam[]; grey: string[] } {
+): { results: ResultRound[] | null; standings: Table[] | null; teams: SeriesTeam[]; grey: string[]; codes: Map<string, string> } {
   const people = new Map<string, string>();
   for (const t of roster) for (const x of t.drivers) for (const n of [x.name, ...(x.also ?? [])]) people.set(foldName(n), x.name);
   const spell = (name: string): string => people.get(foldName(name)) ?? name;
@@ -1287,5 +1290,40 @@ export function spelledAsRoster(
     teams.push({ name, ...(own.colour ? { colour: own.colour } : {}), drivers: own.drivers });
     exact.add(name.toLowerCase());
   }
-  return { results, standings, teams, grey: grey.sort() };
+  return { results, standings, teams, grey: grey.sort(), codes: codesOf(roster, tables) };
+}
+
+/** Each person's code for the pages, keyed by each name the person is written by (the operator's "Initial where two
+ *  clash", 26 Nov): the code drivers.json types; else the surname's first three letters, or the given name's first
+ *  letter and the surname's first two where another person of the series, in the roster, the results or the standings,
+ *  would take the same three (Álex Márquez AMA, Marc Márquez MMA; Augusto Fernández, a wildcard, AFE, Raúl Fernández
+ *  RFE). One person is one initial and surname, so a feed's spelling the roster writes otherwise stays that person
+ *  ("Emerson Fittipaldi" for drivers.json's "Emerson Fittipaldi Jr.", FIT). */
+function codesOf(roster: readonly RosterTeam[], tables: readonly Table[]): Map<string, string> {
+  const people = new Map<string, { typed?: string; names: string[] }>();
+  const who = (name: string): string => {
+    const w = foldName(name).split(' ');
+    const last = w.length > 2 && /^(?:jr|sr|ii|iii|iv)\.?$/.test(w[w.length - 1]) ? w[w.length - 2] : w[w.length - 1];
+    return `${w[0]?.[0] ?? ''} ${last}`;
+  };
+  const add = (name: string, typed?: string): void => {
+    const p = people.get(who(name)) ?? { names: [] };
+    if (typed && !p.typed) p.typed = typed;
+    if (!p.names.includes(name)) p.names.push(name);
+    people.set(who(name), p);
+  };
+  for (const t of roster) for (const x of t.drivers) add(x.name, x.code);
+  for (const t of tables) {
+    const at = col(t.columns, 'Driver', 'Rider');
+    for (const row of at < 0 ? [] : t.rows) if (row[at]) add(row[at]);
+  }
+  const three = (p: { typed?: string; names: string[] }): string => p.typed ?? madeCode(p.names[0]);
+  const held = new Map<string, number>();
+  for (const p of people.values()) held.set(three(p), (held.get(three(p)) ?? 0) + 1);
+  const codes = new Map<string, string>();
+  for (const p of people.values()) {
+    const code = p.typed ?? ((held.get(three(p)) ?? 0) > 1 ? madeCode(p.names[0], true) : three(p));
+    for (const n of p.names) codes.set(n, code);
+  }
+  return codes;
 }

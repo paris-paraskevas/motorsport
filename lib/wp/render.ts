@@ -863,6 +863,9 @@ export interface SeriesData {
   season?: number;
   about?: string;
   teams?: SeriesTeam[];
+  /** Family A (O33): each person's code, worked out once for the series by spelledAsRoster and keyed by the name as the
+   *  pages print it; codeOf reads it first. */
+  codes?: ReadonlyMap<string, string>;
   /** With the first dates and the reason (rounds.json originalStartDate, originalEndDate, reason), for the season page's
    *  struck-through tile (O19). */
   cancelled?: { round: number; name: string; place?: string; from?: string; to?: string; reason?: string }[];
