@@ -851,6 +851,42 @@ describe("family A: a weekend's pages and their states (the label bridge; the op
     const typed = pagesA({ ...moto, rounds: moto.rounds?.map(r => (r.round === 17 ? { ...r, noResults: line } : r)) });
     expect(at(typed, W('motogp', 17))).toContain('<p class="pd-sc-empty">Rain stopped it before a lap was timed: no results are available for this session.</p>');
   });
+
+  it("WorldSBK's round 9, its Race 1 restarted (default 18): one classification, every session Bulega's, three tabs", () => {
+    const { units, states } = unitsA('wsbk', 9);
+    expect(units.map(u => [u.page, u.kind])).toEqual([
+      ['FP1', 'practice'],
+      ['FP2', 'practice'],
+      ['FP3', 'practice'],
+      ['Superpole', 'qualifying'],
+      ['Race 1', 'race'],
+      ['Warm Up', 'practice'],
+      ['Superpole Race', 'race'],
+      ['Race 2', 'race'],
+    ]);
+    expect(new Set(states)).toEqual(new Set(['run']));
+    const r9 = at(WSBK, W('wsbk', 9));
+    expect(barA(r9).slice(-4)).toEqual(['Race 1 | Sat · BUL', 'Warm Up | Sun · BUL', 'Superpole Race | Sun · BUL', 'Race 2 | Sun · BUL']);
+    expect(tabsA(r9)).toEqual(['All three races', 'Race 1', 'Superpole Race', 'Race 2']);
+    expect(at(WSBK, `${W('wsbk', 9)}race-1/`)).toContain('<h2>Classification</h2><p class="pd-wk-hint">All 20, as classified</p>');
+  });
+
+  it("Formula 3's round 9 at Madrid: two qualifying sessions, a Sprint and two Feature Races (X)", () => {
+    const { units, states } = unitsA('f3', 9);
+    expect(units.map(u => [u.page, u.label, u.kind])).toEqual([
+      ['Practice', 'Practice', 'practice'],
+      ['Qualifying 1', 'Qualifying 1', 'qualifying'],
+      ['Qualifying 2', 'Qualifying 2', 'qualifying'],
+      ['Sprint Race', 'Sprint', 'race'],
+      ['Feature Race 1', 'Feature 1', 'race'],
+      ['Feature Race 2', 'Feature 2', 'race'],
+    ]);
+    expect(new Set(states)).toEqual(new Set(['run']));
+    const r9 = at(F3, W('f3', 9));
+    expect(r9).toContain('Two qualifying sessions and two Feature Races');
+    expect(barA(r9).slice(-3)).toEqual(['Sprint Race | Sat · NAE', 'Feature Race 1 | Sat · CLE', 'Feature Race 2 | Sun · TAP']);
+    expect(tabsA(r9)).toEqual(['All three races', 'Sprint Race', 'Feature Race 1', 'Feature Race 2']);
+  });
 });
 
 describe("family A: a round's Overview after its races (O, W, X)", () => {
@@ -929,6 +965,20 @@ describe("family A: MotoGP's round 18, as drawn (12 Nov)", () => {
   it('the points left never count it', () => {
     expect(multiRaceLeft(seriesA('motogp'))).toEqual({ points: 62, scales: ['one Sprint at 12', 'two Grands Prix at 25'] });
   });
+
+  it('a weekend whose every race was called off has no Results section: the Final line gives each reason', () => {
+    const moto = seriesA('motogp');
+    const sprintOff = { session: 'Sprint', note: 'The Sprint was called off: rain.', source: 'https://www.motogp.com/' };
+    const washed = pagesA({
+      ...moto,
+      rounds: moto.rounds?.map(r => (r.round === 18 ? { ...r, calledOff: [sprintOff, ...(r.calledOff ?? [])] } : r)),
+      results: (moto.results ?? []).map(r => (r.round === 18 ? { ...r, sessions: r.sessions.filter(s => s.label !== 'Sprint') } : r)),
+    });
+    const body = at(washed, W('motogp', 18));
+    expect(body).toContain('<span class="pd-wk-sum">The Sprint was called off: rain. The Grand Prix was called off: poor visibility for the medical helicopter.</span>');
+    expect(body).not.toContain('<h2>Results</h2>');
+    expect(body).not.toContain('no races');
+  });
 });
 
 describe('family A: a weekend before and during it, as Formula 1’s (default 8)', () => {
@@ -972,6 +1022,14 @@ describe('family A: Standings, points left and the title box (All five; Name the
     // A round with no timetable counts the series' standard weekend.
     const f2 = seriesA('f2');
     expect(multiRaceLeft({ ...f2, calendar: (f2.calendar ?? []).filter(e => e.round !== 14) }).points).toBe(78);
+    // The last round still to run counts every point its timetable pays, by each series' own scale.
+    const ahead = (slug: SlugA, n: number) => {
+      const d = seriesA(slug);
+      return multiRaceLeft({ ...d, results: (d.results ?? []).filter(r => r.round !== n) });
+    };
+    expect(ahead('f3', 9)).toEqual({ points: 67, scales: ['one Sprint Race at 10', 'two Feature Races at 25', 'two Feature poles at 2', 'three fastest laps at 1'] });
+    expect(ahead('wsbk', 12)).toEqual({ points: 62, scales: ['two races at 25', 'one Superpole Race at 12'] });
+    expect(ahead('dtm', 8)).toEqual({ points: 56, scales: ['two races at 25', 'two qualifyings at 3'] });
   });
 
   it("Formula 2: Who can still win it, as drawn on 12 Nov", () => {
@@ -1001,6 +1059,11 @@ describe('family A: Standings, points left and the title box (All five; Name the
     expect(body).toContain('<p class="pd-st-sum">Three riders are still in it on paper. Acosta is out by 54 points.</p>');
     expect(multiRaceWins(seriesA('motogp')).driver('Marc Márquez')).toBe(7);
   });
+
+  it("WorldSBK: a Superpole Race win is a win, as WorldSBK counts it (the operator's \"Not sprints, as Formula 1\": all three races)", () => {
+    // Bulega won 10 Race 1s, 11 Superpole Races and 11 Race 2s: 32, where the two long races alone would give 21.
+    expect(multiRaceWins(seriesA('wsbk')).driver('Nicolò Bulega')).toBe(32);
+  });
 });
 
 describe('family A: Champions, in each series’ words (default 13)', () => {
@@ -1022,6 +1085,12 @@ describe('family A: Champions, in each series’ words (default 13)', () => {
     expect(at(WSBK, '/series/wsbk/champions/')).toContain('<b>MotoGP champions</b><span>Since 1949, including the 500cc years.</span><em>Open →</em>');
     expect(at(WSBK, '/series/wsbk/champions/')).toContain('<p class="pd-ch-foot">×2, ×3: the rider\'s second, third title.');
     expect(at(DTM, '/series/dtm/champions/')).toContain('<a class="pd-ch-door" href="/series/gt-world/champions/"><small>/series/gt-world/champions/</small><b>GT World Challenge champions</b><span>Since 2014.</span><em>Open →</em></a>');
+  });
+
+  it('a surname keeps its particle: Lucas di Grassi, Paul di Resta, Bruno del Pino', () => {
+    expect(at(crowned('f2'), '/series/f2/champions/')).toContain('<b>Glock</b> <small>over di Grassi</small>');
+    expect(at(crowned('dtm'), '/series/dtm/champions/')).toContain('<b>di Resta</b> <small>over Paffett</small>');
+    expect(at(F3, '/series/f3/results/')).toContain('<small>Campos Racing · Sprint: del Pino</small>');
   });
 });
 

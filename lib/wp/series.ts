@@ -677,7 +677,15 @@ function atTrack(iso: string, tz: string | undefined, part: 'day' | 'weekday'): 
 }
 /** "11 October" for a stored YYYY-MM-DD; '' when it is not one. */
 const longDay = (day: string): string => (/^\d{4}-\d{2}-\d{2}$/.test(day) ? atTrack(`${day}T12:00:00Z`, 'UTC', 'day') : '');
-const surname = (name: string): string => name.trim().split(/\s+/).pop() ?? '';
+/** Family C's particles (`surnameOf`, endurance.ts), which this file cannot import: endurance.ts imports it. */
+const PARTICLE = /^(?:da|das|de|del|della|der|den|di|do|dos|du|la|le|ten|ter|van|von)$/i;
+/** A person's surname: from the first particle after the given name ("Bruno del Pino" → "del Pino", "Lucas di Grassi" →
+ *  "di Grassi"), else the last word. A crew written as one string ("A, B, C") keeps its last word. */
+const surname = (name: string): string => {
+  const words = name.trim().split(/\s+/);
+  const at = name.includes(',') ? -1 : words.findIndex((x, i) => i > 0 && i < words.length - 1 && PARTICLE.test(x));
+  return at > 0 ? words.slice(at).join(' ') : (words.pop() ?? '');
+};
 /** "A. Kimi Antonelli", the phone's name for "Andrea Kimi Antonelli". */
 function initialled(name: string): string {
   const parts = name.trim().split(/\s+/);

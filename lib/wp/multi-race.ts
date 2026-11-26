@@ -960,9 +960,10 @@ function finalLine(w: Weekend, units: readonly Unit[], states: readonly UnitStat
 
 /** The results table with tabs (A1): the weekend's points first (Both races, or All three races), then a tab a race
  *  with its top ten and the way to every driver on its page; a weekend whose other races were called off, its one race
- *  without tabs. */
-function resultsBody(w: Weekend, units: readonly Unit[], states: readonly UnitState[]): { hint: string; body: string } {
+ *  without tabs; none when no race ran (the Final line says why). */
+function resultsBody(w: Weekend, units: readonly Unit[], states: readonly UnitState[]): { hint: string; body: string } | null {
   const races = units.filter((u, i) => u.kind === 'race' && states[i] === 'run');
+  if (!races.length) return null;
   const all = (u: Unit) => `<p class="pd-wk-links"><a class="pd-wk-link" href="${sessionPath(w, u.page)}">All ${u.table?.rows.length ?? 0} on the race's page</a></p>`;
   const one = (u: Unit) => (u.table ? `${classTable(w, u.table, 10)}${all(u)}` : '');
   if (races.length === 1) {
@@ -1022,8 +1023,8 @@ function overviewPage(w: Weekend, units: readonly Unit[], states: readonly UnitS
   const done = units.filter((u, i) => states[i] !== 'up' && !(after && u.kind === 'race'));
   const ahead = units.filter((_, i) => states[i] === 'up');
   if (after) {
-    const { hint, body } = resultsBody(w, units, states);
-    parts.push(section('Results', hint, body));
+    const results = resultsBody(w, units, states);
+    if (results) parts.push(section('Results', results.hint, results.body));
     if (done.length) parts.push(section('Earlier in the weekend', 'Each session’s leading results, in the order they ran', `<div class="pd-sc-grid">${done.map(u => unitCard(w, u, states[units.indexOf(u)], used)).join('')}</div>`));
   } else {
     if (done.length) parts.push(section('Done so far', 'Each finished session’s leading results', `<div class="pd-sc-grid">${done.map(u => unitCard(w, u, states[units.indexOf(u)], used)).join('')}</div>`));
