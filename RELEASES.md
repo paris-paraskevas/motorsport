@@ -6,7 +6,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 ## 1.0.320 — 2026-11-24
 
-Formula 2, Formula 3, MotoGP, WorldSBK and DTM now have their own series pages, as Formula 1 has: an overview of the season, every round's results, the standings with who can still win the title, and the roll of champions. Each weekend has a page of its own, with every race of the weekend in one table (the points from all of them first, then a tab for each race), and each session has its page. MotoGP's Australian round shows its Sprint as the weekend's only race, since the Grand Prix was called off. Where a season is over, the standings name the champion and where the title was won.
+Formula 2, Formula 3, MotoGP, WorldSBK and DTM now have their own series pages, as Formula 1 has: an overview of the season, every round's results, the standings with who can still win the title, and the roll of champions. Each weekend has a page of its own, with every race of the weekend in one table (the points from all of them first, then a tab for each race), and each session with results has its page. Riders who would share a three-letter code, such as the Márquez brothers, are told apart by their first initial. MotoGP's Australian round shows its Sprint as the weekend's only race, since the Grand Prix was called off. Where a season is over, the standings name the champion and where the title was won.
 
 ## 1.0.319 — 2026-11-25
 
