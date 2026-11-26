@@ -147,6 +147,11 @@ Sessions 35-37 closed the champion-notes programme (489/489, fifteen families), 
 - (2026-11-24, session 73, the desk) A count over a stored calendar must read `dateOnly`: the desk listed Formula 2's four Qatar placeholders as real hours on a page and in the records, and corrected them within the hour; any list of a weekend's sessions prints the flag.
 - (2026-11-24, session 73, #1208's review, F-7) The old site's season archive (`data/season-archive/2026/f2.json`) still holds round 13's placeholder hours; it is the old stack's file, untouched by the move.
 - (2026-11-24, session 73, the desk) A build of about 13 hours and the desk share one 5-hour window: both stopped at it on 24 Nov, the build with work unsaved in its folder; a build session could commit at each green step so that a stop loses nothing.
+- (2026-11-25, session 73, #1210's body) MotoGP's stored practice and qualifying tables hold no time for a session's leader (gaps only, from #1200's fetch): the leader's row shows "–".
+- (2026-11-25, session 73, #1210's body) Three one-off wildcard teams are drawn grey and logged: Honda HRC and Yamaha Factory Racing (MotoGP), Team Apreco (WorldSBK).
+- (2026-11-25, session 73, #1210's body) The five plain `/series/<slug>/calendar/` pages of family A stay on WordPress unless removed.
+- (2026-11-25, session 73, #1210's body) `seasonPage` writes "1 rounds" for a one-round season (Formula 1's words, seen in a test).
+- (2026-11-25, session 73, #1210's body) DTM's team names are motorsport.com's; dtm.com prints its entries' sponsor names.
 - (2026-10-28, session 72, O18's plan) The theme carries 21 circuit outlines, all Formula 1's (wp-theme/paddock/assets/circuits): O18's pages show one wherever a round runs on one of those circuits and none elsewhere (Misano, Assen, Le Mans, Daytona, Sebring, Indianapolis, the Nordschleife, Hockenheim and more) until outlines are added, each with its source and licence checked first.
 - (2026-10-22, session 70, #1184 review) On the Standings, a driver's small number sits inside his name's ellipsis, so a long name on a phone could cut the mark; none comes near it today (the name in a span of its own, the mark beside it, would keep it).
 - (2026-10-22, session 70, O16) At 2,560 px the Standings' bars stay 130 px wide, as drafted, about 700 px from the names; let them grow on wide screens?
