@@ -25,6 +25,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -116,6 +117,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -207,6 +209,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -298,6 +301,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -389,6 +393,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -480,6 +485,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -571,6 +577,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -662,6 +669,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -753,6 +761,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -844,6 +853,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -935,6 +945,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1026,6 +1037,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1117,6 +1129,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1208,6 +1221,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1299,6 +1313,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1390,6 +1405,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1481,6 +1497,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1572,6 +1589,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1663,6 +1681,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1754,6 +1773,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1845,6 +1865,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -1936,6 +1957,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2027,6 +2049,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2118,6 +2141,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2209,6 +2233,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2300,6 +2325,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2391,6 +2417,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2482,6 +2509,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2573,6 +2601,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2664,6 +2693,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2755,6 +2785,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2846,6 +2877,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -2937,6 +2969,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3028,6 +3061,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3119,6 +3153,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3210,6 +3245,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3301,6 +3337,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3392,6 +3429,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3483,6 +3521,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
@@ -3614,6 +3653,7 @@
       "jetpack_seo_html_title": "",
       "jetpack_seo_noindex": false,
       "jetpack_seo_schema_type": "",
+      "jetpack_seo_llms_txt_always_include": false,
       "_jetpack_social_image_focal_point": {
         "x": 0.5,
         "y": 0.5
