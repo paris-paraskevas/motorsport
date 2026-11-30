@@ -156,7 +156,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **What it does:** while the job is on, GitHub starts a run at 13 and 43 minutes past each hour, with no one starting it. A timed run asks every source and keeps the answers, as every run does, and writes `/calendar/` and `/series/f1/`. The job's file calls the timetable "best-effort": a run can start late, and a result can take hours to appear.
 
-**Last done:** never. Every run so far was started by hand: 33 runs from 20 October to 22 November 2026, none by the timetable. Set for Friday 27 November 2026, 08:00 in Athens: hours before that weekend's first session (MotoGP's FP1 at 11:45), so that the timetable's first run is read before any session.
+**Last done:** never. Every run so far was started by hand: 33 runs from 20 October to 22 November 2026, none by the timetable. It was set for Qatar's weekend (27 to 29 November 2026) by two timers in the desk's session, which were lost when the app restarted before Friday: the job stayed off, and the weekend had no run. Step 1 by hand, or a timer kept on disk, avoids that.
 
 1. Switch the job on, about an hour before the weekend's first session. In a stored calendar an entry marked `dateOnly` has no published time yet: its hour is a placeholder.
 
