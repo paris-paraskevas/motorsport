@@ -477,36 +477,36 @@
     "location": "Baku City Circuit"
   },
   {
-    "start": "2026-11-27T07:00:00.000Z",
-    "end": "2026-11-27T07:45:00.000Z",
-    "dateOnly": true,
+    "start": "2026-11-27T11:00:00.000Z",
+    "end": "2026-11-27T11:45:00.000Z",
+    "dateOnly": false,
     "event": "Qatar Grand Prix",
     "session": "Practice",
     "round": 13,
     "location": "Lusail International Circuit"
   },
   {
-    "start": "2026-11-27T11:55:00.000Z",
-    "end": "2026-11-27T12:25:00.000Z",
-    "dateOnly": true,
+    "start": "2026-11-27T15:00:00.000Z",
+    "end": "2026-11-27T15:30:00.000Z",
+    "dateOnly": false,
     "event": "Qatar Grand Prix",
     "session": "Qualifying",
     "round": 13,
     "location": "Lusail International Circuit"
   },
   {
-    "start": "2026-11-28T11:10:00.000Z",
-    "end": "2026-11-28T12:00:00.000Z",
-    "dateOnly": true,
+    "start": "2026-11-28T16:15:00.000Z",
+    "end": "2026-11-28T17:05:00.000Z",
+    "dateOnly": false,
     "event": "Qatar Grand Prix",
     "session": "Sprint Race",
     "round": 13,
     "location": "Lusail International Circuit"
   },
   {
-    "start": "2026-11-29T08:25:00.000Z",
-    "end": "2026-11-29T09:35:00.000Z",
-    "dateOnly": true,
+    "start": "2026-11-29T12:00:00.000Z",
+    "end": "2026-11-29T13:05:00.000Z",
+    "dateOnly": false,
     "event": "Qatar Grand Prix",
     "session": "Feature Race",
     "round": 13,

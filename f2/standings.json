@@ -10,105 +10,105 @@
     "rows": [
       [
         "1",
-        "Rafael Camara",
-        "Invicta Racing",
-        "207"
+        "Alexander Dunne",
+        "Rodin Motorsport",
+        "219"
       ],
       [
         "2",
         "Nikola Tsolov",
         "Campos Racing",
-        "200"
+        "213"
       ],
       [
         "3",
-        "Alexander Dunne",
-        "Rodin Motorsport",
-        "189"
+        "Rafael Camara",
+        "",
+        "207"
       ],
       [
         "4",
         "Gabriele Mini",
         "MP Motorsport",
-        "163"
+        "175"
       ],
       [
         "5",
+        "Noel Leon",
+        "Campos Racing",
+        "157"
+      ],
+      [
+        "6",
         "Dino Beganovic",
         "DAMS Lucas Oil",
         "137"
       ],
       [
-        "6",
-        "Noel Leon",
-        "Campos Racing",
-        "133"
-      ],
-      [
         "7",
         "Martinius Stenshorne",
         "Rodin Motorsport",
-        "107"
+        "118"
       ],
       [
         "8",
         "Joshua Dürksen",
         "Invicta Racing",
-        "90"
+        "100"
       ],
       [
         "9",
-        "Kush Maini",
-        "ART Grand Prix",
-        "90"
+        "Laurens van Hoepen",
+        "TRIDENT",
+        "96"
       ],
       [
         "10",
-        "Laurens van Hoepen",
-        "TRIDENT",
-        "90"
+        "Kush Maini",
+        "ART Grand Prix",
+        "94"
       ],
       [
         "11",
+        "Ritomo Miyata",
+        "Hitech",
+        "82"
+      ],
+      [
+        "12",
         "Tasanapol Inthraphuvasak",
         "ART Grand Prix",
         "71"
       ],
       [
-        "12",
-        "Ritomo Miyata",
-        "Hitech",
-        "70"
-      ],
-      [
         "13",
-        "Rafael Villagomez",
-        "Van Amersfoort Racing",
-        "42"
+        "Oliver Goethe",
+        "MP Motorsport",
+        "55"
       ],
       [
         "14",
+        "Rafael Villagomez",
+        "Van Amersfoort Racing",
+        "43"
+      ],
+      [
+        "15",
         "John Bennett",
         "TRIDENT",
         "38"
       ],
       [
-        "15",
-        "Oliver Goethe",
-        "MP Motorsport",
-        "37"
-      ],
-      [
         "16",
         "Roman Bilinski",
-        "DAMS Lucas Oil",
+        "Hitech",
         "36"
       ],
       [
         "17",
         "Sebastian Montoya",
-        "PREMA Racing",
-        "30"
+        "DAMS Lucas Oil",
+        "31"
       ],
       [
         "18",
@@ -119,7 +119,7 @@
       [
         "19",
         "Colton Herta",
-        "Hitech",
+        "",
         "26"
       ],
       [
@@ -137,14 +137,38 @@
       [
         "22",
         "Cian Shields",
-        "AIX Racing",
+        "",
         "10"
       ],
       [
         "23",
         "Hiyu Yamakoshi",
+        "",
+        "2"
+      ],
+      [
+        "24",
+        "Ugo Ugochukwu",
         "Van Amersfoort Racing",
         "2"
+      ],
+      [
+        "25",
+        "Nicola Lacorte",
+        "PREMA Racing",
+        "0"
+      ],
+      [
+        "26",
+        "Nicolas Pino",
+        "AIX Racing",
+        "0"
+      ],
+      [
+        "27",
+        "Freddie Slater",
+        "Invicta Racing",
+        "0"
       ]
     ]
   },
@@ -159,47 +183,47 @@
       [
         "1",
         "Campos Racing",
-        "333"
+        "370"
       ],
       [
         "2",
-        "Invicta Racing",
-        "297"
+        "Rodin Motorsport",
+        "337"
       ],
       [
         "3",
-        "Rodin Motorsport",
-        "296"
+        "Invicta Racing",
+        "307"
       ],
       [
         "4",
         "MP Motorsport",
-        "200"
+        "230"
       ],
       [
         "5",
         "DAMS Lucas Oil",
-        "173"
+        "174"
       ],
       [
         "6",
         "ART Grand Prix",
-        "161"
+        "165"
       ],
       [
         "7",
         "TRIDENT",
-        "128"
+        "134"
       ],
       [
         "8",
         "Hitech",
-        "96"
+        "108"
       ],
       [
         "9",
         "Van Amersfoort Racing",
-        "59"
+        "62"
       ],
       [
         "10",
