@@ -6,7 +6,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 ## 1.0.322 — 2026-12-02
 
-Behind the scenes: the job that writes the site's pages first reads the list of pages already there, a hundred at a time, and it now reads that list in a fixed order. In no set order, pages made in the same second could trade places from one hundred to the next, so a page could be missed and made a second time, as one of IMSA's practice pages was on 2 December. Every page is now read once.
+Behind the scenes: the job that writes the site's pages first reads the list of pages already there, a hundred at a time, and it now reads that list in a fixed order. In no set order, pages made in the same second could trade places from one hundred to the next, so a page could be missed and made a second time, as one of IMSA's practice pages was on 2 December. That can no longer happen.
 
 ## 1.0.321 — 2026-12-02
 

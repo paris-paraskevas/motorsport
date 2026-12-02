@@ -1427,7 +1427,7 @@ export interface WpPageRow {
 
 /** The publisher's request for the `page`th hundred of the site's pages, in id order. Asked for no order, WordPress
  *  sorts by date, pages made in the same second tie, and a tied page can fall out of both hundreds it sits between or
- *  come in both: on 2 Dec 2026 the listing held 800 rows and 799 ids, and the page it missed was made a second time. */
+ *  come in both. */
 export const listingPath = (page: number): string =>
   `pages?context=edit&status=publish,future,draft,pending,private&per_page=100&page=${page}&orderby=id&order=asc&_fields=id,slug,parent,status,content`;
 
