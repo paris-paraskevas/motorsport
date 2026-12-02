@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fetchF1LastRace, fetchF1SeasonResults, fetchF1SeasonSprints } from './f1';
+import { fetchUpstream, JOLPICA_USER_AGENT } from '@/lib/fetch-upstream';
+import { APP_VERSION } from '@/lib/version';
 
 const lastRaceFixture = {
   MRData: {
@@ -323,5 +325,39 @@ describe('fetchF1SeasonSprints', () => {
     );
     const sprints = await fetchF1SeasonSprints();
     expect(sprints).toEqual([]);
+  });
+});
+
+// jolpi.ca requires every request to name its app (JOLPICA_USER_AGENT in lib/fetch-upstream.ts).
+describe('jolpi.ca’s User-Agent', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function agentsSeen(): Array<string | null> {
+    const agents: Array<string | null> = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      agents.push(new Headers(init?.headers).get('user-agent'));
+      return { ok: true, json: async () => seasonFixture } as Response;
+    }));
+    return agents;
+  }
+
+  it('names Paddock and its version on the last race’s, the season’s and the sprints’ calls', async () => {
+    const agents = agentsSeen();
+    await fetchF1LastRace();
+    await fetchF1SeasonResults();
+    await fetchF1SeasonSprints();
+    expect(JOLPICA_USER_AGENT).toBe(`Paddock/${APP_VERSION}`);
+    expect(agents).toEqual([JOLPICA_USER_AGENT, JOLPICA_USER_AGENT, JOLPICA_USER_AGENT]);
+  });
+
+  // The publisher's qualifying and lap-chart calls pass no init.
+  it('adds the agent to a call without init, keeps one the caller names, and adds none for another host', async () => {
+    const agents = agentsSeen();
+    await fetchUpstream('https://api.jolpi.ca/ergast/f1/current/qualifying.json?limit=100&offset=0');
+    await fetchUpstream('https://api.jolpi.ca/ergast/f1/current.json', { headers: { 'User-Agent': 'Other/1.0' } });
+    await fetchUpstream('https://api.openf1.org/v1/sessions?year=2026');
+    expect(agents).toEqual([JOLPICA_USER_AGENT, 'Other/1.0', null]);
   });
 });
