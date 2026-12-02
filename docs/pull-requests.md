@@ -14,6 +14,50 @@ How to read an entry: **Readers see** is what a visitor of paddock-tracker.com c
 
 Back-filled 24 September 2026 for #1029 to #1053 (23 and 24 September 2026), from `gh pr view`, each merge commit's `git show --stat`, and `CHANGELOG.md`.
 
+## #1212 · 1.0.322 · O10 (the publisher lists the site's pages in id order) · opened 2026-12-02 into `next` on the operator's "Push, PR, review", on the plan approved in plan mode on 2 Dec, from the desk's finding of 2 Dec; built from `next` at 81299e7f (1.0.320), with `next` at 25be16d7 (#1211) merged in; reviewed on the same word and the review folded; the fold pushed and squash-merged on the operator's "Push and merge" (2 Dec) at 1.0.322, the next free number (`next` at 1.0.321)
+**The publisher's listing in id order.** The publisher finds each page it owns by listing the site's pages a hundred at a time, and it asked for them in no order. WordPress then sorts by date, pages made in the same second tie, and a tied page can drop out of both hundreds it sits between or come in both. On 2 Dec the listing missed page 5571 (IMSA's round 3 Practice 1) and listed 5573 twice, and a publish made 5571 again: the copy, page 6472, at `/series/imsa/2026/round-3/practice-1-2/`, in the trash since 09:17 UTC. The listing now asks `orderby=id&order=asc`, as `scripts/wp-backup.mts` does.
+- **Readers see:** nothing; the site is in Coming Soon. After this PR's merge into `next`, the next publish lists the site's pages in id order, so no page is lost or repeated through a tie in their dates: the job runs from `next`, GitHub's default branch (`main` holds no publisher).
+- **Editors get:** nothing.
+- **Files (8):**
+  - `lib/wp/render.ts` · `listingPath(page)`: the listing's request, in id order, moved out of the script so a test can read it.
+  - `scripts/wp-publish.mts` · `listPages` asks `listingPath(page)`; the import.
+  - `lib/wp/render.test.ts` · 1 test, "WordPress's page listing (O10)", matching the 429 `describe` beside it: the request carries `orderby=id`, `order=asc`, `per_page=100` and its page.
+  - `CHANGELOG.md`, `RELEASES.md`, `package.json`, `package-lock.json`, `docs/pull-requests.md` · 1.0.322, the next free number (`next` at 1.0.321).
+- **Defaults taken in the build** (the plan's, as approved):
+  - The request moved to `lib/wp/render.ts`, as `sendWithRetry` was, because importing the script runs a publish.
+  - Commit tag `[O10]`, as #1211 and the script's first line use.
+  - Version 1.0.322, after #1211's 1.0.321, which merged first.
+  - The proof script in the session's scratchpad, not the repo.
+- **Verified** (2 Dec, after the last code edit, with `next` at 25be16d7 merged in):
+  - Test first: before the order, "AssertionError: expected null to be 'id'"; after it, 1 passed.
+  - The live site, read-only: GETs only, through `sendWithRetry`, 09:32 to 09:35 UTC; four 429s with no Retry-After, each waited out.
+    - With `listingPath`: X-WP-Total 799, 8 hundreds, 799 rows, 799 distinct ids, in ascending order.
+    - With the old request: 799 rows, 798 distinct ids, 5573 twice and 5571 missing.
+  - The copy, one GET at 10:57 UTC: page 6472, slug `practice-1-2__trashed`, status trash, made 08:41:36 UTC, changed 09:17:12 UTC.
+  - `npx tsc --noEmit` exit 0; `npm run lint` 0 errors, the 2 known `_encoding` warnings; `npm test` 285 files, 3,256 tests passed (`next` 3,255, the 1 new).
+- **Found, not changed:**
+  - Three silent stops in the listings, none reached today:
+    - the publisher's cap of fifty hundreds (5,000 pages);
+    - its `X-WP-TotalPages` read as 1 when the header is missing (`?? '1'`), which would end the listing after its first hundred;
+    - the backup's cap of a hundred hundreds.
+  - The reviewer's idea, for the desk's IDEAS: after the loop, compare the rows with `X-WP-Total` and the distinct ids, and stop before any write when they differ. That one check would catch a tie, a cap, a missing header and a page moved mid-listing.
+  - The desk's `rest-check-f1.mjs` lists without an order. It is outside the repo and is reported in the desk's note.
+  - The desk's listing counted 800 pages that morning, and this PR's probe 799 at 09:32 UTC. The copy went to the trash at 09:17 UTC, one page fewer; the desk can place that against the time of its read.
+- **Review:** on the operator's "Push, PR, review" (2 Dec; the app read the 5-hour limit at 19% at the word and 26% at the start): one fresh-context Sonnet reader, 321,412 tokens, 93 tool calls, about 20 minutes. Its report is `wp-listing-review-1212.md` in the session notes. **Mergeable after fixes:** 0 blockers, 3 should-fix, 5 nits.
+  - It found the premise right:
+    - WordPress's REST reference and core: order defaults to desc and orderby to date; `id` is accepted and mapped to `ID`.
+    - The MySQL manual: rows equal in ORDER BY come back in any order, and LIMIT can change it.
+  - It found the test failing against the old request and under five mutations, and no other unordered listing in the repo.
+  - Folded:
+    - `next` merged in, #1211 having merged first (R1).
+    - The records named the merge into `main` as the step that brings the fix, where the job runs from `next` (R2).
+    - The two totals of 2 Dec, and the copy, found already in the trash (R3).
+    - The incident taken out of `listingPath`'s comment (N1).
+    - One wording for when the checks ran (N3).
+    - The release note's last sentence and the title no stronger than the caveat (N4).
+    - Two more silent stops listed (N5).
+  - Left: the test guards the request, not its call in the script, which cannot be imported (N2).
+
 ## #1211 · 1.0.321 · O10 (Formula 1's results and standings from jolpi.ca again) · opened 2026-12-02 into `next` on the operator's "Push and open PR", after the three sources shown side by side on 30 Nov (jolpi.ca named, recommended; OpenF1; curated by hand) were answered "keep going" (`next` at 81299e7f, 1.0.320); reviewed on the operator's "Under 60%: review" (2 Dec); the review folded, pushed and squash-merged on "Push, then merge" (2 Dec) at 1.0.321, the next free number
 **Every request to jolpi.ca names Paddock.** Formula 1's race results, sprints, qualifying, standings and lap charts come only from jolpi.ca, which from 25 Nov answered "403 Forbidden" to the operator's computer and on 30 Nov to GitHub's runner, so `paddock-data` stopped at round 21, Las Vegas. jolpi.ca requires every request to name its app as "AppName/version", and Paddock's sent Node's default, "node". Each request to api.jolpi.ca now carries `User-Agent: Paddock/1.0.321`, the version taken from package.json; every other host's request goes as before.
 - **Readers see:** nothing yet; the site is in Coming Soon. After this PR's merge into `next` and the desk's fetching publish of `/series/f1/`: Qatar's Grand Prix (round 22) on its weekend's pages with its qualifying, the standings after round 22 (Antonelli 427), Qatar's row on Formula 1's Results; then Abu Dhabi's once jolpi.ca has it.

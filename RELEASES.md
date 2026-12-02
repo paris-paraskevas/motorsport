@@ -4,6 +4,10 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.322 — 2026-12-02
+
+Behind the scenes: the job that writes the site's pages first reads the list of pages already there, a hundred at a time, and it now reads that list in a fixed order. In no set order, pages made in the same second could trade places from one hundred to the next, so a page could be missed and made a second time, as one of IMSA's practice pages was on 2 December. That can no longer happen.
+
 ## 1.0.321 — 2026-12-02
 
 Formula 1's results and standings update again. Since late November the service Paddock reads them from has turned away requests that do not say which app sends them, and Paddock's did not, so Formula 1's pages stopped at Las Vegas. Paddock now names itself, and Qatar's Grand Prix and the championship after it join the site with the next update.
