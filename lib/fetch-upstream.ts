@@ -34,8 +34,7 @@ const TIMEOUT_MS = 8000;
 
 /** jolpi.ca requires every request to name its app and version, as "AppName/version" (the "Custom User Agent"
  *  section of github.com/jolpica/jolpica-f1/blob/main/docs/README.md). A default agent such as "node", which Node's
- *  fetch sends, may be blocked (its announcement of 26 Jul 2026, github.com/jolpica/jolpica-f1/discussions/386),
- *  and from 23 Nov 2026 it answered 403. */
+ *  fetch sends, may be blocked (github.com/jolpica/jolpica-f1/discussions/386). */
 export const JOLPICA_USER_AGENT = `Paddock/${APP_VERSION}`;
 
 /** Best-effort host extraction for log lines; never throws on a bad URL. */
@@ -45,14 +44,6 @@ function hostOf(url: string): string {
   } catch {
     return url.slice(0, 80);
   }
-}
-
-/** A jolpi.ca request's init with Paddock's agent added when the caller named none; any other host's init as it is. */
-function withAgent(url: string, init?: RequestInit): RequestInit | undefined {
-  if (hostOf(url) !== 'api.jolpi.ca') return init;
-  const headers = new Headers(init?.headers);
-  if (!headers.has('user-agent')) headers.set('user-agent', JOLPICA_USER_AGENT);
-  return { ...init, headers };
 }
 
 /**
@@ -94,7 +85,13 @@ export async function fetchUpstream(
 
   let res: Response;
   try {
-    res = await fetch(url, { ...withAgent(url, init), signal } as RequestInit);
+    let sent: RequestInit | undefined = init;
+    if (hostOf(url) === 'api.jolpi.ca') {
+      const headers = new Headers(init?.headers);
+      if (!headers.has('user-agent')) headers.set('user-agent', JOLPICA_USER_AGENT);
+      sent = { ...init, headers };
+    }
+    res = await fetch(url, { ...sent, signal } as RequestInit);
   } catch (err) {
     // Network error or the timeout firing. Distinguish a timeout for the log.
     const timedOut = timeout.aborted;

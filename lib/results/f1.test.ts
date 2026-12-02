@@ -328,7 +328,7 @@ describe('fetchF1SeasonSprints', () => {
   });
 });
 
-// jolpi.ca answers 403 to a default agent such as Node's "node" (from 23 Nov 2026): every call names Paddock.
+// jolpi.ca requires every request to name its app (JOLPICA_USER_AGENT in lib/fetch-upstream.ts).
 describe('jolpi.ca’s User-Agent', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -352,10 +352,12 @@ describe('jolpi.ca’s User-Agent', () => {
     expect(agents).toEqual([JOLPICA_USER_AGENT, JOLPICA_USER_AGENT, JOLPICA_USER_AGENT]);
   });
 
-  it('keeps an agent the caller names, and adds none for another host', async () => {
+  // The publisher's qualifying and lap-chart calls pass no init.
+  it('adds the agent to a call without init, keeps one the caller names, and adds none for another host', async () => {
     const agents = agentsSeen();
+    await fetchUpstream('https://api.jolpi.ca/ergast/f1/current/qualifying.json?limit=100&offset=0');
     await fetchUpstream('https://api.jolpi.ca/ergast/f1/current.json', { headers: { 'User-Agent': 'Other/1.0' } });
     await fetchUpstream('https://api.openf1.org/v1/sessions?year=2026');
-    expect(agents).toEqual(['Other/1.0', null]);
+    expect(agents).toEqual([JOLPICA_USER_AGENT, 'Other/1.0', null]);
   });
 });

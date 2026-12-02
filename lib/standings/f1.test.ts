@@ -130,7 +130,7 @@ describe('fetchF1Standings', () => {
     expect(result).toBeNull();
   });
 
-  // jolpi.ca answers 403 to a default agent such as Node's "node" (from 23 Nov 2026).
+  // jolpi.ca requires every request to name its app (JOLPICA_USER_AGENT in lib/fetch-upstream.ts).
   it('names Paddock and its version on both calls', async () => {
     const agents: Array<string | null> = [];
     const answer = mockFetchResponses(driverFixture, constructorFixture);
