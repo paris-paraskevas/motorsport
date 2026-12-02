@@ -86,6 +86,7 @@ import {
   hashOf,
   heading,
   lapsDue,
+  listingPath,
   mapsDue,
   nearestOpenF1,
   nextAsk,
@@ -283,10 +284,7 @@ function wordpress() {
     async listPages(): Promise<WpPageRow[]> {
       const rows: WpPageRow[] = [];
       for (let page = 1, total = 1; page <= total && page <= 50; page++) {
-        const { json, totalPages } = await call(
-          'GET',
-          `pages?context=edit&status=publish,future,draft,pending,private&per_page=100&page=${page}&_fields=id,slug,parent,status,content`,
-        );
+        const { json, totalPages } = await call('GET', listingPath(page));
         total = totalPages;
         for (const p of json as WpRestPage[]) rows.push(toRow(p));
       }
