@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { fetchF1Standings } from './f1';
+import { JOLPICA_USER_AGENT } from '@/lib/fetch-upstream';
 import { loadTeamNames } from '@/lib/series-content';
 import { F1_TEAM_COLORS } from '@/components/LazySeasonTrendChart';
 
@@ -127,6 +128,18 @@ describe('fetchF1Standings', () => {
     );
     const result = await fetchF1Standings();
     expect(result).toBeNull();
+  });
+
+  // jolpi.ca requires every request to name its app (JOLPICA_USER_AGENT in lib/fetch-upstream.ts).
+  it('names Paddock and its version on both calls', async () => {
+    const agents: Array<string | null> = [];
+    const answer = mockFetchResponses(driverFixture, constructorFixture);
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      agents.push(new Headers(init?.headers).get('user-agent'));
+      return answer(url);
+    }));
+    expect(await fetchF1Standings()).not.toBeNull();
+    expect(agents).toEqual([JOLPICA_USER_AGENT, JOLPICA_USER_AGENT]);
   });
 });
 

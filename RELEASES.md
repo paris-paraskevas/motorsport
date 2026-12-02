@@ -8,6 +8,10 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 Behind the scenes: the job that writes the site's pages first reads the list of pages already there, a hundred at a time, and it now reads that list in a fixed order. In no set order, pages made in the same second could trade places from one hundred to the next, so a page could be missed and made a second time, as one of IMSA's practice pages was on 2 December. Every page is now read once.
 
+## 1.0.321 — 2026-12-02
+
+Formula 1's results and standings update again. Since late November the service Paddock reads them from has turned away requests that do not say which app sends them, and Paddock's did not, so Formula 1's pages stopped at Las Vegas. Paddock now names itself, and Qatar's Grand Prix and the championship after it join the site with the next update.
+
 ## 1.0.320 — 2026-11-30
 
 Formula 2, Formula 3, MotoGP, WorldSBK and DTM now have their own series pages, as Formula 1 has: an overview of the season, every round's results, the standings with who can still win the title, and the roll of champions. Each weekend has a page of its own, with every race of the weekend in one table (the points from all of them first, then a tab for each race), and each session with results has its page. Riders who would share a three-letter code, such as the Márquez brothers, are told apart by their first initial. MotoGP's Australian round shows its Sprint as the weekend's only race, since the Grand Prix was called off. Where a season is over, the standings name the champion and where the title was won.
