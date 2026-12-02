@@ -1499,12 +1499,13 @@ export function planSync(desired: Page[], existing: WpPageRow[]): SyncStep[] {
     });
 }
 
-// ── WordPress's 429 (O33): wait as asked, then try again ─────────────────────
+// ── A 429 (O33, O28): wait as asked, then try again ──────────────────────────
 //
 // WordPress.com answered HTTP 429 to the publisher's requests from GitHub's runners and the run stopped at the first one
 // (IDEAS, 27 Oct). A request is tried up to five times, each wait as the answer's Retry-After says (seconds, or a date:
 // RFC 9110 § 10.2.3), 30 s when it says nothing and two minutes at most, so a run keeps inside its twenty; an answer
-// asking for longer ends the tries. Every 429 is logged with the headers and the start of the body WordPress sent.
+// asking for longer ends the tries. Every 429 is logged with the headers and the start of the body it came with.
+// Formula 1's lap chart sends its jolpi.ca calls the same way (O28), its tries also ending at its own deadline (`until`).
 
 export const RETRY_TRIES = 5;
 const RETRY_DEFAULT_MS = 30_000;
@@ -1521,12 +1522,14 @@ export function retryAfterMs(value: string | null, now: number): number | null {
   return Number.isFinite(at) ? Math.max(0, at - now) : null;
 }
 
-/** The wait before the next try after a 429 on try `attempt`; null when the tries end. */
-export function retryWait(value: string | null, attempt: number, now: number): number | null {
+/** The wait before the next try after a 429 on try `attempt`; null when the tries end, as they do when the wait would
+ *  end after `until` (ms since the epoch). */
+export function retryWait(value: string | null, attempt: number, now: number, until?: number): number | null {
   if (attempt >= RETRY_TRIES) return null;
   const asked = retryAfterMs(value, now);
   if (asked !== null && asked > RETRY_MAX_MS) return null;
-  return asked === null ? RETRY_DEFAULT_MS : Math.max(RETRY_MIN_MS, asked);
+  const wait = asked === null ? RETRY_DEFAULT_MS : Math.max(RETRY_MIN_MS, asked);
+  return until !== undefined && now + wait > until ? null : wait;
 }
 
 /** An answer's headers for the log, sorted by name, its cookies left out. */
@@ -1538,17 +1541,17 @@ export function headerLine(headers: Headers): string {
   return out.sort().join('; ');
 }
 
-/** Sends until the answer is not a 429, waiting as retryWait says between tries. The last answer comes back, a 429
- *  among them when the tries ended, and its body still unread. */
+/** Sends until the answer is not a 429, waiting as retryWait says between tries, none ending after `until`. The last
+ *  answer comes back, a 429 among them when the tries ended, and its body still unread. */
 export async function sendWithRetry(
   send: () => Promise<Response>,
-  deps: { what: string; sleep: (ms: number) => Promise<void>; log: (line: string, waited: boolean) => void; now: () => number },
+  deps: { what: string; sleep: (ms: number) => Promise<void>; log: (line: string, waited: boolean) => void; now: () => number; until?: number },
 ): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
     const res = await send();
     if (res.status !== 429) return res;
     const after = res.headers.get('retry-after');
-    const wait = retryWait(after, attempt, deps.now());
+    const wait = retryWait(after, attempt, deps.now(), deps.until);
     const body = (await res.clone().text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 200);
     deps.log(
       `429 ${deps.what} (try ${attempt} of ${RETRY_TRIES}): Retry-After ${after ?? 'not sent'}, ${wait === null ? 'no more tries' : `waiting ${Math.round(wait / 1000)} s`}; ` +
