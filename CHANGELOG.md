@@ -4,6 +4,18 @@ All notable changes to Paddock are recorded here. Newest first. This file is the
 
 > **Cross-cutting invariant (locked-in 2026-05-20):** the season-trend chart total for every driver MUST match the standings tab's points total for that driver. This applies to every series. If a series' results parser emits incomplete classifications (winners-only, top-10-only, partial), either (a) extend the parser to emit full per-driver per-round points, or (b) drop the trend chart for that series until full data is available. Do not ship a chart whose totals disagree with the standings tab — it actively erodes trust in the data layer.
 
+## 1.0.322 — 2026-12-02
+
+### O10: the publisher lists the site's pages in id order
+
+The publisher finds each page it owns by listing the site's pages first, a hundred at a time (`listPages`, `scripts/wp-publish.mts`), and it asked for them in no order. WordPress then sorts by date: pages made in the same second tie, and from one hundred to the next a tied page can fall out of both or come in both. On 2 Dec the desk's read-only listing held 800 rows and 799 ids (page 5571, IMSA's round 3 Practice 1, missing; 5573 twice), and a publish took 5571 for missing and made it again: WordPress put the copy at `/series/imsa/2026/round-3/practice-1-2/` ("1 moved", the run failing). Listed with `orderby=id&order=asc`, as `scripts/wp-backup.mts` already asks, the same pages came back as 800 distinct ids.
+
+- **`lib/wp/render.ts`.** `listingPath(page)`: the listing's request, now in id order. It leaves the script so a test can read it, as `sendWithRetry` did: importing the script runs a publish.
+- **`scripts/wp-publish.mts`.** `listPages` asks `listingPath(page)`; the loop is otherwise as it was (each answer's `X-WP-TotalPages`, fifty hundreds at most). The publish and `--test-page` both list through it.
+- **Tests** (`lib/wp/render.test.ts`, "WordPress's page listing (O10)", after the 429's): the first and the eighth hundred's requests carry `orderby=id`, `order=asc`, `per_page=100` and their page. Run before the order was added: "AssertionError: expected null to be 'id'".
+- **Not here.** The copy at `practice-1-2`: to the trash on the operator's word, the desk's. The cap of fifty hundreds (5,000 pages; the site holds 799) stays, though past it the listing would stop without a word. A page trashed while a listing runs can still move one page across a hundred's edge; the publisher lists before it writes.
+- **Checked** (2 Dec, after the last code edit). The live site, read-only (GETs only, each through `sendWithRetry`; WordPress.com answered 429 four times with no Retry-After, each waited out, 09:32 to 09:35 UTC): with `listingPath`, X-WP-Total 799, 8 hundreds, 799 rows, 799 distinct ids, each above the last; with the old request, 799 rows and 798 distinct ids, 5573 twice and 5571 missing. `npx tsc --noEmit` exit 0; `npm run lint` 0 errors (the 2 known `_encoding` warnings); `npm test` 285 files, 3,253 tests passed (`next` 3,252, the 1 new).
+
 ## 1.0.320 — 2026-11-30
 
 ### O33 (Task 2.b): family A's pages: Formula 2, Formula 3, MotoGP, WorldSBK and DTM
