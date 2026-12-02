@@ -4,9 +4,13 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
-## 1.0.322 — 2026-12-02
+## 1.0.323 — 2026-12-02
 
 Formula 1's lap charts no longer stall when their source is busy. The service Paddock reads each race's laps from sometimes asks it to slow down; Paddock used to stop there and leave that race's chart for a later update, and now it waits as long as it is asked and carries on. Qatar's chart had been held back this way.
+
+## 1.0.322 — 2026-12-02
+
+Behind the scenes: the job that writes the site's pages first reads the list of pages already there, a hundred at a time, and it now reads that list in a fixed order. In no set order, pages made in the same second could trade places from one hundred to the next, so a page could be missed and made a second time, as one of IMSA's practice pages was on 2 December. That can no longer happen.
 
 ## 1.0.321 — 2026-12-02
 

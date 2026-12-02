@@ -17,6 +17,7 @@ import {
   lapsDue,
   onlyFamily,
   latestRace,
+  listingPath,
   mapsDue,
   MARKER,
   nearestOpenF1,
@@ -1232,5 +1233,19 @@ describe("WordPress's 429 (O33)", () => {
     expect(lines[1][0]).toBe(
       '429 GET api.jolpi.ca/ergast/f1/2026/22/laps.json?limit=100&offset=500 (try 2 of 5): Retry-After not sent, no more tries; headers content-type=application/json; body "{\\"detail\\":\\"Request was throttled.\\"}"',
     );
+  });
+});
+
+describe("WordPress's page listing (O10)", () => {
+  it('asks for every hundred in id order, so a page made in the same second as another is listed once', () => {
+    for (const page of [1, 8]) {
+      const [collection, query] = listingPath(page).split('?');
+      const asked = new URLSearchParams(query);
+      expect(collection).toBe('pages');
+      expect(asked.get('orderby')).toBe('id');
+      expect(asked.get('order')).toBe('asc');
+      expect(asked.get('per_page')).toBe('100');
+      expect(asked.get('page')).toBe(String(page));
+    }
   });
 });

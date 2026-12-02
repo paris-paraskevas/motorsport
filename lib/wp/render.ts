@@ -1425,6 +1425,12 @@ export interface WpPageRow {
   content: string;
 }
 
+/** The publisher's request for the `page`th hundred of the site's pages, in id order. Asked for no order, WordPress
+ *  sorts by date, pages made in the same second tie, and a tied page can fall out of both hundreds it sits between or
+ *  come in both. */
+export const listingPath = (page: number): string =>
+  `pages?context=edit&status=publish,future,draft,pending,private&per_page=100&page=${page}&orderby=id&order=asc&_fields=id,slug,parent,status,content`;
+
 /** `at` is where the page lives now: its own path, or another address WordPress gave it. */
 export type SyncStep =
   | { kind: 'create'; page: Page; hash: string }
