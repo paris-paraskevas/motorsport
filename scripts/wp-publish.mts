@@ -632,11 +632,14 @@ async function f1Weekend(out: Fetched, now: Date, season: number): Promise<void>
  *  asked for a race with a stored classification until they are whole, then never again (lapsDue and raceLaps in
  *  lib/wp/render.ts, where they are tested). The race's result names the drivers and their grid, its laps come 100
  *  timings a page and its pit stops 100 a page: about 15 calls a race. Jolpica allows 4 calls a second and 500 an hour,
- *  shared with everyone on the same address, GitHub's runners included: the calls go 600 ms apart inside four minutes,
- *  and the first 429 stops the laps for the run (it came after about 77 calls in each dry run of 25 Oct, so the first
- *  fill takes several runs). Laps not whole are a miss, asked again within the hour on race day and daily after
- *  (nextAsk). The stops are Jolpica's rather than OpenF1's stints: those were a lap early or missing in 8 of 2026's
- *  first 17 races (the operator's answer of 25 Oct). */
+ *  shared with everyone on the same address, GitHub's runners included: the calls go 600 ms apart inside four minutes.
+ *  A 429 is waited out as WordPress's is (sendWithRetry): as its Retry-After says, 30 s without one, five tries, none
+ *  ending past the four minutes. (Cloudflare, in front of Jolpica, answered the 429s of 2 Dec, each with a Retry-After
+ *  of 1 to 37 s; Jolpica's own throttle sends none, and its hour is a fixed window per address, so a spent one answers
+ *  429 until it turns.) When the tries end the laps stop for the run, and the race is asked again from its first page
+ *  next run. Laps not whole are a miss, asked again within the hour on race day and daily after (nextAsk).
+ *  The stops are Jolpica's rather than OpenF1's stints: those were a lap early or missing in 8 of 2026's first 17 races
+ *  (the operator's answer of 25 Oct). */
 const F1_LAPS = 'f1/laps.json';
 const JOLPICA_GAP_MS = 600;
 const LAPS_MS = 4 * 60_000;
@@ -652,12 +655,28 @@ async function f1Laps(out: Fetched, now: Date, season: number): Promise<void> {
   const deadline = Date.now() + LAPS_MS;
   let at = 0;
   let calls = 0;
+  let waits = 0;
   const ask = async (url: string): Promise<unknown> => {
-    const wait = at + JOLPICA_GAP_MS - Date.now();
-    if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
-    at = Date.now();
-    calls++;
-    const res = await fetchUpstream(url);
+    const res = await sendWithRetry(
+      // Every try, the first or one after a 429, goes JOLPICA_GAP_MS after the last.
+      async () => {
+        const wait = at + JOLPICA_GAP_MS - Date.now();
+        if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+        at = Date.now();
+        calls++;
+        return fetchUpstream(url);
+      },
+      {
+        what: `GET ${url.replace(/^https:\/\//, '')}`,
+        sleep: ms => new Promise(resolve => setTimeout(resolve, ms)),
+        log: (line, waited) => {
+          if (waited) waits++;
+          log('F', `laps f1 ${line}`);
+        },
+        now: () => Date.now(),
+        until: deadline,
+      },
+    );
     if (res.status === 429) throw new Throttled();
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
@@ -705,7 +724,8 @@ async function f1Laps(out: Fetched, now: Date, season: number): Promise<void> {
     log('F', `laps f1 R${round} MISS ${why} after ${calls - before} calls; again after ${next.slice(0, 16)}Z`);
   }
   const changed = writeStored(F1_LAPS, store);
-  log('W', `laps f1 ${asked} of ${due.length} races asked, ${calls} calls; ${F1_LAPS} ${changed ? 'changed' : 'unchanged'}`);
+  const waited = waits > 0 ? `, ${waits} ${waits === 1 ? 'wait' : 'waits'} after a 429` : '';
+  log('W', `laps f1 ${asked} of ${due.length} races asked, ${calls} calls${waited}; ${F1_LAPS} ${changed ? 'changed' : 'unchanged'}`);
 }
 
 // ── Family C (O34): FIA WEC, IMSA and GT World ───────────────────────────────
