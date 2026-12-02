@@ -26,9 +26,17 @@
 //     throwing here would change them (extra retries, lost partial pages). The
 //     log is the only added effect.
 
+import { APP_VERSION } from '@/lib/version';
+
 /** Default per-request timeout. A real upstream answers well inside this; a
  *  hung connection is cut here instead of stalling the whole render. */
 const TIMEOUT_MS = 8000;
+
+/** jolpi.ca requires every request to name its app and version, as "AppName/version" (the "Custom User Agent"
+ *  section of github.com/jolpica/jolpica-f1/blob/main/docs/README.md). A default agent such as "node", which Node's
+ *  fetch sends, may be blocked (its announcement of 26 Jul 2026, github.com/jolpica/jolpica-f1/discussions/386),
+ *  and from 23 Nov 2026 it answered 403. */
+export const JOLPICA_USER_AGENT = `Paddock/${APP_VERSION}`;
 
 /** Best-effort host extraction for log lines; never throws on a bad URL. */
 function hostOf(url: string): string {
@@ -37,6 +45,14 @@ function hostOf(url: string): string {
   } catch {
     return url.slice(0, 80);
   }
+}
+
+/** A jolpi.ca request's init with Paddock's agent added when the caller named none; any other host's init as it is. */
+function withAgent(url: string, init?: RequestInit): RequestInit | undefined {
+  if (hostOf(url) !== 'api.jolpi.ca') return init;
+  const headers = new Headers(init?.headers);
+  if (!headers.has('user-agent')) headers.set('user-agent', JOLPICA_USER_AGENT);
+  return { ...init, headers };
 }
 
 /**
@@ -59,7 +75,8 @@ export function logSourceError(key: string, err: unknown): void {
  *
  * All other init is passed straight through, so Next.js options
  * (`next: { revalidate }`), `cache`, `method`, `headers`, `body`, etc. behave
- * exactly as on a raw `fetch`.
+ * exactly as on a raw `fetch`; a jolpi.ca request without a User-Agent of its
+ * own also gets `JOLPICA_USER_AGENT`.
  *
  * @returns the `Response` (even when `!res.ok` — logged first); throws only on
  *          a network error / timeout abort (logged first), as raw `fetch` does.
@@ -77,7 +94,7 @@ export async function fetchUpstream(
 
   let res: Response;
   try {
-    res = await fetch(url, { ...init, signal } as RequestInit);
+    res = await fetch(url, { ...withAgent(url, init), signal } as RequestInit);
   } catch (err) {
     // Network error or the timeout firing. Distinguish a timeout for the log.
     const timedOut = timeout.aborted;

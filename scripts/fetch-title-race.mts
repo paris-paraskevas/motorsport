@@ -18,6 +18,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchCircuit } from '../lib/circuits';
+import { JOLPICA_USER_AGENT } from '../lib/fetch-upstream';
 import { loadTeamNames, officialTeamName, type TitleRaceFile } from '../lib/series-content';
 
 const argv = process.argv.slice(2);
@@ -42,7 +43,7 @@ async function get<T>(path: string): Promise<T> {
   for (let attempt = 0; attempt < 4; attempt++) {
     await wait(650);
     calls++;
-    const res = await fetch(`${BASE}/${path}`, { headers: { accept: 'application/json' } });
+    const res = await fetch(`${BASE}/${path}`, { headers: { accept: 'application/json', 'user-agent': JOLPICA_USER_AGENT } });
     if (res.status === 429) {
       await wait(5000 * (attempt + 1));
       continue;
