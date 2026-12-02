@@ -632,9 +632,9 @@ async function f1Weekend(out: Fetched, now: Date, season: number): Promise<void>
  *  timings a page and its pit stops 100 a page: about 15 calls a race. Jolpica allows 4 calls a second and 500 an hour,
  *  shared with everyone on the same address, GitHub's runners included: the calls go 600 ms apart inside four minutes.
  *  A 429 is waited out as WordPress's is (sendWithRetry): as its Retry-After says, 30 s without one, five tries, none
- *  ending past the four minutes. (Cloudflare, in front of Jolpica, answered the 429s of 2 Dec, each with a Retry-After
- *  of 1 to 37 s; Jolpica's own throttle sends none, and its hour is a fixed window per address, so a spent one answers
- *  429 until it turns.) When the tries end the laps stop for the run, and the race is asked again from its first page
+ *  ending past the four minutes. (Cloudflare, in front of Jolpica, answers its 429s with a Retry-After in seconds;
+ *  Jolpica's own throttle sends none, and its hour is a fixed window per address, so a spent one answers 429 until it
+ *  turns.) When the tries end the laps stop for the run, and the race is asked again from its first page
  *  next run. Laps not whole are a miss, asked again within the hour on race day and daily after (nextAsk).
  *  The stops are Jolpica's rather than OpenF1's stints: those were a lap early or missing in 8 of 2026's first 17 races
  *  (the operator's answer of 25 Oct). */

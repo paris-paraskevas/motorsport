@@ -1203,6 +1203,9 @@ describe("WordPress's 429 (O33)", () => {
     expect(retryWait(null, 1, now, now + 29_999)).toBeNull();
     expect(retryWait('10', 1, now, now + 10_000)).toBe(10_000);
     expect(retryWait('10', 1, now, now + 9_999)).toBeNull();
+    // The deadline weighs the wait taken: a Retry-After of 0 still waits RETRY_MIN_MS.
+    expect(retryWait('0', 1, now, now + 999)).toBeNull();
+    expect(retryWait('0', 1, now, now + 1_000)).toBe(1_000);
   });
 
   it('waits while its deadline allows, then returns the 429 with no more tries', async () => {
