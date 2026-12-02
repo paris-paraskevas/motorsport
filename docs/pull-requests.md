@@ -14,6 +14,31 @@ How to read an entry: **Readers see** is what a visitor of paddock-tracker.com c
 
 Back-filled 24 September 2026 for #1029 to #1053 (23 and 24 September 2026), from `gh pr view`, each merge commit's `git show --stat`, and `CHANGELOG.md`.
 
+## #1212 · 1.0.322 · O10 (the publisher lists the site's pages in id order) · opened 2026-12-02 into `next` on the operator's "Push, PR, review", on the plan approved in plan mode on 2 Dec, from the desk's finding of 2 Dec; built from `next` at 81299e7f (1.0.320); 1.0.322 provisional, taken at merge (#1211 holds 1.0.321)
+**The publisher's listing in id order.** The publisher finds each page it owns by listing the site's pages a hundred at a time, and it asked for them in no order. WordPress then sorts by date, pages made in the same second tie, and a tied page can drop out of both hundreds it sits between or come in both. On 2 Dec the listing missed page 5571 (IMSA's round 3 Practice 1) and listed 5573 twice, and a publish made 5571 again at `/series/imsa/2026/round-3/practice-1-2/`. The listing now asks `orderby=id&order=asc`, as `scripts/wp-backup.mts` does.
+- **Readers see:** nothing; the site is in Coming Soon. After the operator's merge of `next` into `main`, a publish no longer makes a page twice. The copy at `practice-1-2` stays until the desk trashes it on the operator's word.
+- **Editors get:** nothing.
+- **Files (8):**
+  - `lib/wp/render.ts` · `listingPath(page)`: the listing's request, in id order, moved out of the script so a test can read it.
+  - `scripts/wp-publish.mts` · `listPages` asks `listingPath(page)`; the import.
+  - `lib/wp/render.test.ts` · 1 test, "WordPress's page listing (O10)", matching the 429 `describe` beside it: the request carries `orderby=id`, `order=asc`, `per_page=100` and its page.
+  - `CHANGELOG.md`, `RELEASES.md`, `package.json`, `package-lock.json`, `docs/pull-requests.md` · 1.0.322, provisional, taken at merge.
+- **Defaults taken in the build** (the plan's, as approved):
+  - The request moved to `lib/wp/render.ts`, as `sendWithRetry` was, because importing the script runs a publish.
+  - Commit tag `[O10]`, as #1211 and the script's first line use.
+  - Version 1.0.322, behind #1211's 1.0.321.
+  - The proof script in the session's scratchpad, not the repo.
+- **Verified** (2 Dec, after the last edit):
+  - Test first: before the order, "AssertionError: expected null to be 'id'"; after it, 1 passed.
+  - The live site, read-only: GETs only, through `sendWithRetry`, 09:32 to 09:35 UTC; four 429s with no Retry-After, each waited out.
+    - With `listingPath`: X-WP-Total 799, 8 hundreds, 799 rows, 799 distinct ids, in ascending order.
+    - With the old request: 799 rows, 798 distinct ids, 5573 twice and 5571 missing.
+  - `npx tsc --noEmit` exit 0; `npm run lint` 0 errors, the 2 known `_encoding` warnings; `npm test` 285 files, 3,253 tests passed.
+- **Found, not changed:**
+  - The cap of fifty hundreds (5,000 pages): past it the listing stops without a word.
+  - The desk's `rest-check-f1.mjs` lists without an order. It is outside the repo and is reported in the desk's note.
+- **Review:** on the operator's "Push, PR, review" (2 Dec, the app reading the 5-hour limit at 19%): one fresh-context Sonnet reader, running. Its report will be `wp-listing-review-1212.md` in the session notes.
+
 ## #1210 · 1.0.320 · O33 (Task 2.b: family A's pages: Formula 2, Formula 3, MotoGP, WorldSBK and DTM; theme 0.1.28) · opened 2026-11-25 into `next` on the operator's "Push and open PR", Task 2.b's PR 3, on the plan approved in plan mode on 24 Nov with its 19 defaults and the operator's answers ("Greyed, as drawn", "Small PR now", "Clinched in …"; before the push, 24 Nov: "The rounds file's name", "Not sprints, as Formula 1", "Formula 2's own table", "Small data PR first"; after it, 25 Nov: "Formula 1's words"; after the review, 26 Nov: "Initial where two clash", "Series first", "Follow-up PR"), with `next` at 7597471a (#1209) merged in; reviewed on the operator's "Review now" (25 Nov), resumed on "Resume it there" (26 Nov), the review folded and pushed on "Push" (30 Nov); squash-merged on the operator's "Merge" (30 Nov) at 1.0.320 and theme 0.1.28, the next free numbers (`next` at 1.0.319 and 0.1.27)
 **Family A's series pages.** Formula 2, Formula 3, MotoGP, WorldSBK and DTM leave the plain pages for round 2's design, as drawn on Multi-Race Weekend Drafts (O, W, X) and the three drawings answered on 12 Nov: an Overview, Results, Standings with Who can still win it (every point counted) or the season's title box, Champions with each series' footnote and sibling door, a season page, each round's Overview (one results table with tabs, the weekend's points first) and a page a session. The parts Formula 1's pages use take options, each defaulting to Formula 1's output, so Formula 1's pages stay byte for byte as they are.
 - **Readers see:** nothing yet; the site is in Coming Soon (30 Nov: https://paddock-tracker.com/ answers its Coming Soon page). After the desk's publish: the five series' Overview, Results and Standings in the new design, and 415 new pages under /series/f2/, /series/f3/, /series/motogp/, /series/wsbk/ and /series/dtm/ (Formula 2 66, Formula 3 49, MotoGP 131, WorldSBK 110, DTM 59, on the data of 22 Nov): Champions, the season page, each round's Overview and a page a session; /series/ links the five series and their weekends; the Calendar's family A cards gain "Weekend page →"; the Champions pages of Formula 1, FIA WEC, IMSA and GT World open their "Formula 2 champions" door. A weekend's or a session's tab and search title begins with its series ("Formula 2 · Australian Grand Prix 2026"); riders who would share a code are told apart by their initial (MotoGP's MMA, AMA, JMA and LMA for four MAR). The five plain `/series/<slug>/calendar/` pages are no longer built.
