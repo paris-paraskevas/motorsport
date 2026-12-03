@@ -88,6 +88,8 @@ This replaces the per-user memory handoff that lived at `~/.claude/projects/C--D
 
 **Session 73, #1213 merged; the nested sessions (3 Dec, 07:49Z).** #1213 (https://github.com/paris-paraskevas/motorsport/pull/1213) is merged into `next` as d73ab157 (1.0.323) on the operator's "Push and merge" in its session: the lap chart waits out jolpi.ca's 429 as long as each answer asks, inside its four minutes, and O28's plan line follows (changes list, 3 Dec). Qatar's lap chart is not stored yet: the next fetching run of `/series/f1/` brings it, at the latest Friday's first timed run (the on-timer, Fri 4 Dec 07:05 Athens, durable). On the operator's "ensure all nested sessions keep going" (2 and 3 Dec), every linked session is done except a card that #1212's session proposed, "Publisher: stop when the page listing is incomplete" (`local_179ea44a…`, not started; its pre-made worktree was cut from `main`). The permission check refused the desk's message asking that session to start the card, so the card waits for the operator's click. The desk branch took `next` (0 behind).
 
+**Session 73, Qatar's lap chart waits for Friday (3 Dec, 09:52Z).** On the operator's "Wait for Friday", Qatar's lap chart comes with Friday's first timed run, not a run by hand. The on-timer 8aedbff5 is replaced by **f9f765bd** (the same time, Fri 4 Dec 07:05 Athens, on disk): its new step 3 reads that run's `laps f1` lines (expect `laps f1 R22 OK …`) and round 22 in `origin/paddock-data:f1/laps.json`, still the `miss` marker of 30 Nov today. The off-timer 7c43b1f8 (Mon 7 Dec 00:07 Athens) is unchanged; `CronList` names both.
+
 ### 🔴 Start here — the handoff prompt for the next DESK session (copy it whole)
 
 ```
