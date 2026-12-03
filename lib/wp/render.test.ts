@@ -1197,6 +1197,46 @@ describe("WordPress's 429 (O33)", () => {
     expect(got.waits).toEqual([]);
     expect(got.lines[0][0]).toContain('Retry-After 600, no more tries; headers content-type=text/plain;charset=UTF-8; retry-after=600; body ""');
   });
+
+  it("ends the tries at a deadline: a wait ending after `until` is not taken (the lap chart's, O28)", () => {
+    expect(retryWait(null, 1, now, now + 30_000)).toBe(30_000);
+    expect(retryWait(null, 1, now, now + 29_999)).toBeNull();
+    expect(retryWait('10', 1, now, now + 10_000)).toBe(10_000);
+    expect(retryWait('10', 1, now, now + 9_999)).toBeNull();
+    // The deadline weighs the wait taken: a Retry-After of 0 still waits RETRY_MIN_MS.
+    expect(retryWait('0', 1, now, now + 999)).toBeNull();
+    expect(retryWait('0', 1, now, now + 1_000)).toBe(1_000);
+  });
+
+  it('waits while its deadline allows, then returns the 429 with no more tries', async () => {
+    let clock = now;
+    const waits: number[] = [];
+    const lines: [string, boolean][] = [];
+    let sent = 0;
+    const res = await sendWithRetry(
+      async () => {
+        sent++;
+        return new Response('{"detail":"Request was throttled."}', { status: 429, headers: { 'Content-Type': 'application/json' } });
+      },
+      {
+        what: 'GET api.jolpi.ca/ergast/f1/2026/22/laps.json?limit=100&offset=500',
+        sleep: async ms => {
+          waits.push(ms);
+          clock += ms;
+        },
+        log: (line, waited) => lines.push([line, waited]),
+        now: () => clock,
+        until: now + 45_000,
+      },
+    );
+    expect(res.status).toBe(429);
+    expect(sent).toBe(2);
+    expect(waits).toEqual([30_000]);
+    expect(lines.map(l => l[1])).toEqual([true, false]);
+    expect(lines[1][0]).toBe(
+      '429 GET api.jolpi.ca/ergast/f1/2026/22/laps.json?limit=100&offset=500 (try 2 of 5): Retry-After not sent, no more tries; headers content-type=application/json; body "{\\"detail\\":\\"Request was throttled.\\"}"',
+    );
+  });
 });
 
 describe("WordPress's page listing (O10)", () => {
