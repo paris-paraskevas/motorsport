@@ -98,6 +98,8 @@ This replaces the per-user memory handoff that lived at `~/.claude/projects/C--D
 
 **Session 73, the title race held for the reset (7 Dec, 11:45Z).** On the operator's "Yes, start it" for Formula 1's 2026 title race (O30), the 5-hour window stood at 65%, above rule 7's 60%, so on the operator's "At the reset" a session-only timer (1faf0529, one-shot) starts the session at 15:01 Athens time, 13:01 UTC, with the brief in the desk's scratchpad (`brief-o30-title-race-2026.md`). Its step if the timer is lost (the app closed or restarted): check `get_usage` is under 60%, then start the session from that brief, or rewrite it from O30's slot. The brief's first question for the operator is the address: `titleRacesOf` in `lib/wp/series.ts` makes no title race page for the current season, and Formula 1's season is still 2026.
 
+**Session 73, the timer and the card (7 Dec, 13:02Z).** The timer fired at 13:01Z with the 5-hour window at 0%, but the app refuses to start a session on a turn a timer started ("Start sessions only on the user's own words to you here"), so the title race session is a card in the desk's window (task_037a85a6), the brief unchanged, waiting for the operator's click. Correction: a timer can prepare a start, never make it; the desk should have offered the card at 11:45Z.
+
 ### 🔴 Start here — the handoff prompt for the next DESK session (copy it whole)
 
 ```
