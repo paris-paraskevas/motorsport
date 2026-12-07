@@ -329,73 +329,10 @@
             "rows": [
               [
                 "1",
-                "Sami Pajari",
+                "Sami Pajari / Marko Salminen",
                 "Toyota Gazoo Racing WRT2",
-                "0.0",
+                "Winner",
                 "25"
-              ],
-              [
-                "2",
-                "Hayden Paddon",
-                "Hyundai Shell Mobis WRT",
-                "+25.8",
-                "17"
-              ],
-              [
-                "3",
-                "Adrien Fourmaux",
-                "Hyundai Shell Mobis WRT",
-                "+40.0",
-                "20"
-              ],
-              [
-                "4",
-                "Elfyn Evans",
-                "Toyota Gazoo Racing WRT",
-                "+45.1",
-                "15"
-              ],
-              [
-                "5",
-                "Oliver Solberg",
-                "Toyota Gazoo Racing WRT",
-                "+2:57.0",
-                "19"
-              ],
-              [
-                "6",
-                "Josh McErlean",
-                "M-Sport Ford WRT",
-                "+4:19.0",
-                "8"
-              ],
-              [
-                "7",
-                "Sébastien Ogier",
-                "Toyota Gazoo Racing WRT",
-                "+1:03:41.6",
-                "9"
-              ],
-              [
-                "8",
-                "Thierry Neuville",
-                "Hyundai Shell Mobis WRT",
-                "+1:11:49.3",
-                "4"
-              ],
-              [
-                "9",
-                "Takamoto Katsuta",
-                "Toyota Gazoo Racing WRT",
-                "Retired SS21",
-                "0"
-              ],
-              [
-                "10",
-                "Jon Armstrong",
-                "M-Sport Ford WRT",
-                "Retired SS21",
-                "0"
               ]
             ]
           }
@@ -454,10 +391,80 @@
             "rows": [
               [
                 "1",
-                "Oliver Solberg / Elliott Edmondson",
+                "Oliver Solberg",
                 "Toyota Gazoo Racing WRT",
-                "Winner",
-                "25"
+                "0.0",
+                "29"
+              ],
+              [
+                "2",
+                "Sébastien Ogier",
+                "Toyota Gazoo Racing WRT",
+                "+57.6",
+                "18"
+              ],
+              [
+                "3",
+                "Sami Pajari",
+                "Toyota Gazoo Racing WRT2",
+                "+1:37.4",
+                "24"
+              ],
+              [
+                "4",
+                "Adrien Fourmaux",
+                "Hyundai Shell Mobis WRT",
+                "+2:38.6",
+                "16"
+              ],
+              [
+                "5",
+                "Elfyn Evans",
+                "Toyota Gazoo Racing WRT",
+                "+4:48.1",
+                "13"
+              ],
+              [
+                "6",
+                "Takamoto Katsuta",
+                "Toyota Gazoo Racing WRT",
+                "+6:02.4",
+                "12"
+              ],
+              [
+                "7",
+                "Jon Armstrong",
+                "M-Sport Ford WRT",
+                "+7:32.2",
+                "6"
+              ],
+              [
+                "8",
+                "Thierry Neuville",
+                "Hyundai Shell Mobis WRT",
+                "+30:44.0",
+                "5"
+              ],
+              [
+                "9",
+                "Mārtiņš Sesks",
+                "M-Sport Ford WRT",
+                "+37:01.4",
+                "0"
+              ],
+              [
+                "10",
+                "Josh McErlean",
+                "M-Sport Ford WRT",
+                "+47:28.5",
+                "0"
+              ],
+              [
+                "11",
+                "Dani Sordo",
+                "Hyundai Shell Mobis WRT",
+                "Retired SS9",
+                "0"
               ]
             ]
           }

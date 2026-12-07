@@ -107,8 +107,8 @@
     "slug": "formula-e",
     "name": "Formula E",
     "kind": "standings",
-    "status": "STALE",
-    "note": "empty answer",
+    "status": "OK",
+    "note": "",
     "since": "2026-10-20"
   },
   {
