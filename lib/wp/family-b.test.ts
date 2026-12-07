@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  familyBData,
   feRounds,
   feSeason,
   feSessions,
@@ -29,6 +30,7 @@ import {
   tidyCaps,
 } from './family-b';
 import type { CalendarEntry, ResultRound, ResultSession } from './render';
+import { codeOf, madeCode } from './series';
 
 // The saved answers of 12 Nov 2026 (tests/fixtures): IndyCar's season list and Nashville's race and qualifying (the race
 // run on Monday 20 July), NASCAR's Phoenix weekend (18 Oct), Formula E's Shanghai race (round 12, 3 July).
@@ -55,6 +57,15 @@ describe('names', () => {
 
   it('spells neither of two names with the same words', () => {
     expect(nameSpeller(['Jo Smith', 'Smith Jo'])('jo smith')).toBeNull();
+  });
+
+  it('spells a name drivers.json lists under `also` as the driver’s own', () => {
+    const spell = nameSpeller([{ name: 'John Hunter Nemechek', also: ['John H. Nemechek'] }, { name: 'Pepe Martí', also: ['Josep Maria Martí'] }, 'Ty Gibbs']);
+    expect(spell('John H. Nemechek')).toBe('John Hunter Nemechek');
+    expect(spell('Josep Maria Marti')).toBe('Pepe Martí');
+    expect(spell('John Hunter Nemechek')).toBe('John Hunter Nemechek');
+    expect(spell('Ty Gibbs')).toBe('Ty Gibbs');
+    expect(spell('Joe Gibbs')).toBeNull();
   });
 
   it("spells Formula E's capitals as drivers.json spells the team, else in ordinary case; mixed case as written", () => {
@@ -432,6 +443,50 @@ describe('what a run fetches, and what it keeps', () => {
   it('spells every kept round’s drivers again as drivers.json does', () => {
     const [r] = respell([old(1, '2026-03-01')], icSpell);
     expect(r.sessions[0].tables[0].rows[0][1]).toBe('Álex Palou');
+  });
+
+  it('spells every kept round’s teams again as team-names.json does, a team it does not list as stored', () => {
+    const kept: ResultRound = {
+      round: 12,
+      name: 'Nashville',
+      date: '2026-07-20',
+      sessions: [{ label: 'Race', tables: [{ title: 'Race', columns: ['Pos', 'Driver', 'Team'], rows: [['1', 'Alex Palou', 'Chip Ganassi Racing'], ['2', 'Marcus Ericsson', 'Andretti Global w/ Curb-Agajanian'], ['3', 'Nobody', '']] }] }],
+    };
+    const lines: Record<string, string> = { 'Andretti Global w/ Curb-Agajanian': 'Andretti Global' };
+    const [r] = respell([kept], icSpell, name => lines[name] ?? name);
+    expect(r.sessions[0].tables[0].rows).toEqual([
+      ['1', 'Álex Palou', 'Chip Ganassi Racing'],
+      ['2', 'Marcus Ericsson', 'Andretti Global'],
+      ['3', 'Nobody', ''],
+    ]);
+    expect(respell([kept], icSpell)[0].sessions[0].tables[0].rows[1][2]).toBe('Andretti Global w/ Curb-Agajanian');
+  });
+});
+
+// The operator's "Initial where two clash" (26 Nov, family A's codesOf), on family B's pages through its pageData.
+describe('a driver’s code', () => {
+  const race = (rows: string[][]): ResultRound => ({ round: 1, name: 'Daytona 500', date: '2026-02-15', sessions: [{ label: 'Race', tables: [{ title: 'Race', columns: ['Pos', 'Driver', 'Team'], rows }] }] });
+
+  it('is the surname’s three letters, a suffix dropped and an apostrophe left out', () => {
+    expect(madeCode('Ricky Stenhouse Jr.')).toBe('STE');
+    expect(madeCode("Pato O'Ward")).toBe('OWA');
+    expect(madeCode('Emerson Fittipaldi Jr.')).toBe('FIT');
+    expect(madeCode('Shane van Gisbergen')).toBe('GIS');
+    expect(madeCode('Christian Ho')).toBe('HO');
+    expect(madeCode('Ty Dillon', true)).toBe('TDI');
+  });
+
+  it('takes the initial where two of the season would take the same three, and drivers.json’s own', () => {
+    const d = familyBData({
+      slug: 'nascar-cup',
+      name: 'NASCAR Cup',
+      season: 2026,
+      standings: null,
+      calendar: null,
+      results: [race([['1', 'Austin Dillon', 'Richard Childress Racing'], ['2', 'Ty Dillon', 'Kaulig Racing'], ['3', 'Ricky Stenhouse Jr.', 'Hyak Motorsports'], ['4', 'Tyler Reddick', '23XI Racing']])],
+      teams: [{ name: '23XI Racing', drivers: [{ name: 'Tyler Reddick', code: 'TRE' }] }],
+    });
+    expect(['Austin Dillon', 'Ty Dillon', 'Ricky Stenhouse Jr.', 'Tyler Reddick'].map(n => codeOf(d, n))).toEqual(['ADI', 'TDI', 'STE', 'TRE']);
   });
 });
 

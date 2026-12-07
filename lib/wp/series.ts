@@ -81,10 +81,14 @@ export function colourOf(d: SeriesData, team: string): string {
 }
 
 /** A code made from a name: the surname's first three letters; with `initial`, the given name's first letter and the
- *  surname's first two (family A where two people of a series would share three: Álex Márquez AMA, Marc Márquez MMA). */
+ *  surname's first two (family A where two people of a series would share three: Álex Márquez AMA, Marc Márquez MMA).
+ *  The surname is the last word that is no suffix, without its apostrophe: "Ricky Stenhouse Jr." STE, "Pato O'Ward" OWA. */
 export function madeCode(name: string, initial = false): string {
+  const words = name.trim().split(/\s+/);
+  const last = words.length > 2 && /^(?:jr|sr|ii|iii|iv)\.?$/i.test(words[words.length - 1]) ? words[words.length - 2] : words[words.length - 1];
+  const surname = bare(last ?? '').replace(/['’]/g, '');
   const given = (name.trim().split(/\s+/)[0] ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return (initial ? `${given.slice(0, 1)}${bare(name).slice(0, 2)}` : bare(name).slice(0, 3)).toUpperCase();
+  return (initial ? `${given.slice(0, 1)}${surname.slice(0, 2)}` : surname.slice(0, 3)).toUpperCase();
 }
 
 /** A driver's three-letter code: the series' own for the name (family A's, SeriesData.codes); else drivers.json's,

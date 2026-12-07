@@ -1696,10 +1696,15 @@ async function familyBText(url: string, gapMs: number): Promise<string | null> {
   }
 }
 
-/** drivers.json's spelling of a driver's name, and its teams' names (lib/wp/family-b.ts nameSpeller, teamSpeller). */
-async function familyBNames(slug: string): Promise<{ spell: (name: string) => string | null; team: (name: string) => string }> {
-  const teams = (await loadCuratedDrivers(slug))?.teams ?? [];
-  return { spell: familyB.nameSpeller(teams.flatMap(t => t.drivers.map(d => d.name))), team: familyB.teamSpeller(teams.map(t => t.name)) };
+/** drivers.json's spelling of a driver's name, or of one it lists under `also`, and a team's: the season's line in
+ *  team-names.json (the entrant names IndyCar's results write), else family B's own (lib/wp/family-b.ts nameSpeller,
+ *  teamSpeller). */
+async function familyBNames(slug: string, season: number): Promise<{ spell: (name: string) => string | null; team: (name: string) => string }> {
+  const teams = ((await loadCuratedDrivers(slug))?.teams ?? []) as unknown as RosterTeam[];
+  const lines = (await loadTeamNames(slug))?.[String(season)];
+  const named = teamSpeller(lines && typeof lines === 'object' ? lines : {});
+  const written = familyB.teamSpeller(teams.map(t => t.name));
+  return { spell: familyB.nameSpeller(teams.flatMap(t => t.drivers)), team: name => named(name) ?? written(name) };
 }
 
 interface FamilyBRun {
@@ -1712,21 +1717,30 @@ const familyBMissed = (missed: readonly string[]): string => (missed.length ? `;
 const familyBSessions = (r: ResultRound | null): string => (r ? [...r.sessions, ...(r.others ?? [])].map(s => s.label).join(', ') : 'NOTHING');
 
 /** A series' rounds as the run keeps them (lib/wp/family-b.ts mergeRounds): a round fetched again that lacks a session
- *  of the stored one stays as stored, and the log says which; `got` counts the rounds kept from this run. */
-function familyBKept(slug: string, fresh: ResultRound[], stored: ResultRound[] | null, entries: SeriesRoundEntry[], spell: (name: string) => string | null, due: number): FamilyBRun {
+ *  of the stored one stays as stored, and the log says which; every round's drivers and teams spelled again; `got`
+ *  counts the rounds kept from this run. */
+function familyBKept(
+  slug: string,
+  fresh: ResultRound[],
+  stored: ResultRound[] | null,
+  entries: SeriesRoundEntry[],
+  names: { spell: (name: string) => string | null; team: (name: string) => string },
+  due: number,
+): FamilyBRun {
   const merged = familyB.mergeRounds(fresh, stored, entries);
   const refused = fresh.filter(f => !merged.includes(f));
   for (const f of refused) {
     const lacks = familyB.lacking(f, merged.find(r => r.round === f.round));
     log('F', `results ${slug} R${f.round} kept as stored: this answer lacks ${lacks.join(', ')}, which the stored round holds; asked again next run`);
   }
-  return { rounds: familyB.respell(merged, spell), due, got: fresh.length - refused.length };
+  return { rounds: familyB.respell(merged, names.spell, names.team), due, got: fresh.length - refused.length };
 }
 
 /** IndyCar: the season's events and their sessions from SeasonDropDown, each event by its name to its round, then each
  *  of its sessions' classification. */
 async function indycarFamilyB(entries: SeriesRoundEntry[], stored: ResultRound[] | null, now: Date, deadline: number, season: number): Promise<FamilyBRun> {
-  const { spell } = await familyBNames('indycar');
+  const names = await familyBNames('indycar', season);
+  const { spell } = names;
   const due = familyB.roundsDue(entries, stored, now, FAMILY_B_ROUNDS.indycar);
   const fresh: ResultRound[] = [];
   const list = due.length ? await familyBText(`${INDYCAR_API}/SeasonDropDown?id=${INDYCAR_SERIES}`, 1000) : null;
@@ -1752,13 +1766,14 @@ async function indycarFamilyB(entries: SeriesRoundEntry[], stored: ResultRound[]
     if (got.round) fresh.push(got.round);
     log('F', `results indycar R${round} ${event.name}: ${familyBSessions(got.round)}${familyBMissed(got.missed)}`);
   }
-  return familyBKept('indycar', fresh, stored, entries, spell, due.length);
+  return familyBKept('indycar', fresh, stored, entries, names, due.length);
 }
 
 /** NASCAR: the season's races from race_list_basic.json, each round's by its day, then its weekend feed (and the Duels'
  *  for the Daytona 500). The Duels join the round's races once the 500 is classified, its other sessions until then. */
 async function nascarFamilyB(entries: SeriesRoundEntry[], stored: ResultRound[] | null, now: Date, deadline: number, season: number): Promise<FamilyBRun> {
-  const { spell } = await familyBNames('nascar-cup');
+  const names = await familyBNames('nascar-cup', season);
+  const { spell } = names;
   const due = familyB.roundsDue(entries, stored, now, FAMILY_B_ROUNDS['nascar-cup']);
   const fresh: ResultRound[] = [];
   const list = due.length ? await familyBText(`${NASCAR_FEED}/${season}/1/race_list_basic.json`, 500) : null;
@@ -1803,12 +1818,13 @@ async function nascarFamilyB(entries: SeriesRoundEntry[], stored: ResultRound[] 
     if (got) fresh.push(got);
     log('F', `results nascar-cup R${round} race ${races.race.id}: ${familyBSessions(got)}${familyBMissed(missed)}`);
   }
-  return familyBKept('nascar-cup', fresh, stored, entries, spell, due.length);
+  return familyBKept('nascar-cup', fresh, stored, entries, names, due.length);
 }
 
 /** Formula E: the season's rounds as its results page links them, then each round's sessions as its race page links them. */
 async function formulaEFamilyB(entries: SeriesRoundEntry[], stored: ResultRound[] | null, now: Date, deadline: number, season: number): Promise<FamilyBRun> {
-  const { spell, team } = await familyBNames('formula-e');
+  const names = await familyBNames('formula-e', season);
+  const { spell, team } = names;
   const due = familyB.roundsDue(entries, stored, now, FAMILY_B_ROUNDS['formula-e']);
   const fresh: ResultRound[] = [];
   const number = familyB.feSeason(season);
@@ -1853,7 +1869,7 @@ async function formulaEFamilyB(entries: SeriesRoundEntry[], stored: ResultRound[
     if (got) fresh.push(got);
     log('F', `results formula-e R${round} ${slug}: ${familyBSessions(got)}${familyBMissed(missed)}`);
   }
-  return familyBKept('formula-e', fresh, stored, entries, spell, due.length);
+  return familyBKept('formula-e', fresh, stored, entries, names, due.length);
 }
 
 /** Family B's results into the run, a series at a time inside one deadline. A series that answered for no due round

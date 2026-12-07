@@ -30,6 +30,7 @@ import {
   type SeriesData,
   type Table,
 } from './render';
+import { spelledAsRoster } from './multi-race';
 import { codeOf, htmlBlock, pointsTable, raceWins, teamLabel, tick, weekendPoints } from './series';
 import {
   aside,
@@ -122,14 +123,17 @@ export function nameKey(name: string): string {
     .join(' ');
 }
 
-/** drivers.json's spelling of a name when every word of it matches one name there, else null; two names with the same
- *  words spell neither. */
-export function nameSpeller(spellings: readonly string[]): Spell {
+/** drivers.json's spelling of a name when every word of it matches one name there, or one a driver lists under `also`
+ *  (a name a source writes otherwise: "John H. Nemechek"), else null; two people with the same words spell neither. */
+export function nameSpeller(people: readonly (string | { name: string; also?: readonly string[] })[]): Spell {
   const byKey = new Map<string, string | null>();
-  for (const s of spellings) {
-    const key = nameKey(s);
-    if (!key) continue;
-    byKey.set(key, byKey.has(key) && byKey.get(key) !== s ? null : s);
+  for (const p of people) {
+    const name = typeof p === 'string' ? p : p.name;
+    for (const s of typeof p === 'string' ? [p] : [p.name, ...(p.also ?? [])]) {
+      const key = nameKey(s);
+      if (!key) continue;
+      byKey.set(key, byKey.has(key) && byKey.get(key) !== name ? null : name);
+    }
   }
   return name => byKey.get(nameKey(name)) ?? null;
 }
@@ -156,14 +160,16 @@ export function teamSpeller(teams: readonly string[]): (name: string) => string 
   };
 }
 
-/** Every table's Driver column spelled again, a run at a time, so an edit to drivers.json reaches the rounds already
- *  kept; a name drivers.json does not know stays as stored. */
-export function respell(rounds: readonly ResultRound[], spell: Spell): ResultRound[] {
+/** Every table's Driver and Team columns spelled again, a run at a time, so an edit to drivers.json or team-names.json
+ *  reaches the rounds already kept; a name drivers.json does not know stays as stored. */
+export function respell(rounds: readonly ResultRound[], spell: Spell, team: (name: string) => string = name => name): ResultRound[] {
   const again = (s: ResultSession): ResultSession => ({
     ...s,
     tables: s.tables.map(t => {
       const at = t.columns.indexOf('Driver');
-      return at < 0 ? t : { ...t, rows: t.rows.map(row => row.map((cell, i) => (i === at ? (spell(cell) ?? cell) : cell))) };
+      const club = t.columns.indexOf('Team');
+      if (at < 0 && club < 0) return t;
+      return { ...t, rows: t.rows.map(row => row.map((cell, i) => (i === at ? (spell(cell) ?? cell) : i === club && cell ? team(cell) : cell))) };
     }),
   });
   return rounds.map(r => ({ ...r, sessions: r.sessions.map(again), ...(r.others ? { others: r.others.map(again) } : {}) }));
@@ -756,13 +762,16 @@ export const shortRoundName = (name: string): string =>
 /** Formula E's season as the series names it (B2): "Season 12 · 2025–26". */
 export const feSeasonLabel = (season: number): string => `Season ${feSeason(season)} · ${season - 1}–${String(season % 100).padStart(2, '0')}`;
 
-/** Family B's data as its pages read it (FamilyKit.pageData): each round's name short, Formula E's season label. */
+/** Family B's data as its pages read it (FamilyKit.pageData): each round's name short, Formula E's season label, and each
+ *  driver's code by family A's rule (codesOf: drivers.json's, else the surname's three letters, the initial and two
+ *  where two of the season would take the same three, the operator's 26 Nov answer: Austin Dillon ADI, Ty Dillon TDI). */
 export function familyBData(d: SeriesData): SeriesData {
   return {
     ...d,
     ...(d.slug === 'formula-e' && d.season ? { seasonLabel: feSeasonLabel(d.season) } : {}),
     ...(d.rounds ? { rounds: d.rounds.map(r => ({ ...r, name: shortRoundName(r.name) })) } : {}),
     results: d.results?.map(r => ({ ...r, name: shortRoundName(r.name) })) ?? d.results,
+    codes: spelledAsRoster(d, d.teams ?? []).codes,
   };
 }
 
