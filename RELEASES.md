@@ -4,9 +4,13 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
-## 1.0.324 — 2026-12-07
+## 1.0.325 — 2026-12-07
 
 Behind the scenes: on the calendar, IndyCar's Nashville weekend now runs to the Monday its rain-delayed race was held. And a championship whose new season starts in the same year the last one ended will show its new results from the first race.
+
+## 1.0.324 — 2026-12-07
+
+Formula 2's Abu Dhabi weekend, the last of the season, now has its session times on the calendar and on its weekend page: practice and qualifying on Friday 4 December, the Sprint Race on Saturday and the Feature Race on Sunday, each shown in your own time zone. Each session has its own page too, with its results. Until the series published the times, the weekend's page read "The weekend’s session times are not published yet".
 
 ## 1.0.323 — 2026-12-02
 
