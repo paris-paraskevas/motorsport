@@ -6,7 +6,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 ## 1.0.324 — 2026-12-07
 
-Formula 2's Abu Dhabi weekend, the last of the season, now has its session times on the calendar and on its weekend page: practice and qualifying on Friday 4 December, the Sprint Race on Saturday and the Feature Race on Sunday, each shown in your own time zone. Each session has its own page too, with its full results. Until the series published the times, the weekend's page read "The weekend’s session times are not published yet".
+Formula 2's Abu Dhabi weekend, the last of the season, now has its session times on the calendar and on its weekend page: practice and qualifying on Friday 4 December, the Sprint Race on Saturday and the Feature Race on Sunday, each shown in your own time zone. Each session has its own page too, with its results. Until the series published the times, the weekend's page read "The weekend’s session times are not published yet".
 
 ## 1.0.323 — 2026-12-02
 
