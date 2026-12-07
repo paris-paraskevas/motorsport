@@ -495,36 +495,36 @@
     "location": "Lusail International Circuit"
   },
   {
-    "start": "2026-12-04T06:00:00.000Z",
-    "end": "2026-12-04T06:45:00.000Z",
-    "dateOnly": true,
+    "start": "2026-12-04T07:05:00.000Z",
+    "end": "2026-12-04T07:50:00.000Z",
+    "dateOnly": false,
     "event": "Abu Dhabi Grand Prix",
     "session": "Practice",
     "round": 14,
     "location": "Yas Marina Circuit"
   },
   {
-    "start": "2026-12-04T10:55:00.000Z",
-    "end": "2026-12-04T11:25:00.000Z",
-    "dateOnly": true,
+    "start": "2026-12-04T11:00:00.000Z",
+    "end": "2026-12-04T11:30:00.000Z",
+    "dateOnly": false,
     "event": "Abu Dhabi Grand Prix",
     "session": "Qualifying",
     "round": 14,
     "location": "Yas Marina Circuit"
   },
   {
-    "start": "2026-12-05T10:10:00.000Z",
-    "end": "2026-12-05T11:00:00.000Z",
-    "dateOnly": true,
+    "start": "2026-12-05T12:15:00.000Z",
+    "end": "2026-12-05T13:05:00.000Z",
+    "dateOnly": false,
     "event": "Abu Dhabi Grand Prix",
     "session": "Sprint Race",
     "round": 14,
     "location": "Yas Marina Circuit"
   },
   {
-    "start": "2026-12-06T07:25:00.000Z",
-    "end": "2026-12-06T08:35:00.000Z",
-    "dateOnly": true,
+    "start": "2026-12-06T09:15:00.000Z",
+    "end": "2026-12-06T10:20:00.000Z",
+    "dateOnly": false,
     "event": "Abu Dhabi Grand Prix",
     "session": "Feature Race",
     "round": 14,
