@@ -45,7 +45,8 @@ const weekendOf = (d: SeriesData, round: number): string | null => (built(d, 'we
 
 /** The door to the season's page from the Overview and Results, where its weekends have pages (the operator's "A link
  *  now, chooser later", 17 Nov); '' for the others. */
-const seasonLink = (d: SeriesData): string => (built(d, 'weekends') && d.season ? `<a href="${seasonPath(d.slug, d.season)}">The ${d.season} season →</a>` : '');
+const seasonLink = (d: SeriesData): string =>
+  built(d, 'weekends') && d.season ? `<a href="${seasonPath(d.slug, d.season)}">${d.seasonLabel !== undefined ? `${escapeHtml(d.seasonLabel)} →` : `The ${d.season} season →`}</a>` : '';
 
 /** "23–25 Oct", "30 Oct–1 Nov" across two months, or "25 Oct" for a one-day round. */
 export function dates(from: string, to: string): string {
@@ -489,7 +490,7 @@ export function seriesResults(d: SeriesData, fold?: FamilyKit['resultsFold'], ra
       return r.round !== null && race ? [{ r: r as ResultRound & { round: number }, race }] : [];
     })
     .sort((a, b) => b.r.round - a.r.round);
-  const line = [d.season ? String(d.season) : '', `${wins.size} of ${(d.rounds ?? []).length || wins.size} rounds run`, 'the latest first'].filter(Boolean).join(' · ');
+  const line = [d.seasonLabel ?? (d.season ? String(d.season) : ''), `${wins.size} of ${(d.rounds ?? []).length || wins.size} rounds run`, 'the latest first'].filter(Boolean).join(' · ');
   const list = raced.length
     ? `<div class="pd-rs">${raced.map(({ r, race }, i) => resultRow(d, r, race, wins.get(r.round), i === 0, fold, raceName)).join('')}</div>`
     : '<p class="pd-mut">No results yet this season.</p>';

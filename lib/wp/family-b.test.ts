@@ -606,6 +606,14 @@ describe('family B: turned on and registered (O35)', () => {
     expect(NC.has(RB('nascar-cup', 1, 'duel-1'))).toBe(true);
     expect(FE.has(RB('formula-e', 15, 'fp3'))).toBe(false);
   });
+
+  it("names Formula E's season as the series does on its Overview and Results (B2), and leaves the others' year", () => {
+    expect(bodyB(FE, '/series/formula-e/results/')).toContain(
+      '<span>Season 12 · 2025–26 · 17 of 17 rounds run · the latest first</span><a href="/series/formula-e/2026/">Season 12 · 2025–26 →</a>',
+    );
+    expect(bodyB(FE, '/series/formula-e/')).toContain('<a href="/series/formula-e/2026/">Season 12 · 2025–26 →</a>');
+    expect(bodyB(IC, '/series/indycar/results/')).toContain('<span>2026 · 18 of 18 rounds run · the latest first</span><a href="/series/indycar/2026/">The 2026 season →</a>');
+  });
 });
 
 describe("family B: a round's Overview after its race (O, D, S)", () => {
