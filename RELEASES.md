@@ -4,9 +4,56 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
-## 1.0.312 — 2026-11-17
+## 1.0.324 — 2026-12-07
 
 Behind the scenes: on the calendar, IndyCar's Nashville weekend now runs to the Monday its rain-delayed race was held. And a championship whose new season starts in the same year the last one ended will show its new results from the first race.
+## 1.0.323 — 2026-12-02
+
+Formula 1's lap charts no longer stall when their source is busy. The service Paddock reads each race's laps from sometimes asks it to slow down; Paddock used to stop there and leave that race's chart for a later update, and now it pauses as asked, for a few minutes at most, and carries on. Qatar's chart had been held back this way.
+
+## 1.0.322 — 2026-12-02
+
+Behind the scenes: the job that writes the site's pages first reads the list of pages already there, a hundred at a time, and it now reads that list in a fixed order. In no set order, pages made in the same second could trade places from one hundred to the next, so a page could be missed and made a second time, as one of IMSA's practice pages was on 2 December. That can no longer happen.
+
+## 1.0.321 — 2026-12-02
+
+Formula 1's results and standings update again. Since late November the service Paddock reads them from has turned away requests that do not say which app sends them, and Paddock's did not, so Formula 1's pages stopped at Las Vegas. Paddock now names itself, and Qatar's Grand Prix and the championship after it join the site with the next update.
+
+## 1.0.320 — 2026-11-30
+
+Formula 2, Formula 3, MotoGP, WorldSBK and DTM now have their own series pages, as Formula 1 has: an overview of the season, every round's results, the standings with who can still win the title, and the roll of champions. Each weekend has a page of its own, with every race of the weekend in one table (the points from all of them first, then a tab for each race), and each session with results has its page. Riders who would share a three-letter code, such as the Márquez brothers, are told apart by their first initial. MotoGP's Australian round shows its Sprint as the weekend's only race, since the Grand Prix was called off. Where a season is over, the standings name the champion and where the title was won.
+
+## 1.0.319 — 2026-11-25
+
+Behind the scenes, ready for WorldSBK's pages: its race and lap times are now read as the series writes them. Every race's winning time had read far too long (Jerez's first race 55:09.762, where the official time is 33'09.762), a gap that crossed a minute forty seconds too long, and the fastest lap of each practice, Superpole and warm-up forty seconds too slow. Each of the season's 36 races now has the winning time and the gaps of its official classification, and the lap times of practice, Superpole and warm-up are read as the series writes them too. A rider who finished laps down reads "+4 Laps" instead of a gap, and at Magny-Cours, where the second race was classified as the timing last caught each rider, those riders read "Classified" instead of a gap they never had.
+
+## 1.0.318 — 2026-11-24
+
+Formula 2's Qatar weekend now has its session times on the calendar: practice and qualifying on Friday 27 November, the Sprint Race on Saturday and the Feature Race on Sunday, each shown in your own time zone. Until the series published them, the weekend's card read "Times not published yet". Abu Dhabi's, a week later, are still to come.
+
+## 1.0.317 — 2026-11-24
+
+A Formula 1 session that ended with no results now says so, and why. First practice in Las Vegas ran in the rain and no driver set a lap time, yet the weekend's pages went on calling it still to run. It now reads "no results" beside the weekend's other sessions, and its own page says why, with the weather measured at the track through the hour. Any other session left without results once a later one has them reads "not stored", where it too read still to run.
+
+## 1.0.316 — 2026-11-23
+
+A Grand Prix weekend's page no longer says Live before its first session has started. The red Live marker under the page's heading now shows only while a session is running; until then the page names the next session and counts down to it, as it was meant to.
+
+## 1.0.315 — 2026-11-19
+
+The FIA WEC, IMSA and GT World Challenge have their standings and their champions. Each series' final 2026 standings, a class at a time: every crew on one row with the cars it raced, its points, the gap to the leader and its class wins, the manufacturers and the teams beside them, and each class's champions named in a box of their own. Each series' roll of honour, from its first season: the champions year by year with every other class's champions under 2026, the drivers with the most titles and the manufacturers', and the 2026 FIA WEC title for Sébastien Buemi, Brendon Hartley and Ryō Hirakawa, the fifth for Buemi and Hartley. Each series' overview shows the top five of every class, and the list of series names the FIA WEC's 2026 champions.
+
+## 1.0.314 — 2026-11-19
+
+Behind the scenes, IMSA's championship standings are now read from the series' own official points, every class's figures as IMSA publishes them after each round, ready for the IMSA standings pages to come.
+
+## 1.0.313 — 2026-11-17
+
+The endurance and GT pages fit a phone: every results table of the FIA WEC, IMSA and GT World Challenge now stays on the screen, a car's laps and time moving to a small line under its crew where the columns would not fit, on a small laptop too. The link under a class's results on a weekend's page opens the race's full classification on that same class. And the series pages with weekend pages, Formula 1's among them, lead to the season's page from their Overview and their Results: "The 2026 season →".
+
+## 1.0.312 — 2026-11-17
+
+Facts put right on the Formula 2, Formula 3, MotoGP, WorldSBK and DTM pages: DTM's results carry each race weekend's real dates, every driver's full name and race times written the usual way; Oschersleben's second race shows its winner's own time; WorldSBK's points match the official standings, Magny-Cours' restarted first race counted as it finished, and each of its rounds carries the day of its last race; Formula 2 and 3 race times read as an hour should; Formula 2's Monaco and Baku timetables are complete, and its Baku round ends on the Saturday it was raced; and MotoGP's Australian Grand Prix shows as called off. Behind the scenes, every practice and qualifying session of these five championships is now kept, ready for their new pages.
 
 ## 1.0.311 — 2026-11-17
 

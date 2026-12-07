@@ -26,6 +26,19 @@ export interface Table {
 export interface ResultSession {
   label: string;
   tables: Table[];
+  /** Why a timed session holds no table (family A, O33): "called off" when its source lists it cancelled, "no
+   *  classification" when it ran and its source published none. Kept so a run does not ask for it again. */
+  none?: string;
+  /** WorldSBK's races (family A, O33): how many sessions its API holds for the race, once its round's list was read:
+   *  1, or 2 where the race was stopped and restarted, and then the table is the restart's. Kept so a run reads a
+   *  round's list again only while the round is being run, and a restarted race keeps its result on a run its API
+   *  does not answer. */
+  parts?: number;
+  /** WorldSBK's races and its practice, Superpole and warm-up (family A, O33): the API session the table was read
+   *  from by family A itself, its times read as the digits they are ("003", a restarted race's restart "101", a
+   *  Superpole "Q1A"). A stored session with a table and without it was drawn by the old fetcher's readers, which read
+   *  them as milliseconds, and is read again. */
+  from?: string;
 }
 
 export interface ResultRound {
@@ -35,8 +48,9 @@ export interface ResultRound {
   date: string | null;
   sessions: ResultSession[];
   /** The round's sessions that are not races, as classified (slot O15): Formula 1's qualifying from jolpi.ca, its
-   *  practices and sprint qualifying from OpenF1, in running order. Apart from `sessions`, whose last is the round's
-   *  main race (latestRace) and whose count the health check compares. */
+   *  practices and sprint qualifying from OpenF1, in running order. Family A's (O33) are in the order they were
+   *  fetched, not the order they ran: a page orders them by the timetable. Apart from `sessions`, whose last is the
+   *  round's main race (latestRace) and whose count the health check compares. */
   others?: ResultSession[];
 }
 
@@ -188,6 +202,10 @@ function sessionRank(label: string): number {
   return 2;
 }
 
+/** A race time written with a one-digit minute after the hour, as FOM's feed writes Formula 2's and 3's ("1:3:29.190"),
+ *  with its zero restored ("1:03:29.190"); every other time as it is. */
+export const padHour = (time: string): string => time.replace(/^(\d+):(\d):(\d\d(?:\.\d+)?)$/, '$1:0$2:$3');
+
 /** A single-class race's classified finishers, every one (the pages cut to ten when they draw). Position 0
  *  (IndyCar's non-finishers) and 90+ (DTM's synthetic DNF slots) are not classified places. A lapped car reads
  *  Lapped: jolpi.ca gives it a time behind the winner over a lap fewer ("+2.171" for Singapore 2026's eleventh,
@@ -196,7 +214,7 @@ function raceTable(title: string, entries: unknown, person: string): Table | nul
   if (!Array.isArray(entries)) return null;
   const lines = entries
     .filter(isObj)
-    .map(e => ({ pos: num(e.position), name: str(e.driverName), team: str(e.team), time: /^lapped$/i.test(str(e.status)) ? 'Lapped' : str(e.time) || str(e.status), points: num(e.points) }))
+    .map(e => ({ pos: num(e.position), name: str(e.driverName), team: str(e.team), time: /^lapped$/i.test(str(e.status)) ? 'Lapped' : padHour(str(e.time)) || str(e.status), points: num(e.points) }))
     .filter((l): l is typeof l & { pos: number } => l.pos !== null && l.pos >= 1 && l.pos < 90 && l.name !== '')
     .sort((a, b) => a.pos - b.pos);
   if (lines.length === 0) return null;
@@ -848,6 +866,9 @@ export interface SeriesData {
   seasonLabel?: string;
   about?: string;
   teams?: SeriesTeam[];
+  /** Family A (O33): each person's code, worked out once for the series by spelledAsRoster and keyed by the name as the
+   *  pages print it; codeOf reads it first. */
+  codes?: ReadonlyMap<string, string>;
   /** With the first dates and the reason (rounds.json originalStartDate, originalEndDate, reason), for the season page's
    *  struck-through tile (O19). */
   cancelled?: { round: number; name: string; place?: string; from?: string; to?: string; reason?: string }[];
@@ -888,6 +909,40 @@ export type SitePage = (typeof SITE_PAGES)[number];
 export interface SeriesSite {
   family: Family;
   pages: SitePage[];
+  /** The Champions page's words from the series' own content (O33): the footnote's line on its history and the door to
+   *  a sibling series' champions; without it, none and the door to Formula 2's. */
+  champions?: SiteChampions;
+}
+
+/** meta.json `site.champions`: the footnote (text; its sources kept beside it for the record, not drawn) and the door
+ *  in Around the site to a sibling series' champions. */
+export interface SiteChampions {
+  footnote?: string;
+  sources?: string[];
+  door?: { href: string; title: string; line: string };
+}
+
+/** A meta.json's `site.champions`, checked; a wrong value throws, naming the file. */
+function siteChampions(at: string, raw: unknown): SiteChampions {
+  if (!isObj(raw)) throw new Error(`${at}: site.champions must be an object such as { "footnote": "…", "door": { … } }`);
+  const text = (v: unknown, key: string): string => {
+    if (typeof v !== 'string' || v.trim() === '') throw new Error(`${at}: site.champions.${key} must be words`);
+    return v;
+  };
+  const out: SiteChampions = {};
+  if (raw.footnote !== undefined) out.footnote = text(raw.footnote, 'footnote');
+  if (raw.sources !== undefined) {
+    if (!Array.isArray(raw.sources) || raw.sources.some(s => typeof s !== 'string' || !/^https:\/\/\S+$/.test(s))) throw new Error(`${at}: site.champions.sources must be a list of https addresses`);
+    out.sources = raw.sources as string[];
+  }
+  if (raw.door !== undefined) {
+    const door = raw.door;
+    if (!isObj(door) || typeof door.href !== 'string' || !/^\/series\/[a-z0-9-]+\/champions\/$/.test(door.href)) {
+      throw new Error(`${at}: site.champions.door must be { "href": "/series/<slug>/champions/", "title": "…", "line": "…" }`);
+    }
+    out.door = { href: door.href, title: text(door.title, 'door.title'), line: text(door.line, 'door.line') };
+  }
+  return out;
 }
 
 /** A meta.json's `site`, checked: null when it has none. A wrong value throws, naming the file, so a hand edit stops
@@ -905,7 +960,8 @@ export function siteOf(slug: string, raw: unknown): SeriesSite | null {
   if (!Array.isArray(raw.pages)) throw new Error(`${at}: site.pages must be a list, such as ["results", "standings"]`);
   const wrong = raw.pages.find(p => typeof p !== 'string' || !(SITE_PAGES as readonly string[]).includes(p));
   if (wrong !== undefined) throw new Error(`${at}: site.pages holds ${JSON.stringify(wrong)}, not one of ${SITE_PAGES.join(', ')}`);
-  return { family: family as Family, pages: [...new Set(raw.pages as SitePage[])] };
+  const champions = raw.champions === undefined ? undefined : siteChampions(at, raw.champions);
+  return { family: family as Family, pages: [...new Set(raw.pages as SitePage[])], ...(champions ? { champions } : {}) };
 }
 
 /** A page built for the series, or for another series named by its slug. */
@@ -918,10 +974,21 @@ export interface FamilyKit {
   /** The fold under a round's row on the Results page: the weekend's points as the family counts them, '' for none;
    *  without it, Formula 1's sprint and race points. */
   resultsFold?(d: SeriesData, r: ResultRound): string;
+  /** The Standings page, where the series' setting lists it; without it, Formula 1's (series.ts seriesStandings), which
+   *  reads the first two stored tables as the drivers and the constructors. A family whose tables are kept otherwise (a
+   *  class at a time, family C, O34) draws its own; one whose tables are Formula 1's shape may pass Formula 1's page its
+   *  own options. */
+  standingsPage?(d: SeriesData): Page;
+  /** The Champions page, where the setting lists it; without it, Formula 1's (series.ts seriesChampions). */
+  championsPage?(d: SeriesData): Page;
   /** The Overview's standings block as markup, its text escaped by the kit, '' for none; without it, Formula 1's
    *  drivers' top ten beside the constructors, which a series whose standings are kept by class does not fit (family C,
    *  O34). */
   overviewStandings?(d: SeriesData): string;
+  /** A race's name where the shared Overview and Results name one (family A, O33): a stored race by its label, or a
+   *  race called off by its timetable name, in a line ("Sprint", "Feature Race 1") or `short`, a column's ("GP",
+   *  "FR1"); without it, Formula 1's words. */
+  raceName?(d: SeriesData, label: string, short?: boolean): string;
   /** The series' data as this family's pages read it, where they read it otherwise than as stored: a round's name
    *  without the place it carries in brackets, the season as the series names it (seasonLabel). Its Overview, Results,
    *  Standings, Champions and weekend pages are drawn from what it returns; the Calendar, the series list and the status
@@ -1011,8 +1078,12 @@ function standingsPage(d: SeriesData, tables: Table[]): Page {
 function resultsPage(d: SeriesData, rounds: ResultRound[]): Page {
   const parts: string[] = [];
   for (const r of [...rounds].reverse()) {
+    // A round holding only its practice and qualifying so far waits for its first race, whichever series it is
+    // (families A and B store a weekend's sessions as they run, O33 and O35): a heading over no table says nothing.
+    if (!r.sessions.length) continue;
     parts.push(heading(roundTitle(r)));
     if (r.date) parts.push(paragraph(formatDay(r.date)));
+    for (const c of d.rounds?.find(x => x.round === r.round)?.calledOff ?? []) parts.push(paragraph(c.note));
     for (const s of r.sessions) {
       if (r.sessions.length > 1) parts.push(heading(s.label, 3));
       for (const t of s.tables) {
@@ -1072,6 +1143,31 @@ export interface CalendarRound {
   country?: string;
   /** A round moved from its first dates (rounds.json rescheduleNote, previousStartDate, previousEndDate). */
   moved?: { note: string; from?: string; to?: string };
+  /** Its sessions called off once the calendar was set (rounds.json calledOff, O33): MotoGP's Australian race. */
+  calledOff?: CalledOff[];
+  /** Its sessions that ended with no results (rounds.json noResults, the entries calledOff has), each note the reason
+   *  as its source gives it, a clause the session's page finishes: Las Vegas's first practice, 2026, run in the rain
+   *  with no lap time set. */
+  noResults?: CalledOff[];
+}
+
+/** A session called off, or one that ended with no results: the timetable's name for it, the note readers see (a
+ *  called-off session's whole sentence; a no-results session's reason, which its page finishes), and the page that
+ *  says so. */
+export interface CalledOff {
+  session: string;
+  note: string;
+  source: string;
+}
+
+/** rounds.json's `calledOff` for a round, or its `noResults`: each entry whole, with an https source, or left out. */
+export function calledOffOf(raw: unknown): CalledOff[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap(c =>
+    isObj(c) && typeof c.session === 'string' && typeof c.note === 'string' && typeof c.source === 'string' && /^https:\/\/\S+$/.test(c.source)
+      ? [{ session: c.session, note: c.note, source: c.source }]
+      : [],
+  );
 }
 
 /** How far the calendar reaches either side of the current month. */
@@ -1341,6 +1437,12 @@ export interface WpPageRow {
   content: string;
 }
 
+/** The publisher's request for the `page`th hundred of the site's pages, in id order. Asked for no order, WordPress
+ *  sorts by date, pages made in the same second tie, and a tied page can fall out of both hundreds it sits between or
+ *  come in both. */
+export const listingPath = (page: number): string =>
+  `pages?context=edit&status=publish,future,draft,pending,private&per_page=100&page=${page}&orderby=id&order=asc&_fields=id,slug,parent,status,content`;
+
 /** `at` is where the page lives now: its own path, or another address WordPress gave it. */
 export type SyncStep =
   | { kind: 'create'; page: Page; hash: string }
@@ -1409,12 +1511,13 @@ export function planSync(desired: Page[], existing: WpPageRow[]): SyncStep[] {
     });
 }
 
-// ── WordPress's 429 (O33): wait as asked, then try again ─────────────────────
+// ── A 429 (O33, O28): wait as asked, then try again ──────────────────────────
 //
 // WordPress.com answered HTTP 429 to the publisher's requests from GitHub's runners and the run stopped at the first one
 // (IDEAS, 27 Oct). A request is tried up to five times, each wait as the answer's Retry-After says (seconds, or a date:
 // RFC 9110 § 10.2.3), 30 s when it says nothing and two minutes at most, so a run keeps inside its twenty; an answer
-// asking for longer ends the tries. Every 429 is logged with the headers and the start of the body WordPress sent.
+// asking for longer ends the tries. Every 429 is logged with the headers and the start of the body it came with.
+// Formula 1's lap chart sends its jolpi.ca calls the same way (O28), its tries also ending at its own deadline (`until`).
 
 export const RETRY_TRIES = 5;
 const RETRY_DEFAULT_MS = 30_000;
@@ -1431,12 +1534,14 @@ export function retryAfterMs(value: string | null, now: number): number | null {
   return Number.isFinite(at) ? Math.max(0, at - now) : null;
 }
 
-/** The wait before the next try after a 429 on try `attempt`; null when the tries end. */
-export function retryWait(value: string | null, attempt: number, now: number): number | null {
+/** The wait before the next try after a 429 on try `attempt`; null when the tries end, as they do when the wait would
+ *  end after `until` (ms since the epoch). */
+export function retryWait(value: string | null, attempt: number, now: number, until?: number): number | null {
   if (attempt >= RETRY_TRIES) return null;
   const asked = retryAfterMs(value, now);
   if (asked !== null && asked > RETRY_MAX_MS) return null;
-  return asked === null ? RETRY_DEFAULT_MS : Math.max(RETRY_MIN_MS, asked);
+  const wait = asked === null ? RETRY_DEFAULT_MS : Math.max(RETRY_MIN_MS, asked);
+  return until !== undefined && now + wait > until ? null : wait;
 }
 
 /** An answer's headers for the log, sorted by name, its cookies left out. */
@@ -1448,17 +1553,17 @@ export function headerLine(headers: Headers): string {
   return out.sort().join('; ');
 }
 
-/** Sends until the answer is not a 429, waiting as retryWait says between tries. The last answer comes back, a 429
- *  among them when the tries ended, and its body still unread. */
+/** Sends until the answer is not a 429, waiting as retryWait says between tries, none ending after `until`. The last
+ *  answer comes back, a 429 among them when the tries ended, and its body still unread. */
 export async function sendWithRetry(
   send: () => Promise<Response>,
-  deps: { what: string; sleep: (ms: number) => Promise<void>; log: (line: string, waited: boolean) => void; now: () => number },
+  deps: { what: string; sleep: (ms: number) => Promise<void>; log: (line: string, waited: boolean) => void; now: () => number; until?: number },
 ): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
     const res = await send();
     if (res.status !== 429) return res;
     const after = res.headers.get('retry-after');
-    const wait = retryWait(after, attempt, deps.now());
+    const wait = retryWait(after, attempt, deps.now(), deps.until);
     const body = (await res.clone().text().catch(() => '')).replace(/\s+/g, ' ').trim().slice(0, 200);
     deps.log(
       `429 ${deps.what} (try ${attempt} of ${RETRY_TRIES}): Retry-After ${after ?? 'not sent'}, ${wait === null ? 'no more tries' : `waiting ${Math.round(wait / 1000)} s`}; ` +

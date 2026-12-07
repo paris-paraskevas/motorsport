@@ -14,8 +14,9 @@
 
 import { stepFor, symbolLabel, type ForecastStep } from '@/lib/met-norway';
 import { isMap, trackDay as trackDate, trackTimeToUtc, type DriverStints, type SessionExtras } from '@/lib/openf1/weekend';
-import { built, escapeHtml, isRaceLaps, seasonPath, seriesPath, sessionSlug, weekendPath, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type SeriesData, type Table } from './render';
-import { band, codeOf, col, colourOf, dates, htmlBlock, numberOf, outline, pointsTable, raceWins, sameDriver, seatOf, sprintWeekend, tabs, teamLabel, tick, weekendPoints, winnerLine, wk } from './series';
+import { slugify } from '@/lib/slug';
+import { built, escapeHtml, isRaceLaps, seasonPath, seriesPath, sessionKind, sessionSlug, weekendPath, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type SeriesData, type Table } from './render';
+import { band, codeOf, col, colourOf, dates, htmlBlock, numberOf, outline, pointsTable, raceWins, sameDriver, scores, seatOf, sprintWeekend, tabs, teamLabel, tick, weekendPoints, winnerLine, wk, type RoundWin } from './series';
 
 /** The rows a session's card leads with (the operator, 22 Oct): three in practice, ten in qualifying and sprint
  *  qualifying, the eight who score in a sprint; the race's ten lead its own section. */
@@ -260,15 +261,34 @@ export function bar(w: Weekend, entries: readonly BarEntry[]): string {
   return `<nav class="pd-wb" aria-label="${esc(`${w.r.name}: its pages`)}">${items.join('')}</nav>`;
 }
 
+/** The round's hand-written noResults line for a session, its name compared as the timetable compares two names
+ *  (sessionSlug: "practice 1" is "Practice 1"). */
+const noResultsLine = (w: Weekend, e: CalendarEntry) => w.r.noResults?.find(c => sessionSlug(c.session) === sessionSlug(e.session));
+
+/** A Formula 1 session on its weekend's pages: run once its classification is stored. Without one: `none` (it ended
+ *  with no results) only when rounds.json says so by hand (the round's noResults); `unstored` when no line names it
+ *  and a later session of the weekend has a classification, family C's rule and its words (endurance.ts unitStates,
+ *  "not stored"), because results a run failed to fetch and results that never were look the same in the store; else
+ *  still to run. A page follows its data, never the hour it is written. Neither is the bar's `off`: the session keeps
+ *  its page, so its box stays a solid link. */
+function sessionState(w: Weekend, e: CalendarEntry): 'run' | 'none' | 'unstored' | 'up' {
+  if (tableOf(w, e.session)) return 'run';
+  if (noResultsLine(w, e) !== undefined) return 'none';
+  const at = w.sessions.findIndex(x => x.session === e.session);
+  return at >= 0 && w.sessions.slice(at + 1).some(x => tableOf(w, x.session) !== null) ? 'unstored' : 'up';
+}
+
 /** Formula 1's bar: its Overview, then each session's page with its time (its real start when it ran late) and its
- *  winner once run, a session still to run dashed and said so. */
+ *  winner once run, a session that ended with no results or whose results are not stored said so, a session still to
+ *  run dashed and said so. */
 function weekendBar(w: Weekend, current: string | null): string {
   const entries: BarEntry[] = [{ label: 'Overview', note: 'the weekend', href: w.path, current: current === null }];
   for (const e of w.sessions) {
     const t = tableOf(w, e.session);
-    const who = t ? ` · ${esc(codeOf(w.d, t.rows[0][cols(t).name] ?? ''))}` : '<span class="pd-vh"> · still to run</span>';
+    const state = sessionState(w, e);
+    const who = t ? ` · ${esc(codeOf(w.d, t.rows[0][cols(t).name] ?? ''))}` : state === 'none' ? ' · no results' : state === 'unstored' ? ' · not stored' : '<span class="pd-vh"> · still to run</span>';
     const at = extrasOf(w, e.session)?.marks?.late?.started ?? e.start;
-    entries.push({ label: e.session, note: `${yours(at, 'wt')}${who}`, href: sessionPath(w, e.session), current: e.session === current, ...(t ? {} : { state: 'up' as const }) });
+    entries.push({ label: e.session, note: `${yours(at, 'wt')}${who}`, href: sessionPath(w, e.session), current: e.session === current, ...(state === 'up' ? { state: 'up' as const } : {}) });
   }
   return bar(w, entries);
 }
@@ -770,8 +790,9 @@ export interface Standing {
 }
 
 /** The drivers' championship after a round: the official table after the latest round raced (it carries any
- *  penalty), else the points summed from the stored races and sprints, drivers level on points split on their Grand
- *  Prix finishes (countback; sprints not counted). */
+ *  penalty), else the points summed from the stored races and sprints, and any session kept beside them that pays
+ *  (DTM's qualifying, family A), drivers level on points split on their Grand Prix finishes (countback; sprints not
+ *  counted). */
 export function championship(d: SeriesData, after: number): Standing[] {
   const raced = [...raceWins(d).keys()];
   const official = d.standings?.[0];
@@ -786,7 +807,7 @@ export function championship(d: SeriesData, after: number): Standing[] {
   const places = new Map<string, number[]>();
   for (const r of d.results ?? []) {
     if (r.round === null || r.round > after) continue;
-    for (const s of r.sessions) {
+    for (const s of [...r.sessions, ...(r.others ?? []).filter(scores)]) {
       const t = s.tables[0];
       if (!t) continue;
       const c = cols(t);
@@ -915,6 +936,12 @@ export function resultTabs(panels: readonly TabPanel[], o: { rows?: readonly str
   return `<div class="pd-rt"${rows}${open}>${items.join('')}</div>`;
 }
 
+/** A tab's name in an address, for a link that opens its page on that tab (O34's check, 17 Nov): each row's name before
+ *  its " · ", slugified, the rows joined by "-" ("LMGT3 · 18 cars" → "lmgt3"; "Race 1 · Sat", "Overall" →
+ *  "race-1-overall"). The theme's script reads a page's address the same way (paddock.js, the tabs); a page opened
+ *  without one opens as `open` says. */
+export const tabAnchor = (tab: readonly string[]): string => tab.map(t => slugify(t.replace(/\|/g, '/').split(' · ')[0])).join('-');
+
 // ── The pages ────────────────────────────────────────────────────────────────
 
 /** A round's Overview: after its race, the result, Pit wall, the weekend's points (sprint weekends) and the earlier
@@ -923,7 +950,7 @@ function overviewPage(w: Weekend): Page {
   const used = nothingUsed();
   const race = tableOf(w, 'Race');
   const run = w.sessions.filter(e => tableOf(w, e.session));
-  const ahead = w.sessions.filter(e => !tableOf(w, e.session));
+  const ahead = w.sessions.filter(e => sessionState(w, e) === 'up');
   const parts: string[] = [];
   if (race) {
     const x = extrasOf(w, 'Race');
@@ -952,8 +979,11 @@ function overviewPage(w: Weekend): Page {
     }
     if (!w.sessions.length) parts.push(section('The weekend', '', '<p class="pd-wk-empty">The weekend’s session times are not published yet; they appear here as soon as they are.</p>'));
   }
+  // The strip's Next is read from the sessions still to run, as family C's Overview passes its own: the shared strip
+  // takes a session without a classification as to come, which one that ended with no results, or whose results are
+  // not stored, is not.
   const body =
-    `<div class="pd-wkp pd-s-${esc(w.d.slug)}">${weekendBand(w)}${strip(w, f1Final(w))}${weekendBar(w, null)}` +
+    `<div class="pd-wkp pd-s-${esc(w.d.slug)}">${weekendBand(w)}${strip(ahead.length ? { ...w, sessions: ahead } : w, f1Final(w))}${weekendBar(w, null)}` +
     `<div class="pd-wk-main"><div class="pd-wk-col">${parts.join('')}</div>${aside(w, Boolean(race))}</div>${circuit(w, used)}${credit(used)}</div>`;
   return { path: w.path, title: `${w.r.name} ${w.season}`, body: htmlBlock(body), template: 'page-wide' };
 }
@@ -976,10 +1006,12 @@ export function forecastBox(w: Weekend, e: CalendarEntry, used: Used): string {
 }
 
 /** A session's own page: its classification (every driver, every part), race control's marks, Pit wall for a race or
- *  a sprint, and the weather measured through it, or its forecast before it runs. */
+ *  a sprint, and the weather measured through it, or its forecast before it runs. A session that ended with no results
+ *  says so, after the reason its noResults line gives; one whose results are not stored says that alone. */
 function sessionPage(w: Weekend, e: CalendarEntry): Page {
   const used = nothingUsed();
   const t = tableOf(w, e.session);
+  const state = sessionState(w, e);
   const x = extrasOf(w, e.session);
   const band = sessionBand(w, e);
   const parts: string[] = [];
@@ -993,16 +1025,20 @@ function sessionPage(w: Weekend, e: CalendarEntry): Page {
       if (wall) parts.push(section('Pit wall', 'Each driver’s tyres and stops, lap by lap', wall));
     }
   } else {
-    parts.push(section('Classification', '', `${marks(w, e.session, used)}<p class="pd-wk-empty">Not run yet. Its results join this page when it ends.</p>`));
+    // The note is a clause this sentence finishes, so a final full stop typed by hand is dropped.
+    const why = noResultsLine(w, e)?.note.replace(/[.\s]+$/, '') ?? '';
+    const none = why === '' ? 'No results are available for this session.' : `${esc(why)}: no results are available for this session.`;
+    const said = state === 'none' ? none : state === 'unstored' ? 'No results are stored for this session.' : 'Not run yet. Its results join this page when it ends.';
+    parts.push(section('Classification', '', `${marks(w, e.session, used)}<p class="pd-wk-empty">${said}</p>`));
   }
   const wx = x?.weather;
   let weather = '';
-  if (t && wx) {
+  if (state !== 'up' && wx) {
     used.weather = true;
     weather =
       `<section class="pd-wk-box"><h3>Weather at the track</h3><dl><dt>Air</dt><dd>${wx.air[0]}–${wx.air[2]} °C</dd>${wx.track ? `<dt>Track</dt><dd>${wx.track[0]}–${wx.track[2]} °C</dd>` : ''}` +
       `${wx.humidity ? `<dt>Humidity</dt><dd>${wx.humidity[0]}–${wx.humidity[1]} %</dd>` : ''}<dt>Rain</dt><dd>${wx.rain ? 'Yes' : 'None'}</dd></dl><p class="pd-wk-src">Measured through the session</p></section>`;
-  } else if (!t) {
+  } else if (state === 'up') {
     weather = forecastBox(w, e, used);
   }
   const body =
@@ -1020,6 +1056,9 @@ export interface SeasonOptions {
   /** A called-off round's line on its tile, as text: its reason by default (WEC's "First set for 26–28 March; called
    *  off on 28 July", C5). */
   offLine?: (c: NonNullable<SeriesData['cancelled']>[number]) => string;
+  /** A race's name (FamilyKit.raceName), for the tile of a round whose race was called off: "Sprint: Márquez · Grand
+   *  Prix called off" (family A); without it, the winner as on any tile. */
+  raceName?: (label: string) => string;
 }
 
 /** The season: a tile a weekend in date order, each opening its weekend page; a moved round also where it was first
@@ -1030,11 +1069,17 @@ export function seasonPage(d: SeriesData, season: number, o: SeasonOptions = {})
   const rounds = d.rounds ?? [];
   const current = rounds.find(r => !wins.has(r.round));
   const tiles: { at: string; html: string }[] = [];
+  const name = o.raceName;
+  const line = (w: RoundWin, r: CalendarRound): string => {
+    if (!w.only || !name) return winnerLine(w);
+    const off = r.calledOff?.find(c => sessionKind(c.session) === 'race');
+    return `${name(w.only)}: ${w.winner.trim().split(/\s+/).pop() ?? ''}${off ? ` · ${name(off.session)} called off` : ''}`;
+  };
   for (const r of rounds) {
     const w = wins.get(r.round);
     const page = weekendPath(d.slug, season, r.round);
     const state = w
-      ? `<span>${tick(d, w.team)}${esc(winnerLine(w))}</span>`
+      ? `<span>${tick(d, w.team)}${esc(line(w, r))}</span>`
       : r === current
         ? `<span class="pd-sn-next">${wk(r, 'Next', 'This weekend')}</span>`
         : '<span></span>';

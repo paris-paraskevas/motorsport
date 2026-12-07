@@ -17,6 +17,7 @@ import {
   lapsDue,
   onlyFamily,
   latestRace,
+  listingPath,
   mapsDue,
   MARKER,
   nearestOpenF1,
@@ -1088,7 +1089,30 @@ describe("a series' setting (O33)", () => {
       expect(() => siteOf(slug, meta.site)).not.toThrow();
     }
     const f1 = JSON.parse(readFileSync(path.join(dir, 'f1', 'meta.json'), 'utf8')) as { site?: unknown };
-    expect(siteOf('f1', f1.site)).toEqual({ family: 'F1', pages: ['results', 'standings', 'champions', 'weekends'] });
+    // Its Champions page's footnote and its door to Formula 2's champions live in its content (O33's PR 3).
+    expect(siteOf('f1', f1.site)).toEqual({
+      family: 'F1',
+      pages: ['results', 'standings', 'champions', 'weekends'],
+      champions: {
+        footnote: "Points as counted at the time: until 1990 only a driver's best results counted towards the title, and races stopped early paid half points (hence Lauda's 0.5 in 1984).",
+        door: { href: '/series/f2/champions/', title: 'Formula 2 champions', line: 'Since 2005, including the GP2 years.' },
+      },
+    });
+  });
+
+  it("checks a Champions page's words (site.champions), naming the file", () => {
+    const site = (champions: unknown) => ({ family: 'A', pages: ['champions'], champions });
+    expect(siteOf('wsbk', site({ door: { href: '/series/motogp/champions/', title: 'MotoGP champions', line: 'Since 1949.' } }))).toEqual({
+      family: 'A',
+      pages: ['champions'],
+      champions: { door: { href: '/series/motogp/champions/', title: 'MotoGP champions', line: 'Since 1949.' } },
+    });
+    expect(siteOf('f3', site({ footnote: 'GP3 until 2018.', sources: ['https://www.fiaformula3.com/'] }))?.champions).toEqual({ footnote: 'GP3 until 2018.', sources: ['https://www.fiaformula3.com/'] });
+    expect(() => siteOf('f3', site('GP3'))).toThrow('content/series/f3/meta.json: site.champions must be an object');
+    expect(() => siteOf('f3', site({ footnote: ' ' }))).toThrow('site.champions.footnote must be words');
+    expect(() => siteOf('f3', site({ sources: ['http://example.com'] }))).toThrow('site.champions.sources must be a list of https addresses');
+    expect(() => siteOf('f3', site({ door: { href: 'https://example.com/', title: 'X', line: 'Y' } }))).toThrow('site.champions.door must be');
+    expect(() => siteOf('f3', site({ door: { href: '/series/f2/champions/', title: 'Formula 2 champions' } }))).toThrow('site.champions.door.line must be words');
   });
 
   it('keeps the plain pages without a setting, and stops on a wrong one, naming the file', () => {
@@ -1186,5 +1210,59 @@ describe("WordPress's 429 (O33)", () => {
     expect(got.sent).toBe(1);
     expect(got.waits).toEqual([]);
     expect(got.lines[0][0]).toContain('Retry-After 600, no more tries; headers content-type=text/plain;charset=UTF-8; retry-after=600; body ""');
+  });
+
+  it("ends the tries at a deadline: a wait ending after `until` is not taken (the lap chart's, O28)", () => {
+    expect(retryWait(null, 1, now, now + 30_000)).toBe(30_000);
+    expect(retryWait(null, 1, now, now + 29_999)).toBeNull();
+    expect(retryWait('10', 1, now, now + 10_000)).toBe(10_000);
+    expect(retryWait('10', 1, now, now + 9_999)).toBeNull();
+    // The deadline weighs the wait taken: a Retry-After of 0 still waits RETRY_MIN_MS.
+    expect(retryWait('0', 1, now, now + 999)).toBeNull();
+    expect(retryWait('0', 1, now, now + 1_000)).toBe(1_000);
+  });
+
+  it('waits while its deadline allows, then returns the 429 with no more tries', async () => {
+    let clock = now;
+    const waits: number[] = [];
+    const lines: [string, boolean][] = [];
+    let sent = 0;
+    const res = await sendWithRetry(
+      async () => {
+        sent++;
+        return new Response('{"detail":"Request was throttled."}', { status: 429, headers: { 'Content-Type': 'application/json' } });
+      },
+      {
+        what: 'GET api.jolpi.ca/ergast/f1/2026/22/laps.json?limit=100&offset=500',
+        sleep: async ms => {
+          waits.push(ms);
+          clock += ms;
+        },
+        log: (line, waited) => lines.push([line, waited]),
+        now: () => clock,
+        until: now + 45_000,
+      },
+    );
+    expect(res.status).toBe(429);
+    expect(sent).toBe(2);
+    expect(waits).toEqual([30_000]);
+    expect(lines.map(l => l[1])).toEqual([true, false]);
+    expect(lines[1][0]).toBe(
+      '429 GET api.jolpi.ca/ergast/f1/2026/22/laps.json?limit=100&offset=500 (try 2 of 5): Retry-After not sent, no more tries; headers content-type=application/json; body "{\\"detail\\":\\"Request was throttled.\\"}"',
+    );
+  });
+});
+
+describe("WordPress's page listing (O10)", () => {
+  it('asks for every hundred in id order, so a page made in the same second as another is listed once', () => {
+    for (const page of [1, 8]) {
+      const [collection, query] = listingPath(page).split('?');
+      const asked = new URLSearchParams(query);
+      expect(collection).toBe('pages');
+      expect(asked.get('orderby')).toBe('id');
+      expect(asked.get('order')).toBe('asc');
+      expect(asked.get('per_page')).toBe('100');
+      expect(asked.get('page')).toBe(String(page));
+    }
   });
 });
