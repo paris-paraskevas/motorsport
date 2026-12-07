@@ -720,12 +720,12 @@ describe('the Champions reader (R18)', () => {
     expect(none.provenance.error).toBeUndefined();
   });
 
-  it('reads the real Formula 2 file: twenty-one seasons 2025 back to 2005, no parenthesis in any team name or tally, the GP2 era on the twelve older rows', async () => {
+  it('reads the real Formula 2 file: twenty-two seasons 2026 back to 2005, no parenthesis in any team name or tally, the GP2 era on the twelve older rows', async () => {
     const read = await readSource({ source: 'champions', params: { series: 'f2' } });
     const seasons = read.rows.filter(r => r.kind === 'season');
-    expect(seasons).toHaveLength(21);
-    expect(seasons[0].year).toBe(2025);
-    expect(seasons[20].year).toBe(2005);
+    expect(seasons).toHaveLength(22);
+    expect(seasons[0].year).toBe(2026);
+    expect(seasons[21].year).toBe(2005);
     expect(seasons.find(r => r.year === 2017)).toMatchObject({ driver: 'Charles Leclerc', profile: '/drivers/charles-leclerc' });
     for (const r of read.rows) for (const key of ['team', 'teamsChampion', 'name']) if (typeof r[key] === 'string') expect(r[key], `${String(r.year ?? r.kind)}.${key}`).not.toMatch(/\(/);
     expect(seasons.filter(r => r.era === 'GP2 Series').map(r => r.year)).toEqual([2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006, 2005]);
