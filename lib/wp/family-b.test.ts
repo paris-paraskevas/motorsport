@@ -675,11 +675,30 @@ describe('family B: a session called off, and a round still to come', () => {
   });
 
   it("draws a round with nothing stored as Formula 1's before its weekend, its sessions' pages waiting", () => {
-    const pages = pagesB('formula-e', { results: savedB['formula-e'].results.filter(r => r.round !== 15) });
+    // Round 15 without its results and without FP3's call-off (rounds.json), so that nothing of it is stored.
+    const fe = savedB['formula-e'];
+    const pages = pagesB('formula-e', { results: fe.results.filter(r => r.round !== 15), rounds: fe.rounds.map(r => (r.round === 15 ? { ...r, calledOff: [] } : r)) });
     const o = bodyB(pages, RB('formula-e', 15));
     expect(o).not.toContain('Race result');
     expect(o).toContain('<h2>The weekend</h2>');
     expect(bodyB(pages, RB('formula-e', 15, 'race'))).toContain('Not run yet.');
     expect(bodyB(pages, RB('formula-e', 14))).toContain('<span>Sunday 26 July</span>');
+  });
+
+  it('draws round 15 under way from its stored call-off alone: FP3 done and called off, qualifying and the race to come', () => {
+    const o = bodyB(pagesB('formula-e', { results: savedB['formula-e'].results.filter(r => r.round !== 15) }), RB('formula-e', 15));
+    expect(o).toMatch(/<h2>Done so far<\/h2>[\s\S]*<h3>FP3<\/h3>[\s\S]*<p class="pd-sc-empty">Cancelled for heavy rain\.<\/p>[\s\S]*<h2>Still to come<\/h2>/);
+    expect([...o.slice(o.indexOf('<h2>Still to come</h2>')).matchAll(/<span class="pd-wk-name">([^<]+)<\/span>/g)].map(m => m[1])).toEqual(['Qualifying', 'Race']);
+    expect(barB(o)).toContain('FP3 | Sun · called off');
+  });
+
+  it("shows rounds.json's lines from the saved document: a race's marks, IndyCar's track, the next round's place, NASCAR's call-offs", () => {
+    const o = bodyB(IC, RB('indycar', 12));
+    expect(o).toContain('<span class="pd-wk-marks"><em class="pd-wk-mark">Moved to Monday 20 July by rain</em><em class="pd-wk-mark">Shortened to 225 of 300 laps for the heat</em></span>');
+    expect(o).toContain('<dt>Track</dt><dd>1.33-mile, D-shaped concrete oval</dd>');
+    expect(o).toContain('<dt>Format</dt><dd>Oval: one practice, qualifying, final practice</dd>');
+    expect(o).toContain('<small>Next round · 13</small><b>OnlyBulls Grand Prix of Portland</b><span>Portland · 7–9 August</span>');
+    expect(bodyB(NC, RB('nascar-cup', 33))).toContain('<small>Next race · 34</small><b>YellaWood 500</b><span>Talladega · 25 October</span>');
+    expect(barB(bodyB(NC, RB('nascar-cup', 27))).filter(x => x.endsWith('called off'))).toEqual(['Practice | Sat · called off', 'Qualifying | Sat · called off']);
   });
 });

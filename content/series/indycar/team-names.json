@@ -1,0 +1,9 @@
+{
+  "2026": {
+    "ECR": "ECR",
+    "A.J. Foyt Enterprises": "A.J. Foyt Enterprises",
+    "Meyer Shank w/ Curb-Agajanian": "Meyer Shank Racing",
+    "Andretti Global w/ Curb-Agajanian": "Andretti Global"
+  },
+  "_comment": "indycar.com's results and event pages write four teams by their entry names; each maps to the name its own indycar.com team page heads it with, per season (O35, checked 7 Dec 2026): ECR (https://www.indycar.com/teams/Ed-Carpenter-Racing), A.J. Foyt Enterprises (https://www.indycar.com/teams/AJ-Foyt-Enterprises), Meyer Shank Racing (https://www.indycar.com/teams/Meyer-Shank-Racing), Andretti Global (https://www.indycar.com/teams/Andretti-Global). ECR and A.J. Foyt Enterprises map to themselves so the speller keeps them as written (ECR's capitals included)."
+}

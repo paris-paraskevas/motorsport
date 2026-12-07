@@ -10,6 +10,7 @@
      "startDate": "2026-02-27",
      "endDate": "2026-03-01",
      "venue": "Streets of St. Petersburg",
+     "place": "St. Petersburg",
      "outline": null,
      "circuit": "streets-of-st-petersburg",
      "tz": "America/New_York",
@@ -21,6 +22,7 @@
      "startDate": "2026-03-06",
      "endDate": "2026-03-07",
      "venue": "Phoenix Raceway",
+     "place": "Phoenix",
      "outline": null,
      "circuit": "phoenix",
      "tz": "America/Phoenix",
@@ -32,6 +34,7 @@
      "startDate": "2026-03-13",
      "endDate": "2026-03-15",
      "venue": "Streets of Arlington",
+     "place": "Arlington",
      "outline": null,
      "circuit": "streets-of-arlington",
      "tz": "America/Chicago",
@@ -43,6 +46,7 @@
      "startDate": "2026-03-27",
      "endDate": "2026-03-29",
      "venue": "Barber Motorsports Park",
+     "place": "Barber",
      "outline": null,
      "circuit": "barber-motorsports-park",
      "tz": "America/Chicago",
@@ -54,6 +58,7 @@
      "startDate": "2026-04-17",
      "endDate": "2026-04-19",
      "venue": "Long Beach Street Circuit",
+     "place": "Long Beach",
      "outline": null,
      "circuit": "long-beach-street-circuit",
      "tz": "America/Los_Angeles",
@@ -65,6 +70,7 @@
      "startDate": "2026-05-08",
      "endDate": "2026-05-09",
      "venue": "Indianapolis Motor Speedway",
+     "place": "Indianapolis",
      "outline": null,
      "circuit": "indianapolis",
      "tz": "America/Indiana/Indianapolis",
@@ -76,6 +82,7 @@
      "startDate": "2026-05-22",
      "endDate": "2026-05-24",
      "venue": "Indianapolis Motor Speedway",
+     "place": "Indianapolis",
      "outline": null,
      "circuit": "indianapolis",
      "tz": "America/Indiana/Indianapolis",
@@ -87,6 +94,7 @@
      "startDate": "2026-05-29",
      "endDate": "2026-05-31",
      "venue": "Detroit Street Circuit",
+     "place": "Detroit",
      "outline": null,
      "circuit": "detroit-street-circuit",
      "tz": "America/Detroit",
@@ -98,6 +106,7 @@
      "startDate": "2026-06-06",
      "endDate": "2026-06-07",
      "venue": "World Wide Technology Raceway at Gateway",
+     "place": "Gateway",
      "outline": null,
      "circuit": "gateway",
      "tz": "America/Chicago",
@@ -109,6 +118,7 @@
      "startDate": "2026-06-19",
      "endDate": "2026-06-21",
      "venue": "Road America",
+     "place": "Road America",
      "outline": null,
      "circuit": "road-america",
      "tz": "America/Chicago",
@@ -120,6 +130,7 @@
      "startDate": "2026-07-03",
      "endDate": "2026-07-05",
      "venue": "Mid-Ohio Sports Car Course",
+     "place": "Mid-Ohio",
      "outline": null,
      "circuit": "mid-ohio",
      "tz": "America/New_York",
@@ -131,6 +142,7 @@
      "startDate": "2026-07-18",
      "endDate": "2026-07-20",
      "venue": "Nashville Superspeedway",
+     "place": "Nashville",
      "outline": null,
      "circuit": "nashville",
      "tz": "America/Chicago",
@@ -142,6 +154,7 @@
      "startDate": "2026-08-07",
      "endDate": "2026-08-09",
      "venue": "Portland International Raceway",
+     "place": "Portland",
      "outline": null,
      "circuit": null
     },
@@ -151,6 +164,7 @@
      "startDate": "2026-08-14",
      "endDate": "2026-08-16",
      "venue": "Streets of Markham",
+     "place": "Markham",
      "outline": null,
      "circuit": null
     },
@@ -160,6 +174,7 @@
      "startDate": "2026-08-22",
      "endDate": "2026-08-23",
      "venue": "Streets of Washington",
+     "place": "Washington",
      "outline": null,
      "circuit": null
     },
@@ -169,6 +184,7 @@
      "startDate": "2026-08-28",
      "endDate": "2026-08-29",
      "venue": "Milwaukee Mile",
+     "place": "Milwaukee",
      "outline": null,
      "circuit": "milwaukee-mile",
      "tz": "America/Chicago",
@@ -180,6 +196,7 @@
      "startDate": "2026-08-30",
      "endDate": "2026-08-30",
      "venue": "Milwaukee Mile",
+     "place": "Milwaukee",
      "outline": null,
      "circuit": "milwaukee-mile",
      "tz": "America/Chicago",
@@ -191,6 +208,7 @@
      "startDate": "2026-09-04",
      "endDate": "2026-09-06",
      "venue": "WeatherTech Raceway Laguna Seca",
+     "place": "Laguna Seca",
      "outline": null,
      "circuit": "weathertech-raceway-laguna-seca",
      "tz": "America/Los_Angeles",
@@ -9653,8 +9671,44 @@
      ]
     }
    ],
-   "marks": {},
-   "track": {}
+   "marks": {
+    "12": [
+     {
+      "text": "Moved to Monday 20 July by rain",
+      "source": "https://www.indycar.com/news/2026/07/07-19-nashville-rain-"
+     },
+     {
+      "text": "Shortened to 225 of 300 laps for the heat",
+      "source": "https://www.indycar.com/news/2026/07/07-19-nashville-lapcount"
+     }
+    ],
+    "16": [
+     {
+      "text": "Stopped by rain after 90 laps on Saturday, finished on Sunday",
+      "source": "https://www.indycar.com/news/2026/08/08-30-nics-milwaukee-race2"
+     }
+    ]
+   },
+   "track": {
+    "1": "1.8-mile, 14-turn street circuit",
+    "2": "One-mile tri-oval",
+    "3": "2.73-mile layout",
+    "4": "2.3-mile, 17-turn permanent road course",
+    "5": "1.968-mile, 11-turn temporary street circuit",
+    "6": "2.439-mile, 14-turn road course",
+    "7": "2.5 miles",
+    "8": "1.645-mile, nine-turn street circuit",
+    "9": "1.25-mile oval",
+    "10": "4.014-mile, 14-turn road circuit",
+    "11": "2.258-mile, 13-turn natural-terrain road course",
+    "12": "1.33-mile, D-shaped concrete oval",
+    "13": "12-turn natural road course",
+    "14": "2.19-mile, 12-turn temporary track",
+    "15": "1.7-mile street circuit",
+    "16": "1.015-mile oval",
+    "17": "1.015-mile oval",
+    "18": "2.238-mile, 11-turn road course"
+   }
   },
   "formula-e": {
    "name": "Formula E",
@@ -9665,6 +9719,7 @@
      "startDate": "2025-12-05",
      "endDate": "2025-12-06",
      "venue": "Anhembi Sambadrome Circuit",
+     "place": "São Paulo",
      "outline": null,
      "circuit": null
     },
@@ -9674,6 +9729,7 @@
      "startDate": "2026-01-09",
      "endDate": "2026-01-10",
      "venue": "Autódromo Hermanos Rodríguez",
+     "place": "Mexico City",
      "outline": "mexico-city",
      "circuit": "mexico-city",
      "tz": "America/Mexico_City",
@@ -9685,6 +9741,7 @@
      "startDate": "2026-01-30",
      "endDate": "2026-01-31",
      "venue": "Miami International Autodrome",
+     "place": "Miami",
      "outline": "miami",
      "circuit": "miami",
      "tz": "America/New_York",
@@ -9696,6 +9753,7 @@
      "startDate": "2026-02-12",
      "endDate": "2026-02-13",
      "venue": "Jeddah Corniche Circuit",
+     "place": "Jeddah",
      "outline": null,
      "circuit": "jeddah",
      "tz": "Asia/Riyadh",
@@ -9707,6 +9765,7 @@
      "startDate": "2026-02-14",
      "endDate": "2026-02-14",
      "venue": "Jeddah Corniche Circuit",
+     "place": "Jeddah",
      "outline": null,
      "circuit": "jeddah",
      "tz": "Asia/Riyadh",
@@ -9718,6 +9777,7 @@
      "startDate": "2026-03-20",
      "endDate": "2026-03-21",
      "venue": "Circuito del Jarama",
+     "place": "Madrid",
      "outline": null,
      "circuit": "circuito-del-jarama",
      "tz": "Europe/Madrid",
@@ -9729,6 +9789,7 @@
      "startDate": "2026-05-01",
      "endDate": "2026-05-02",
      "venue": "Tempelhof Airport Street Circuit",
+     "place": "Berlin",
      "outline": null,
      "circuit": "tempelhof-airport-street-circuit",
      "tz": "Europe/Berlin",
@@ -9740,6 +9801,7 @@
      "startDate": "2026-05-03",
      "endDate": "2026-05-03",
      "venue": "Tempelhof Airport Street Circuit",
+     "place": "Berlin",
      "outline": null,
      "circuit": "tempelhof-airport-street-circuit",
      "tz": "Europe/Berlin",
@@ -9751,6 +9813,7 @@
      "startDate": "2026-05-16",
      "endDate": "2026-05-16",
      "venue": "Circuit de Monaco",
+     "place": "Monaco",
      "outline": "monaco",
      "circuit": "monaco",
      "tz": "Europe/Monaco",
@@ -9762,6 +9825,7 @@
      "startDate": "2026-05-17",
      "endDate": "2026-05-17",
      "venue": "Circuit de Monaco",
+     "place": "Monaco",
      "outline": "monaco",
      "circuit": "monaco",
      "tz": "Europe/Monaco",
@@ -9773,6 +9837,7 @@
      "startDate": "2026-06-19",
      "endDate": "2026-06-20",
      "venue": "Sanya Street Circuit",
+     "place": "Sanya",
      "outline": null,
      "circuit": "sanya-street-circuit",
      "tz": "Asia/Shanghai",
@@ -9784,6 +9849,7 @@
      "startDate": "2026-07-03",
      "endDate": "2026-07-04",
      "venue": "Shanghai International Circuit",
+     "place": "Shanghai",
      "outline": "shanghai",
      "circuit": "shanghai",
      "tz": "Asia/Shanghai",
@@ -9795,6 +9861,7 @@
      "startDate": "2026-07-05",
      "endDate": "2026-07-05",
      "venue": "Shanghai International Circuit",
+     "place": "Shanghai",
      "outline": "shanghai",
      "circuit": "shanghai",
      "tz": "Asia/Shanghai",
@@ -9806,6 +9873,7 @@
      "startDate": "2026-07-24",
      "endDate": "2026-07-25",
      "venue": "Tokyo Street Circuit",
+     "place": "Tokyo",
      "outline": null,
      "circuit": "tokyo-street-circuit",
      "tz": "Asia/Tokyo",
@@ -9817,10 +9885,18 @@
      "startDate": "2026-07-26",
      "endDate": "2026-07-26",
      "venue": "Tokyo Street Circuit",
+     "place": "Tokyo",
      "outline": null,
      "circuit": "tokyo-street-circuit",
      "tz": "Asia/Tokyo",
-     "country": "Japan"
+     "country": "Japan",
+     "calledOff": [
+      {
+       "session": "FP3 (Tokyo R15)",
+       "note": "Cancelled for heavy rain.",
+       "source": "https://www.fiaformulae.com/en/news/races/fp3-cancelled-due-to-inclement-weather-in-tokyo"
+      }
+     ]
     },
     {
      "round": 16,
@@ -9828,6 +9904,7 @@
      "startDate": "2026-08-14",
      "endDate": "2026-08-15",
      "venue": "ExCeL London",
+     "place": "London",
      "outline": null,
      "circuit": "excel-london",
      "tz": "Europe/London",
@@ -9839,6 +9916,7 @@
      "startDate": "2026-08-16",
      "endDate": "2026-08-16",
      "venue": "ExCeL London",
+     "place": "London",
      "outline": null,
      "circuit": "excel-london",
      "tz": "Europe/London",
@@ -14610,7 +14688,26 @@
      ]
     }
    ],
-   "marks": {},
+   "marks": {
+    "1": [
+     {
+      "text": "Red-flagged late, then a one-lap sprint to the finish",
+      "source": "https://www.fiaformulae.com/en/news/analysis/report-dennis-wins-storming-season-opener-in-sao-paulo"
+     }
+    ],
+    "13": [
+     {
+      "text": "Laps behind the Safety Car, then a standing start over a shortened distance",
+      "source": "https://www.fiaformulae.com/en/news/default/di-grassi-and-de-vries-share-abb-engineered-to-outrun-honours-in-shanghai"
+     }
+    ],
+    "15": [
+     {
+      "text": "Red-flagged with a lap and a half left, then one racing lap after a rolling restart",
+      "source": "https://www.fiaformulae.com/en/news/analysis/title-frontrunners-evans-and-dennis-claim-abb-engineered-to-outrun-honours-in-tokyo"
+     }
+    ]
+   },
    "track": {}
   },
   "nascar-cup": {
@@ -14622,6 +14719,7 @@
      "startDate": "2026-02-15",
      "endDate": "2026-02-15",
      "venue": "Daytona International Speedway",
+     "place": "Daytona",
      "outline": null,
      "circuit": "daytona",
      "tz": "America/New_York",
@@ -14633,10 +14731,18 @@
      "startDate": "2026-02-22",
      "endDate": "2026-02-22",
      "venue": "Atlanta Motor Speedway",
+     "place": "Atlanta",
      "outline": null,
      "circuit": "atlanta",
      "tz": "America/New_York",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for bad weather; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/02/21/2026-weather-updates-saturday-schedule-echopark-speedway/"
+      }
+     ]
     },
     {
      "round": 3,
@@ -14644,6 +14750,7 @@
      "startDate": "2026-03-01",
      "endDate": "2026-03-01",
      "venue": "Circuit of the Americas",
+     "place": "COTA",
      "outline": "cota",
      "circuit": "cota",
      "tz": "America/Chicago",
@@ -14655,6 +14762,7 @@
      "startDate": "2026-03-08",
      "endDate": "2026-03-08",
      "venue": "Phoenix Raceway",
+     "place": "Phoenix",
      "outline": null,
      "circuit": "phoenix",
      "tz": "America/Phoenix",
@@ -14666,6 +14774,7 @@
      "startDate": "2026-03-15",
      "endDate": "2026-03-15",
      "venue": "Las Vegas Motor Speedway",
+     "place": "Las Vegas",
      "outline": null,
      "circuit": "las-vegas",
      "tz": "America/Los_Angeles",
@@ -14677,6 +14786,7 @@
      "startDate": "2026-03-22",
      "endDate": "2026-03-22",
      "venue": "Darlington Raceway",
+     "place": "Darlington",
      "outline": null,
      "circuit": "darlington",
      "tz": "America/New_York",
@@ -14688,6 +14798,7 @@
      "startDate": "2026-03-29",
      "endDate": "2026-03-29",
      "venue": "Martinsville Speedway",
+     "place": "Martinsville",
      "outline": null,
      "circuit": "martinsville",
      "tz": "America/New_York",
@@ -14699,6 +14810,7 @@
      "startDate": "2026-04-12",
      "endDate": "2026-04-12",
      "venue": "Bristol Motor Speedway",
+     "place": "Bristol",
      "outline": null,
      "circuit": "bristol",
      "tz": "America/New_York",
@@ -14710,6 +14822,7 @@
      "startDate": "2026-04-19",
      "endDate": "2026-04-19",
      "venue": "Kansas Speedway",
+     "place": "Kansas",
      "outline": null,
      "circuit": "kansas",
      "tz": "America/Chicago",
@@ -14721,10 +14834,18 @@
      "startDate": "2026-04-26",
      "endDate": "2026-04-26",
      "venue": "Talladega Superspeedway",
+     "place": "Talladega",
      "outline": null,
      "circuit": "talladega",
      "tz": "America/Chicago",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Qualifying",
+       "note": "Rained out; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/04/25/cup-series-2026-talladega-spring-qualifying-recap-lineup/"
+      }
+     ]
     },
     {
      "round": 11,
@@ -14732,6 +14853,7 @@
      "startDate": "2026-05-03",
      "endDate": "2026-05-03",
      "venue": "Texas Motor Speedway",
+     "place": "Texas",
      "outline": null,
      "circuit": "texas",
      "tz": "America/Chicago",
@@ -14743,6 +14865,7 @@
      "startDate": "2026-05-10",
      "endDate": "2026-05-10",
      "venue": "Watkins Glen International",
+     "place": "Watkins Glen",
      "outline": null,
      "circuit": "watkins-glen",
      "tz": "America/New_York",
@@ -14754,10 +14877,18 @@
      "startDate": "2026-05-24",
      "endDate": "2026-05-24",
      "venue": "Charlotte Motor Speedway",
+     "place": "Charlotte",
      "outline": null,
      "circuit": "charlotte",
      "tz": "America/New_York",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Qualifying",
+       "note": "Rained out; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/05/23/cup-series-2026-charlotte-coca-cola-600-qualifying-rainout/"
+      }
+     ]
     },
     {
      "round": 14,
@@ -14765,10 +14896,18 @@
      "startDate": "2026-05-31",
      "endDate": "2026-05-31",
      "venue": "Nashville Superspeedway",
+     "place": "Nashville",
      "outline": null,
      "circuit": "nashville",
      "tz": "America/Chicago",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for rain; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/05/30/nascar-cup-series-nashville-practice-recap-results/"
+      }
+     ]
     },
     {
      "round": 15,
@@ -14776,6 +14915,7 @@
      "startDate": "2026-06-07",
      "endDate": "2026-06-07",
      "venue": "Michigan International Speedway",
+     "place": "Michigan",
      "outline": null,
      "circuit": "michigan",
      "tz": "America/Detroit",
@@ -14787,6 +14927,7 @@
      "startDate": "2026-06-14",
      "endDate": "2026-06-14",
      "venue": "Pocono Raceway",
+     "place": "Pocono",
      "outline": null,
      "circuit": "pocono",
      "tz": "America/New_York",
@@ -14798,6 +14939,7 @@
      "startDate": "2026-06-21",
      "endDate": "2026-06-21",
      "venue": "Naval Base Coronado",
+     "place": "San Diego",
      "outline": null,
      "circuit": "coronado",
      "tz": "America/Los_Angeles",
@@ -14809,6 +14951,7 @@
      "startDate": "2026-06-28",
      "endDate": "2026-06-28",
      "venue": "Sonoma Raceway",
+     "place": "Sonoma",
      "outline": null,
      "circuit": "sonoma",
      "tz": "America/Los_Angeles",
@@ -14820,6 +14963,7 @@
      "startDate": "2026-07-05",
      "endDate": "2026-07-05",
      "venue": "Chicagoland Speedway",
+     "place": "Chicagoland",
      "outline": null,
      "circuit": "chicagoland",
      "tz": "America/Chicago",
@@ -14831,6 +14975,7 @@
      "startDate": "2026-07-12",
      "endDate": "2026-07-12",
      "venue": "Atlanta Motor Speedway",
+     "place": "Atlanta",
      "outline": null,
      "circuit": "atlanta",
      "tz": "America/New_York",
@@ -14842,10 +14987,18 @@
      "startDate": "2026-07-19",
      "endDate": "2026-07-19",
      "venue": "North Wilkesboro Speedway",
+     "place": "North Wilkesboro",
      "outline": null,
      "circuit": "north-wilkesboro",
      "tz": "America/New_York",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for bad weather; a 50-minute practice ran instead and the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/07/18/cup-series-north-wilkesboro-qualifying-canceled-saturday-updates/"
+      }
+     ]
     },
     {
      "round": 22,
@@ -14853,6 +15006,7 @@
      "startDate": "2026-07-26",
      "endDate": "2026-07-26",
      "venue": "Indianapolis Motor Speedway",
+     "place": "Indianapolis",
      "outline": null,
      "circuit": "indianapolis",
      "tz": "America/Indiana/Indianapolis",
@@ -14864,6 +15018,7 @@
      "startDate": "2026-08-09",
      "endDate": "2026-08-09",
      "venue": "Iowa Speedway",
+     "place": "Iowa",
      "outline": null,
      "circuit": "iowa",
      "tz": "America/Chicago",
@@ -14875,6 +15030,7 @@
      "startDate": "2026-08-15",
      "endDate": "2026-08-15",
      "venue": "Richmond Raceway",
+     "place": "Richmond",
      "outline": null,
      "circuit": "richmond",
      "tz": "America/New_York",
@@ -14886,6 +15042,7 @@
      "startDate": "2026-08-23",
      "endDate": "2026-08-23",
      "venue": "New Hampshire Motor Speedway",
+     "place": "New Hampshire",
      "outline": null,
      "circuit": "new-hampshire",
      "tz": "America/New_York",
@@ -14897,6 +15054,7 @@
      "startDate": "2026-08-29",
      "endDate": "2026-08-29",
      "venue": "Daytona International Speedway",
+     "place": "Daytona",
      "outline": null,
      "circuit": "daytona",
      "tz": "America/New_York",
@@ -14908,10 +15066,23 @@
      "startDate": "2026-09-06",
      "endDate": "2026-09-06",
      "venue": "Darlington Raceway",
+     "place": "Darlington",
      "outline": null,
      "circuit": "darlington",
      "tz": "America/New_York",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Practice",
+       "note": "Cancelled for weather.",
+       "source": "https://www.nascar.com/news-media/2026/09/05/2026-cup-series-darlington-chase-qualifying-recap-lineup/"
+      },
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for weather; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/09/05/2026-cup-series-darlington-chase-qualifying-recap-lineup/"
+      }
+     ]
     },
     {
      "round": 28,
@@ -14919,6 +15090,7 @@
      "startDate": "2026-09-13",
      "endDate": "2026-09-13",
      "venue": "World Wide Technology Raceway at Gateway",
+     "place": "Gateway",
      "outline": null,
      "circuit": "gateway",
      "tz": "America/Chicago",
@@ -14930,10 +15102,23 @@
      "startDate": "2026-09-19",
      "endDate": "2026-09-19",
      "venue": "Bristol Motor Speedway",
+     "place": "Bristol",
      "outline": null,
      "circuit": "bristol",
      "tz": "America/New_York",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Practice",
+       "note": "Cancelled for weather.",
+       "source": "https://www.nascar.com/news-media/2026/09/18/cup-series-2026-bristol-practice-qualifying-recap/"
+      },
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for weather; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/09/18/cup-series-2026-bristol-practice-qualifying-recap/"
+      }
+     ]
     },
     {
      "round": 30,
@@ -14941,10 +15126,23 @@
      "startDate": "2026-09-27",
      "endDate": "2026-09-27",
      "venue": "Kansas Speedway",
+     "place": "Kansas",
      "outline": null,
      "circuit": "kansas",
      "tz": "America/Chicago",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Practice",
+       "note": "Cancelled for rain.",
+       "source": "https://www.nascar.com/news-media/2026/09/26/cup-practice-qualifying-canceled-by-rain-logano-on-pole-for-kansas-chase-race/"
+      },
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for rain; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/09/26/cup-practice-qualifying-canceled-by-rain-logano-on-pole-for-kansas-chase-race/"
+      }
+     ]
     },
     {
      "round": 31,
@@ -14952,6 +15150,7 @@
      "startDate": "2026-10-04",
      "endDate": "2026-10-04",
      "venue": "Las Vegas Motor Speedway",
+     "place": "Las Vegas",
      "outline": null,
      "circuit": "las-vegas",
      "tz": "America/Los_Angeles",
@@ -14963,10 +15162,23 @@
      "startDate": "2026-10-11",
      "endDate": "2026-10-11",
      "venue": "Charlotte Motor Speedway",
+     "place": "Charlotte",
      "outline": null,
      "circuit": "charlotte",
      "tz": "America/New_York",
-     "country": "United States"
+     "country": "United States",
+     "calledOff": [
+      {
+       "session": "Practice",
+       "note": "Cancelled for bad weather.",
+       "source": "https://www.nascar.com/news-media/2026/10/10/starting-lineup-bank-of-america-400-cup-series-chase-race-at-charlotte/"
+      },
+      {
+       "session": "Qualifying",
+       "note": "Cancelled for bad weather; the NASCAR Rule Book set the field.",
+       "source": "https://www.nascar.com/news-media/2026/10/10/starting-lineup-bank-of-america-400-cup-series-chase-race-at-charlotte/"
+      }
+     ]
     },
     {
      "round": 33,
@@ -14974,6 +15186,7 @@
      "startDate": "2026-10-18",
      "endDate": "2026-10-18",
      "venue": "Phoenix Raceway",
+     "place": "Phoenix",
      "outline": null,
      "circuit": "phoenix",
      "tz": "America/Phoenix",
@@ -14985,6 +15198,7 @@
      "startDate": "2026-10-25",
      "endDate": "2026-10-25",
      "venue": "Talladega Superspeedway",
+     "place": "Talladega",
      "outline": null,
      "circuit": "talladega",
      "tz": "America/Chicago",
@@ -14996,6 +15210,7 @@
      "startDate": "2026-11-01",
      "endDate": "2026-11-01",
      "venue": "Martinsville Speedway",
+     "place": "Martinsville",
      "outline": null,
      "circuit": "martinsville",
      "tz": "America/New_York",
@@ -15007,6 +15222,7 @@
      "startDate": "2026-11-08",
      "endDate": "2026-11-08",
      "venue": "Homestead-Miami Speedway",
+     "place": "Homestead",
      "outline": null,
      "circuit": "miami",
      "tz": "America/New_York",
@@ -37732,7 +37948,20 @@
      ]
     }
    ],
-   "marks": {},
+   "marks": {
+    "13": [
+     {
+      "text": "Shortened by rain to 373 of 400 laps",
+      "source": "https://www.nascar.com/news-media/2026/05/24/cup-series-2026-charlotte-coca-cola-600-race-recap/"
+     }
+    ],
+    "20": [
+     {
+      "text": "Stopped for over three hours by weather at lap 109, finished on Monday morning",
+      "source": "https://www.nascar.com/news-media/2026/07/12/2026-cup-series-echopark-summer-recap-results/"
+     }
+    ]
+   },
    "track": {}
   }
  }
