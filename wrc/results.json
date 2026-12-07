@@ -329,10 +329,73 @@
             "rows": [
               [
                 "1",
-                "Sami Pajari / Marko Salminen",
+                "Sami Pajari",
                 "Toyota Gazoo Racing WRT2",
-                "Winner",
+                "0.0",
                 "25"
+              ],
+              [
+                "2",
+                "Hayden Paddon",
+                "Hyundai Shell Mobis WRT",
+                "+25.8",
+                "17"
+              ],
+              [
+                "3",
+                "Adrien Fourmaux",
+                "Hyundai Shell Mobis WRT",
+                "+40.0",
+                "20"
+              ],
+              [
+                "4",
+                "Elfyn Evans",
+                "Toyota Gazoo Racing WRT",
+                "+45.1",
+                "15"
+              ],
+              [
+                "5",
+                "Oliver Solberg",
+                "Toyota Gazoo Racing WRT",
+                "+2:57.0",
+                "19"
+              ],
+              [
+                "6",
+                "Josh McErlean",
+                "M-Sport Ford WRT",
+                "+4:19.0",
+                "8"
+              ],
+              [
+                "7",
+                "Sébastien Ogier",
+                "Toyota Gazoo Racing WRT",
+                "+1:03:41.6",
+                "9"
+              ],
+              [
+                "8",
+                "Thierry Neuville",
+                "Hyundai Shell Mobis WRT",
+                "+1:11:49.3",
+                "4"
+              ],
+              [
+                "9",
+                "Takamoto Katsuta",
+                "Toyota Gazoo Racing WRT",
+                "Retired SS21",
+                "0"
+              ],
+              [
+                "10",
+                "Jon Armstrong",
+                "M-Sport Ford WRT",
+                "Retired SS21",
+                "0"
               ]
             ]
           }

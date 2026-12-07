@@ -8709,5 +8709,645 @@
         ]
       }
     ]
+  },
+  {
+    "round": 14,
+    "name": "Abu Dhabi",
+    "date": "2026-12-06",
+    "sessions": [
+      {
+        "label": "Sprint",
+        "tables": [
+          {
+            "title": "Sprint",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time",
+              "Pts"
+            ],
+            "rows": [
+              [
+                "1",
+                "Dino Beganovic",
+                "DAMS Lucas Oil",
+                "38:53.996",
+                "10"
+              ],
+              [
+                "2",
+                "Gabriele Mini",
+                "MP Motorsport",
+                "+1.439s",
+                "8"
+              ],
+              [
+                "3",
+                "Nikola Tsolov",
+                "Campos Racing",
+                "+2.657s",
+                "7"
+              ],
+              [
+                "4",
+                "Joshua Dürksen",
+                "Invicta Racing",
+                "+3.287s",
+                "5"
+              ],
+              [
+                "5",
+                "Alexander Dunne",
+                "Rodin Motorsport",
+                "+6.363s",
+                "4"
+              ],
+              [
+                "6",
+                "Noel Leon",
+                "Campos Racing",
+                "+7.174s",
+                "3"
+              ],
+              [
+                "7",
+                "Freddie Slater",
+                "Invicta Racing",
+                "+8.740s",
+                "2"
+              ],
+              [
+                "8",
+                "Oliver Goethe",
+                "MP Motorsport",
+                "+8.754s",
+                "1"
+              ],
+              [
+                "9",
+                "Laurens van Hoepen",
+                "TRIDENT",
+                "+9.408s",
+                "0"
+              ],
+              [
+                "10",
+                "Mari Boya",
+                "PREMA Racing",
+                "+13.082s",
+                "0"
+              ],
+              [
+                "11",
+                "Ritomo Miyata",
+                "Hitech",
+                "+13.656s",
+                "0"
+              ],
+              [
+                "12",
+                "Roman Bilinski",
+                "Hitech",
+                "+18.745s",
+                "0"
+              ],
+              [
+                "13",
+                "Martinius Stenshorne",
+                "Rodin Motorsport",
+                "+19.606s",
+                "0"
+              ],
+              [
+                "14",
+                "Tuukka Taponen",
+                "ART Grand Prix",
+                "+22.014s",
+                "0"
+              ],
+              [
+                "15",
+                "Emerson Fittipaldi",
+                "AIX Racing",
+                "+22.734s",
+                "0"
+              ],
+              [
+                "16",
+                "Nicola Lacorte",
+                "PREMA Racing",
+                "+23.196s",
+                "0"
+              ],
+              [
+                "17",
+                "Sebastian Montoya",
+                "DAMS Lucas Oil",
+                "+24.069s",
+                "0"
+              ],
+              [
+                "18",
+                "Tasanapol Inthraphuvasak",
+                "ART Grand Prix",
+                "+27.618s",
+                "0"
+              ],
+              [
+                "19",
+                "John Bennett",
+                "TRIDENT",
+                "+37.125s",
+                "0"
+              ],
+              [
+                "20",
+                "Rafael Villagomez",
+                "Van Amersfoort Racing",
+                "+60.551s",
+                "0"
+              ],
+              [
+                "21",
+                "Nicolas Pino",
+                "AIX Racing",
+                "+1 lap",
+                "0"
+              ],
+              [
+                "22",
+                "Ugo Ugochukwu",
+                "Van Amersfoort Racing",
+                "DNF",
+                "0"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Feature",
+        "tables": [
+          {
+            "title": "Feature",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time",
+              "Pts"
+            ],
+            "rows": [
+              [
+                "1",
+                "Alexander Dunne",
+                "Rodin Motorsport",
+                "1:11:24.054",
+                "19"
+              ],
+              [
+                "2",
+                "Dino Beganovic",
+                "DAMS Lucas Oil",
+                "+0.570s",
+                "14"
+              ],
+              [
+                "3",
+                "John Bennett",
+                "TRIDENT",
+                "+1.688s",
+                "12"
+              ],
+              [
+                "4",
+                "Laurens van Hoepen",
+                "TRIDENT",
+                "+5.306s",
+                "10"
+              ],
+              [
+                "5",
+                "Noel Leon",
+                "Campos Racing",
+                "+6.550s",
+                "8"
+              ],
+              [
+                "6",
+                "Tasanapol Inthraphuvasak",
+                "ART Grand Prix",
+                "+11.265s",
+                "6"
+              ],
+              [
+                "7",
+                "Ritomo Miyata",
+                "Hitech",
+                "+14.641s",
+                "4"
+              ],
+              [
+                "8",
+                "Sebastian Montoya",
+                "DAMS Lucas Oil",
+                "+16.707s",
+                "3"
+              ],
+              [
+                "9",
+                "Freddie Slater",
+                "Invicta Racing",
+                "+17.273s",
+                "5"
+              ],
+              [
+                "10",
+                "Rafael Villagomez",
+                "Van Amersfoort Racing",
+                "+17.800s",
+                "1"
+              ],
+              [
+                "11",
+                "Martinius Stenshorne",
+                "Rodin Motorsport",
+                "+21.119s",
+                "0"
+              ],
+              [
+                "12",
+                "Joshua Dürksen",
+                "Invicta Racing",
+                "+25.382s",
+                "0"
+              ],
+              [
+                "13",
+                "Gabriele Mini",
+                "MP Motorsport",
+                "+27.061s",
+                "0"
+              ],
+              [
+                "14",
+                "Nicola Lacorte",
+                "PREMA Racing",
+                "+35.602s",
+                "0"
+              ],
+              [
+                "15",
+                "Emerson Fittipaldi",
+                "AIX Racing",
+                "+40.952s",
+                "0"
+              ],
+              [
+                "16",
+                "Nicolas Pino",
+                "AIX Racing",
+                "+42.244s",
+                "0"
+              ],
+              [
+                "17",
+                "Roman Bilinski",
+                "Hitech",
+                "+59.905s",
+                "0"
+              ],
+              [
+                "19",
+                "Tuukka Taponen",
+                "ART Grand Prix",
+                "DNF",
+                "0"
+              ],
+              [
+                "20",
+                "Oliver Goethe",
+                "MP Motorsport",
+                "DNF",
+                "0"
+              ],
+              [
+                "21",
+                "Nikola Tsolov",
+                "Campos Racing",
+                "DNF",
+                "0"
+              ],
+              [
+                "22",
+                "Mari Boya",
+                "PREMA Racing",
+                "DNF",
+                "0"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "others": [
+      {
+        "label": "Qualifying",
+        "tables": [
+          {
+            "title": "Qualifying",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time"
+            ],
+            "rows": [
+              [
+                "1",
+                "Freddie Slater",
+                "Invicta Racing",
+                "1:35.320"
+              ],
+              [
+                "2",
+                "Ugo Ugochukwu",
+                "Van Amersfoort Racing",
+                "1:35.588"
+              ],
+              [
+                "3",
+                "Alexander Dunne",
+                "Rodin Motorsport",
+                "1:35.668"
+              ],
+              [
+                "4",
+                "Oliver Goethe",
+                "MP Motorsport",
+                "1:35.700"
+              ],
+              [
+                "5",
+                "Joshua Dürksen",
+                "Invicta Racing",
+                "1:35.850"
+              ],
+              [
+                "6",
+                "Laurens van Hoepen",
+                "TRIDENT",
+                "1:35.868"
+              ],
+              [
+                "7",
+                "Nikola Tsolov",
+                "Campos Racing",
+                "1:35.951"
+              ],
+              [
+                "8",
+                "Gabriele Mini",
+                "MP Motorsport",
+                "1:35.974"
+              ],
+              [
+                "9",
+                "Dino Beganovic",
+                "DAMS Lucas Oil",
+                "1:36.072"
+              ],
+              [
+                "10",
+                "Noel Leon",
+                "Campos Racing",
+                "1:36.114"
+              ],
+              [
+                "11",
+                "Tuukka Taponen",
+                "ART Grand Prix",
+                "1:36.135"
+              ],
+              [
+                "12",
+                "Mari Boya",
+                "PREMA Racing",
+                "1:36.163"
+              ],
+              [
+                "13",
+                "Tasanapol Inthraphuvasak",
+                "ART Grand Prix",
+                "1:36.211"
+              ],
+              [
+                "14",
+                "Ritomo Miyata",
+                "Hitech",
+                "1:36.221"
+              ],
+              [
+                "15",
+                "John Bennett",
+                "TRIDENT",
+                "1:36.239"
+              ],
+              [
+                "16",
+                "Rafael Villagomez",
+                "Van Amersfoort Racing",
+                "1:36.284"
+              ],
+              [
+                "17",
+                "Roman Bilinski",
+                "Hitech",
+                "1:36.314"
+              ],
+              [
+                "18",
+                "Martinius Stenshorne",
+                "Rodin Motorsport",
+                "1:36.388"
+              ],
+              [
+                "19",
+                "Sebastian Montoya",
+                "DAMS Lucas Oil",
+                "1:36.651"
+              ],
+              [
+                "20",
+                "Emerson Fittipaldi",
+                "AIX Racing",
+                "1:37.069"
+              ],
+              [
+                "21",
+                "Nicola Lacorte",
+                "PREMA Racing",
+                "1:37.371"
+              ],
+              [
+                "22",
+                "Nicolas Pino",
+                "AIX Racing",
+                "1:38.158"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Practice",
+        "tables": [
+          {
+            "title": "Practice",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time"
+            ],
+            "rows": [
+              [
+                "1",
+                "Ugo Ugochukwu",
+                "Van Amersfoort Racing",
+                "1:37.316"
+              ],
+              [
+                "2",
+                "Noel Leon",
+                "Campos Racing",
+                "+0.225s"
+              ],
+              [
+                "3",
+                "Nikola Tsolov",
+                "Campos Racing",
+                "+0.417s"
+              ],
+              [
+                "4",
+                "Freddie Slater",
+                "Invicta Racing",
+                "+0.449s"
+              ],
+              [
+                "5",
+                "Oliver Goethe",
+                "MP Motorsport",
+                "+0.527s"
+              ],
+              [
+                "6",
+                "Rafael Villagomez",
+                "Van Amersfoort Racing",
+                "+0.622s"
+              ],
+              [
+                "7",
+                "John Bennett",
+                "TRIDENT",
+                "+0.662s"
+              ],
+              [
+                "8",
+                "Martinius Stenshorne",
+                "Rodin Motorsport",
+                "+0.710s"
+              ],
+              [
+                "9",
+                "Joshua Dürksen",
+                "Invicta Racing",
+                "+0.729s"
+              ],
+              [
+                "10",
+                "Laurens van Hoepen",
+                "TRIDENT",
+                "+0.769s"
+              ],
+              [
+                "11",
+                "Alexander Dunne",
+                "Rodin Motorsport",
+                "+0.785s"
+              ],
+              [
+                "12",
+                "Gabriele Mini",
+                "MP Motorsport",
+                "+0.793s"
+              ],
+              [
+                "13",
+                "Dino Beganovic",
+                "DAMS Lucas Oil",
+                "+0.829s"
+              ],
+              [
+                "14",
+                "Sebastian Montoya",
+                "DAMS Lucas Oil",
+                "+0.910s"
+              ],
+              [
+                "15",
+                "Mari Boya",
+                "PREMA Racing",
+                "+1.053s"
+              ],
+              [
+                "16",
+                "Tasanapol Inthraphuvasak",
+                "ART Grand Prix",
+                "+1.114s"
+              ],
+              [
+                "17",
+                "Emerson Fittipaldi",
+                "AIX Racing",
+                "+1.181s"
+              ],
+              [
+                "18",
+                "Roman Bilinski",
+                "Hitech",
+                "+1.432s"
+              ],
+              [
+                "19",
+                "Ritomo Miyata",
+                "Hitech",
+                "+1.496s"
+              ],
+              [
+                "20",
+                "Tuukka Taponen",
+                "ART Grand Prix",
+                "+1.517s"
+              ],
+              [
+                "21",
+                "Nicola Lacorte",
+                "PREMA Racing",
+                "+2.017s"
+              ],
+              [
+                "22",
+                "Nicolas Pino",
+                "AIX Racing",
+                "+3.988s"
+              ]
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -20509,5 +20509,961 @@
         ]
       }
     ]
+  },
+  {
+    "round": 23,
+    "name": "Abu Dhabi Grand Prix",
+    "date": "2026-12-06",
+    "sessions": [
+      {
+        "label": "Race",
+        "tables": [
+          {
+            "title": "Race",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time",
+              "Pts"
+            ],
+            "rows": [
+              [
+                "1",
+                "Max Verstappen",
+                "Red Bull Racing",
+                "1:27:36.635",
+                "25"
+              ],
+              [
+                "2",
+                "Oscar Piastri",
+                "McLaren",
+                "+1.672",
+                "18"
+              ],
+              [
+                "3",
+                "Andrea Kimi Antonelli",
+                "Mercedes",
+                "+2.315",
+                "15"
+              ],
+              [
+                "4",
+                "George Russell",
+                "Mercedes",
+                "+9.533",
+                "12"
+              ],
+              [
+                "5",
+                "Lando Norris",
+                "McLaren",
+                "+13.790",
+                "10"
+              ],
+              [
+                "6",
+                "Lewis Hamilton",
+                "Ferrari",
+                "+15.802",
+                "8"
+              ],
+              [
+                "7",
+                "Charles Leclerc",
+                "Ferrari",
+                "+17.050",
+                "6"
+              ],
+              [
+                "8",
+                "Isack Hadjar",
+                "Red Bull Racing",
+                "+23.772",
+                "4"
+              ],
+              [
+                "9",
+                "Pierre Gasly",
+                "Alpine",
+                "+1:14.443",
+                "2"
+              ],
+              [
+                "10",
+                "Oliver Bearman",
+                "Haas F1 Team",
+                "+1:23.174",
+                "1"
+              ],
+              [
+                "11",
+                "Franco Colapinto",
+                "Alpine",
+                "+1:25.366",
+                "0"
+              ],
+              [
+                "12",
+                "Nico Hülkenberg",
+                "Audi",
+                "+1:26.310",
+                "0"
+              ],
+              [
+                "13",
+                "Liam Lawson",
+                "Racing Bulls",
+                "+1:26.852",
+                "0"
+              ],
+              [
+                "14",
+                "Carlos Sainz",
+                "Williams",
+                "Lapped",
+                "0"
+              ],
+              [
+                "15",
+                "Rafael Camara",
+                "Haas F1 Team",
+                "Lapped",
+                "0"
+              ],
+              [
+                "16",
+                "Fernando Alonso",
+                "Aston Martin",
+                "Lapped",
+                "0"
+              ],
+              [
+                "17",
+                "Alexander Albon",
+                "Williams",
+                "Lapped",
+                "0"
+              ],
+              [
+                "18",
+                "Lance Stroll",
+                "Aston Martin",
+                "Lapped",
+                "0"
+              ],
+              [
+                "19",
+                "Sergio Pérez",
+                "Cadillac",
+                "Lapped",
+                "0"
+              ],
+              [
+                "20",
+                "Gabriel Bortoleto",
+                "Audi",
+                "Retired",
+                "0"
+              ],
+              [
+                "21",
+                "Valtteri Bottas",
+                "Cadillac",
+                "Retired",
+                "0"
+              ],
+              [
+                "22",
+                "Arvid Lindblad",
+                "Racing Bulls",
+                "Retired",
+                "0"
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "others": [
+      {
+        "label": "Practice 1",
+        "tables": [
+          {
+            "title": "Practice 1",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time",
+              "Gap",
+              "Laps"
+            ],
+            "rows": [
+              [
+                "1",
+                "Max Verstappen",
+                "Red Bull Racing",
+                "1:26.381",
+                "",
+                "25"
+              ],
+              [
+                "2",
+                "Charles Leclerc",
+                "Ferrari",
+                "1:26.635",
+                "+0.254",
+                "22"
+              ],
+              [
+                "3",
+                "Lewis Hamilton",
+                "Ferrari",
+                "1:26.673",
+                "+0.292",
+                "23"
+              ],
+              [
+                "4",
+                "Oscar Piastri",
+                "McLaren",
+                "1:26.707",
+                "+0.326",
+                "27"
+              ],
+              [
+                "5",
+                "Ayumu Iwasa",
+                "Red Bull Racing",
+                "1:26.723",
+                "+0.342",
+                "24"
+              ],
+              [
+                "6",
+                "Kimi Antonelli",
+                "Mercedes",
+                "1:26.727",
+                "+0.346",
+                "27"
+              ],
+              [
+                "7",
+                "Frederik Vesti",
+                "Mercedes",
+                "1:27.023",
+                "+0.642",
+                "25"
+              ],
+              [
+                "8",
+                "Lando Norris",
+                "McLaren",
+                "1:27.057",
+                "+0.676",
+                "26"
+              ],
+              [
+                "9",
+                "Oliver Bearman",
+                "Haas",
+                "1:27.240",
+                "+0.859",
+                "26"
+              ],
+              [
+                "10",
+                "Pierre Gasly",
+                "Alpine",
+                "1:27.283",
+                "+0.902",
+                "28"
+              ],
+              [
+                "11",
+                "Carlos Sainz",
+                "Williams",
+                "1:27.356",
+                "+0.975",
+                "29"
+              ],
+              [
+                "12",
+                "Arvid Lindblad",
+                "Racing Bulls",
+                "1:27.380",
+                "+0.999",
+                "28"
+              ],
+              [
+                "13",
+                "Gabriel Bortoleto",
+                "Audi",
+                "1:27.499",
+                "+1.118",
+                "25"
+              ],
+              [
+                "14",
+                "Nico Hülkenberg",
+                "Audi",
+                "1:27.536",
+                "+1.155",
+                "28"
+              ],
+              [
+                "15",
+                "Franco Colapinto",
+                "Alpine",
+                "1:27.583",
+                "+1.202",
+                "27"
+              ],
+              [
+                "16",
+                "Liam Lawson",
+                "Racing Bulls",
+                "1:27.751",
+                "+1.370",
+                "25"
+              ],
+              [
+                "17",
+                "Alexander Albon",
+                "Williams",
+                "1:28.092",
+                "+1.711",
+                "19"
+              ],
+              [
+                "18",
+                "Rafael Camara",
+                "Haas F1 Team",
+                "1:28.109",
+                "+1.728",
+                "18"
+              ],
+              [
+                "19",
+                "Sergio Pérez",
+                "Cadillac",
+                "1:28.741",
+                "+2.360",
+                "25"
+              ],
+              [
+                "20",
+                "Stoffel Vandoorne",
+                "Aston Martin",
+                "1:28.764",
+                "+2.383",
+                "27"
+              ],
+              [
+                "21",
+                "Jak Crawford",
+                "Aston Martin",
+                "1:29.242",
+                "+2.861",
+                "22"
+              ],
+              [
+                "22",
+                "Valtteri Bottas",
+                "Cadillac",
+                "1:31.402",
+                "+5.021",
+                "7"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Practice 2",
+        "tables": [
+          {
+            "title": "Practice 2",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time",
+              "Gap",
+              "Laps"
+            ],
+            "rows": [
+              [
+                "1",
+                "Lando Norris",
+                "McLaren",
+                "1:25.178",
+                "",
+                "30"
+              ],
+              [
+                "2",
+                "Max Verstappen",
+                "Red Bull Racing",
+                "1:25.319",
+                "+0.141",
+                "30"
+              ],
+              [
+                "3",
+                "George Russell",
+                "Mercedes",
+                "1:25.770",
+                "+0.592",
+                "31"
+              ],
+              [
+                "4",
+                "Charles Leclerc",
+                "Ferrari",
+                "1:25.854",
+                "+0.676",
+                "31"
+              ],
+              [
+                "5",
+                "Kimi Antonelli",
+                "Mercedes",
+                "1:25.990",
+                "+0.812",
+                "30"
+              ],
+              [
+                "6",
+                "Isack Hadjar",
+                "Red Bull Racing",
+                "1:26.014",
+                "+0.836",
+                "30"
+              ],
+              [
+                "7",
+                "Oscar Piastri",
+                "McLaren",
+                "1:26.055",
+                "+0.877",
+                "31"
+              ],
+              [
+                "8",
+                "Lewis Hamilton",
+                "Ferrari",
+                "1:26.129",
+                "+0.951",
+                "28"
+              ],
+              [
+                "9",
+                "Pierre Gasly",
+                "Alpine",
+                "1:26.254",
+                "+1.076",
+                "33"
+              ],
+              [
+                "10",
+                "Nico Hülkenberg",
+                "Audi",
+                "1:26.384",
+                "+1.206",
+                "32"
+              ],
+              [
+                "11",
+                "Gabriel Bortoleto",
+                "Audi",
+                "1:26.480",
+                "+1.302",
+                "30"
+              ],
+              [
+                "12",
+                "Franco Colapinto",
+                "Alpine",
+                "1:26.480",
+                "+1.302",
+                "31"
+              ],
+              [
+                "13",
+                "Oliver Bearman",
+                "Haas",
+                "1:26.781",
+                "+1.603",
+                "31"
+              ],
+              [
+                "14",
+                "Liam Lawson",
+                "Racing Bulls",
+                "1:26.802",
+                "+1.624",
+                "26"
+              ],
+              [
+                "15",
+                "Arvid Lindblad",
+                "Racing Bulls",
+                "1:27.088",
+                "+1.910",
+                "7"
+              ],
+              [
+                "16",
+                "Rafael Camara",
+                "Haas F1 Team",
+                "1:27.199",
+                "+2.021",
+                "30"
+              ],
+              [
+                "17",
+                "Carlos Sainz",
+                "Williams",
+                "1:27.202",
+                "+2.024",
+                "30"
+              ],
+              [
+                "18",
+                "Fernando Alonso",
+                "Aston Martin",
+                "1:27.310",
+                "+2.132",
+                "28"
+              ],
+              [
+                "19",
+                "Alexander Albon",
+                "Williams",
+                "1:27.421",
+                "+2.243",
+                "28"
+              ],
+              [
+                "20",
+                "Valtteri Bottas",
+                "Cadillac",
+                "1:27.730",
+                "+2.552",
+                "32"
+              ],
+              [
+                "21",
+                "Sergio Pérez",
+                "Cadillac",
+                "1:27.830",
+                "+2.652",
+                "30"
+              ],
+              [
+                "22",
+                "Lance Stroll",
+                "Aston Martin",
+                "1:27.983",
+                "+2.805",
+                "26"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Practice 3",
+        "tables": [
+          {
+            "title": "Practice 3",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Time",
+              "Gap",
+              "Laps"
+            ],
+            "rows": [
+              [
+                "1",
+                "Lando Norris",
+                "McLaren",
+                "1:24.902",
+                "",
+                "17"
+              ],
+              [
+                "2",
+                "George Russell",
+                "Mercedes",
+                "1:25.062",
+                "+0.160",
+                "16"
+              ],
+              [
+                "3",
+                "Oscar Piastri",
+                "McLaren",
+                "1:25.104",
+                "+0.202",
+                "16"
+              ],
+              [
+                "4",
+                "Max Verstappen",
+                "Red Bull Racing",
+                "1:25.155",
+                "+0.253",
+                "14"
+              ],
+              [
+                "5",
+                "Kimi Antonelli",
+                "Mercedes",
+                "1:25.296",
+                "+0.394",
+                "17"
+              ],
+              [
+                "6",
+                "Isack Hadjar",
+                "Red Bull Racing",
+                "1:25.344",
+                "+0.442",
+                "14"
+              ],
+              [
+                "7",
+                "Lewis Hamilton",
+                "Ferrari",
+                "1:25.365",
+                "+0.463",
+                "19"
+              ],
+              [
+                "8",
+                "Charles Leclerc",
+                "Ferrari",
+                "1:25.472",
+                "+0.570",
+                "22"
+              ],
+              [
+                "9",
+                "Arvid Lindblad",
+                "Racing Bulls",
+                "1:25.631",
+                "+0.729",
+                "14"
+              ],
+              [
+                "10",
+                "Gabriel Bortoleto",
+                "Audi",
+                "1:25.746",
+                "+0.844",
+                "18"
+              ],
+              [
+                "11",
+                "Liam Lawson",
+                "Racing Bulls",
+                "1:25.967",
+                "+1.065",
+                "22"
+              ],
+              [
+                "12",
+                "Nico Hülkenberg",
+                "Audi",
+                "1:25.972",
+                "+1.070",
+                "20"
+              ],
+              [
+                "13",
+                "Franco Colapinto",
+                "Alpine",
+                "1:26.394",
+                "+1.492",
+                "20"
+              ],
+              [
+                "14",
+                "Oliver Bearman",
+                "Haas",
+                "1:26.462",
+                "+1.560",
+                "18"
+              ],
+              [
+                "15",
+                "Alexander Albon",
+                "Williams",
+                "1:26.719",
+                "+1.817",
+                "22"
+              ],
+              [
+                "16",
+                "Carlos Sainz",
+                "Williams",
+                "1:26.861",
+                "+1.959",
+                "19"
+              ],
+              [
+                "17",
+                "Rafael Camara",
+                "Haas F1 Team",
+                "1:26.907",
+                "+2.005",
+                "18"
+              ],
+              [
+                "18",
+                "Pierre Gasly",
+                "Alpine",
+                "1:26.910",
+                "+2.008",
+                "20"
+              ],
+              [
+                "19",
+                "Fernando Alonso",
+                "Aston Martin",
+                "1:27.084",
+                "+2.182",
+                "16"
+              ],
+              [
+                "20",
+                "Lance Stroll",
+                "Aston Martin",
+                "1:27.359",
+                "+2.457",
+                "20"
+              ],
+              [
+                "21",
+                "Valtteri Bottas",
+                "Cadillac",
+                "1:27.461",
+                "+2.559",
+                "16"
+              ],
+              [
+                "22",
+                "Sergio Pérez",
+                "Cadillac",
+                "1:27.524",
+                "+2.622",
+                "18"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "label": "Qualifying",
+        "tables": [
+          {
+            "title": "Qualifying",
+            "columns": [
+              "Pos",
+              "Driver",
+              "Team",
+              "Q1",
+              "Q2",
+              "Q3"
+            ],
+            "rows": [
+              [
+                "1",
+                "Isack Hadjar",
+                "Red Bull Racing",
+                "1:24.544",
+                "1:24.110",
+                "1:23.956"
+              ],
+              [
+                "2",
+                "Andrea Kimi Antonelli",
+                "Mercedes",
+                "1:25.142",
+                "1:24.692",
+                "1:24.073"
+              ],
+              [
+                "3",
+                "George Russell",
+                "Mercedes",
+                "1:24.965",
+                "1:24.495",
+                "1:24.160"
+              ],
+              [
+                "4",
+                "Max Verstappen",
+                "Red Bull Racing",
+                "1:24.635",
+                "1:24.171",
+                "1:24.164"
+              ],
+              [
+                "5",
+                "Oscar Piastri",
+                "McLaren",
+                "1:25.028",
+                "1:24.360",
+                "1:24.222"
+              ],
+              [
+                "6",
+                "Lewis Hamilton",
+                "Ferrari",
+                "1:25.000",
+                "1:24.578",
+                "1:24.225"
+              ],
+              [
+                "7",
+                "Lando Norris",
+                "McLaren",
+                "1:25.303",
+                "1:24.534",
+                "1:24.309"
+              ],
+              [
+                "8",
+                "Charles Leclerc",
+                "Ferrari",
+                "1:24.980",
+                "1:24.648",
+                "1:24.390"
+              ],
+              [
+                "9",
+                "Arvid Lindblad",
+                "Racing Bulls",
+                "1:25.171",
+                "1:24.713",
+                "1:24.966"
+              ],
+              [
+                "10",
+                "Liam Lawson",
+                "Racing Bulls",
+                "1:25.375",
+                "1:25.053",
+                "1:25.219"
+              ],
+              [
+                "11",
+                "Pierre Gasly",
+                "Alpine",
+                "1:25.503",
+                "1:25.169",
+                ""
+              ],
+              [
+                "12",
+                "Nico Hülkenberg",
+                "Audi",
+                "1:25.414",
+                "1:25.210",
+                ""
+              ],
+              [
+                "13",
+                "Franco Colapinto",
+                "Alpine",
+                "1:25.738",
+                "1:25.320",
+                ""
+              ],
+              [
+                "14",
+                "Oliver Bearman",
+                "Haas F1 Team",
+                "1:25.602",
+                "1:25.548",
+                ""
+              ],
+              [
+                "15",
+                "Carlos Sainz",
+                "Williams",
+                "1:26.051",
+                "1:25.801",
+                ""
+              ],
+              [
+                "16",
+                "Gabriel Bortoleto",
+                "Audi",
+                "1:25.476",
+                "",
+                ""
+              ],
+              [
+                "17",
+                "Alexander Albon",
+                "Williams",
+                "1:26.102",
+                "",
+                ""
+              ],
+              [
+                "18",
+                "Rafael Camara",
+                "Haas F1 Team",
+                "1:26.458",
+                "",
+                ""
+              ],
+              [
+                "19",
+                "Fernando Alonso",
+                "Aston Martin",
+                "1:26.513",
+                "",
+                ""
+              ],
+              [
+                "20",
+                "Lance Stroll",
+                "Aston Martin",
+                "1:26.810",
+                "",
+                ""
+              ],
+              [
+                "21",
+                "Valtteri Bottas",
+                "Cadillac",
+                "1:26.851",
+                "",
+                ""
+              ],
+              [
+                "22",
+                "Sergio Pérez",
+                "Cadillac",
+                "1:26.994",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

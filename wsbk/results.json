@@ -520,7 +520,7 @@
                 "1",
                 "Sam Lowes",
                 "ELF Marc VDS Racing Team",
-                "2:08.858"
+                "1:28.858"
               ],
               [
                 "2",
@@ -644,7 +644,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "W1A"
       },
       {
         "label": "Superpole",
@@ -662,7 +663,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:08.244"
+                "1:28.244"
               ],
               [
                 "2",
@@ -786,7 +787,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "Q1A"
       },
       {
         "label": "FP3",
@@ -804,7 +806,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:08.273"
+                "1:28.273"
               ],
               [
                 "2",
@@ -928,7 +930,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L3A"
       },
       {
         "label": "FP2",
@@ -946,7 +949,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:08.858"
+                "1:28.858"
               ],
               [
                 "2",
@@ -1070,7 +1073,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L2A"
       },
       {
         "label": "FP1",
@@ -1088,7 +1092,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:08.858"
+                "1:28.858"
               ],
               [
                 "2",
@@ -1212,7 +1216,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L1A"
       }
     ]
   },
@@ -1758,7 +1763,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:20.216"
+                "1:40.216"
               ],
               [
                 "2",
@@ -1888,7 +1893,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "W1A"
       },
       {
         "label": "Superpole",
@@ -1906,7 +1912,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:18.495"
+                "1:38.495"
               ],
               [
                 "2",
@@ -2036,7 +2042,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "Q1A"
       },
       {
         "label": "FP3",
@@ -2054,7 +2061,7 @@
                 "1",
                 "Iker Lecuona",
                 "Aruba.it Racing - Ducati",
-                "2:19.186"
+                "1:39.186"
               ],
               [
                 "2",
@@ -2184,7 +2191,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L3A"
       },
       {
         "label": "FP2",
@@ -2202,7 +2210,7 @@
                 "1",
                 "Sam Lowes",
                 "ELF Marc VDS Racing Team",
-                "2:19.941"
+                "1:39.941"
               ],
               [
                 "2",
@@ -2332,7 +2340,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L2A"
       },
       {
         "label": "FP1",
@@ -2350,7 +2359,7 @@
                 "1",
                 "Sam Lowes",
                 "ELF Marc VDS Racing Team",
-                "2:20.287"
+                "1:40.287"
               ],
               [
                 "2",
@@ -2480,7 +2489,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L1A"
       }
     ]
   },
@@ -3026,7 +3036,7 @@
                 "1",
                 "Yari Montella",
                 "Barni Spark Racing Team",
-                "2:13.554"
+                "1:33.554"
               ],
               [
                 "2",
@@ -3156,7 +3166,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "W1A"
       },
       {
         "label": "Superpole",
@@ -3174,7 +3185,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:12.144"
+                "1:32.144"
               ],
               [
                 "2",
@@ -3304,7 +3315,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "Q1A"
       },
       {
         "label": "FP3",
@@ -3322,7 +3334,7 @@
                 "1",
                 "Iker Lecuona",
                 "Aruba.it Racing - Ducati",
-                "2:12.823"
+                "1:32.823"
               ],
               [
                 "2",
@@ -3458,7 +3470,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L3A"
       },
       {
         "label": "FP2",
@@ -3476,7 +3489,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:13.687"
+                "1:33.687"
               ],
               [
                 "2",
@@ -3612,7 +3625,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L2A"
       },
       {
         "label": "FP1",
@@ -3630,7 +3644,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:13.952"
+                "1:33.952"
               ],
               [
                 "2",
@@ -3766,7 +3780,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L1A"
       }
     ]
   },
@@ -4298,7 +4313,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:18.215"
+                "1:38.215"
               ],
               [
                 "2",
@@ -4428,7 +4443,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "W1A"
       },
       {
         "label": "Superpole",
@@ -4446,7 +4462,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:18.094"
+                "1:38.094"
               ],
               [
                 "2",
@@ -4576,7 +4592,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "Q1A"
       },
       {
         "label": "FP3",
@@ -4594,7 +4611,7 @@
                 "1",
                 "Nicolo Bulega",
                 "Aruba.it Racing - Ducati",
-                "2:18.339"
+                "1:38.339"
               ],
               [
                 "2",
@@ -4724,7 +4741,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L3A"
       },
       {
         "label": "FP2",
@@ -4742,7 +4760,7 @@
                 "1",
                 "Iker Lecuona",
                 "Aruba.it Racing - Ducati",
-                "2:18.860"
+                "1:38.860"
               ],
               [
                 "2",
@@ -4872,7 +4890,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L2A"
       },
       {
         "label": "FP1",
@@ -4890,7 +4909,7 @@
                 "1",
                 "Iker Lecuona",
                 "Aruba.it Racing - Ducati",
-                "2:19.454"
+                "1:39.454"
               ],
               [
                 "2",
@@ -5020,7 +5039,8 @@
               ]
             ]
           }
-        ]
+        ],
+        "from": "L1A"
       }
     ]
   },

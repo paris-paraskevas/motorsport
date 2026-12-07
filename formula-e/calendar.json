@@ -1,41 +1,5 @@
 [
   {
-    "start": "2025-12-05T19:30:00.000Z",
-    "end": "2025-12-05T20:10:00.000Z",
-    "dateOnly": false,
-    "event": "São Paulo E-Prix",
-    "session": "FP1 (São Paulo R1)",
-    "round": 1,
-    "location": "Anhembi Sambadrome Street Circuit, São Paulo, Brazil"
-  },
-  {
-    "start": "2025-12-06T10:30:00.000Z",
-    "end": "2025-12-06T11:10:00.000Z",
-    "dateOnly": false,
-    "event": "São Paulo E-Prix",
-    "session": "FP2 (São Paulo R1)",
-    "round": 1,
-    "location": "Anhembi Sambadrome Street Circuit, São Paulo, Brazil"
-  },
-  {
-    "start": "2025-12-06T12:40:00.000Z",
-    "end": "2025-12-06T13:48:00.000Z",
-    "dateOnly": false,
-    "event": "São Paulo E-Prix",
-    "session": "Qualifying (São Paulo R1)",
-    "round": 1,
-    "location": "Anhembi Sambadrome Street Circuit, São Paulo, Brazil"
-  },
-  {
-    "start": "2025-12-06T17:05:00.000Z",
-    "end": "2025-12-06T18:00:00.000Z",
-    "dateOnly": false,
-    "event": "São Paulo E-Prix",
-    "session": "Race (São Paulo R1)",
-    "round": 1,
-    "location": "Anhembi Sambadrome Street Circuit, São Paulo, Brazil"
-  },
-  {
     "start": "2026-01-09T22:30:00.000Z",
     "end": "2026-01-09T23:10:00.000Z",
     "dateOnly": false,
