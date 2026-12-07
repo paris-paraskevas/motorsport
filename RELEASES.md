@@ -7,6 +7,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 ## 1.0.324 — 2026-12-07
 
 Behind the scenes: on the calendar, IndyCar's Nashville weekend now runs to the Monday its rain-delayed race was held. And a championship whose new season starts in the same year the last one ended will show its new results from the first race.
+
 ## 1.0.323 — 2026-12-02
 
 Formula 1's lap charts no longer stall when their source is busy. The service Paddock reads each race's laps from sometimes asks it to slow down; Paddock used to stop there and leave that race's chart for a later update, and now it pauses as asked, for a few minutes at most, and carries on. Qatar's chart had been held back this way.

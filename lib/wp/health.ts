@@ -64,7 +64,7 @@ export function resultsShrank(fresh: ResultRound[], stored: ResultRound[] | null
   const days = (rounds: ResultRound[]) => rounds.flatMap(r => (r.date !== null ? [r.date] : [])).sort();
   const [first] = days(fresh);
   const last = days(stored).pop();
-  if (first !== undefined && last !== undefined && first > last && fresh.some(r => r.round === 1)) return false;
+  if (first !== undefined && last !== undefined && first > last && fresh.some(r => r.round === 1 && r.date !== null)) return false;
   const races = (rounds: ResultRound[]) => rounds.reduce((n, r) => n + r.sessions.length, 0);
   return fresh.length < stored.length || races(fresh) < races(stored);
 }

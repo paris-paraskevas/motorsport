@@ -60,6 +60,10 @@ describe('resultsShrank', () => {
     expect(resultsShrank([round(17, '2026-08-16')], twelfth.slice(0, 3))).toBe(true);
     expect(resultsShrank([round(1, '2025-12-06')], twelfth)).toBe(true);
     expect(resultsShrank([{ ...round(1, '2026-12-18'), date: null }], twelfth)).toBe(true);
+    // Every race must be later, not round 1 alone; a race on the stored last day is no later; an undated round 1 tells nothing.
+    expect(resultsShrank([round(1, '2026-12-18'), round(16, '2026-08-15')], twelfth.slice(0, 3))).toBe(true);
+    expect(resultsShrank([round(1, '2026-08-15')], twelfth.slice(0, 3))).toBe(true);
+    expect(resultsShrank([{ ...round(1, '2026-12-18'), date: null }, round(2, '2026-12-20')], twelfth)).toBe(true);
   });
 
   it("counts races only, never a round's other sessions (O15: every finisher, practice and qualifying stored)", () => {
