@@ -4,6 +4,10 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.324 — 2026-12-07
+
+Formula 2's Abu Dhabi weekend, the last of the season, now has its session times on the calendar and on its weekend page: practice and qualifying on Friday 4 December, the Sprint Race on Saturday and the Feature Race on Sunday, each shown in your own time zone. Each session has its own page too, with its results. Until the series published the times, the weekend's page read "The weekend’s session times are not published yet".
+
 ## 1.0.323 — 2026-12-02
 
 Formula 1's lap charts no longer stall when their source is busy. The service Paddock reads each race's laps from sometimes asks it to slow down; Paddock used to stop there and leave that race's chart for a later update, and now it pauses as asked, for a few minutes at most, and carries on. Qatar's chart had been held back this way.
