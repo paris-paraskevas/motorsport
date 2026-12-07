@@ -13,7 +13,57 @@
 
 import * as cheerio from 'cheerio';
 import type { SeriesRoundEntry } from '@/lib/types';
-import { sessionKind, type CalendarEntry, type CalledOff, type ResultRound, type ResultSession, type Table } from './render';
+import {
+  built,
+  escapeHtml,
+  seasonPath,
+  seriesPath,
+  sessionKind,
+  sessionSlug,
+  type CalendarEntry,
+  type CalendarRound,
+  type CalledOff,
+  type FamilyKit,
+  type Page,
+  type ResultRound,
+  type ResultSession,
+  type SeriesData,
+  type Table,
+} from './render';
+import { codeOf, htmlBlock, pointsTable, raceWins, teamLabel, tick, weekendPoints } from './series';
+import {
+  aside,
+  bar,
+  bestTime,
+  championship,
+  classTable,
+  cols,
+  credit,
+  forecastBox,
+  nextRound,
+  nothingUsed,
+  podium,
+  resultTabs,
+  seasonPage,
+  section,
+  sessionBand,
+  sessionCard,
+  sessionPath,
+  strip,
+  tabAnchor,
+  teamAt,
+  trackDay,
+  trackWeekday,
+  weekendBand,
+  weekendOf,
+  weekendRows,
+  yours,
+  type BarEntry,
+  type Standing,
+  type TabPanel,
+  type Used,
+  type Weekend,
+} from './weekend';
 
 const RACE_COLUMNS = ['Pos', 'Driver', 'Team', 'Grid', 'Laps', 'Time', 'Pts'];
 const FE_RACE_COLUMNS = ['Pos', 'Driver', 'Team', 'Grid', 'Time', 'Pts'];
@@ -679,4 +729,511 @@ export function joinUnits(entries: readonly CalendarEntry[], stored: readonly Re
     else units.splice(at, 0, unit);
   }
   return units;
+}
+
+// ── The kit: family B's weekend pages (O35, PR 6) ─────────────────────────────
+// As drawn on One-Race Weekend Drafts (L, O, D, S) and answered on 25 Oct (B1–B5) and 17 Nov: a page a round and a
+// page a session, from the groundwork's parts (weekend.ts), as family A's kit (multi-race.ts) draws its own.
+
+const esc = escapeHtml;
+const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const inWords = (n: number): string => NUMBER[n] ?? String(n);
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+const andList = (items: readonly string[]): string => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? ''));
+
+/** NASCAR's Chase (nascar.com, 12 Jan 2026): the season's last ten races, sixteen drivers in it. */
+const CHASE_RACES = 10;
+const CHASE_DRIVERS = 16;
+
+/** A round's name as family B's pages print it, as drawn in O, D and S: without the place it carries in brackets
+ *  ("Freeway Insurance 500 (Phoenix)"), and Formula E's without its double-header's race ("Tokyo E-Prix — Race 1"). */
+export const shortRoundName = (name: string): string =>
+  name
+    .replace(/\s*\([^()]*\)\s*$/, '')
+    .replace(/\s+[—–]\s+Race \d+$/i, '')
+    .trim();
+
+/** Formula E's season as the series names it (B2): "Season 12 · 2025–26". */
+export const feSeasonLabel = (season: number): string => `Season ${feSeason(season)} · ${season - 1}–${String(season % 100).padStart(2, '0')}`;
+
+/** Family B's data as its pages read it (FamilyKit.pageData): each round's name short, Formula E's season label. */
+export function familyBData(d: SeriesData): SeriesData {
+  return {
+    ...d,
+    ...(d.slug === 'formula-e' && d.season ? { seasonLabel: feSeasonLabel(d.season) } : {}),
+    ...(d.rounds ? { rounds: d.rounds.map(r => ({ ...r, name: shortRoundName(r.name) })) } : {}),
+    results: d.results?.map(r => ({ ...r, name: shortRoundName(r.name) })) ?? d.results,
+  };
+}
+
+/** A race moved, shortened or stopped (rounds.json `marks`), from the series' own report. */
+export interface Mark {
+  text: string;
+  source: string;
+}
+
+/** rounds.json's `marks` for a round: each entry whole, with an https source, or left out. */
+export function marksIn(raw: unknown): Mark[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap(m => (isObj(m) && typeof m.text === 'string' && m.text.trim() && typeof m.source === 'string' && /^https:\/\/\S+$/.test(m.source) ? [{ text: m.text, source: m.source }] : []));
+}
+
+/** A weekend's session on its pages (family A's rule and words, multi-race.ts unitStates): run once stored with a
+ *  classification; called off (rounds.json calledOff); no results (rounds.json noResults); not stored once a later
+ *  session is run; else still to run. `item` is a part of the timetable that is no session (the Pit Stop Challenge). */
+export type BState = 'run' | 'up' | 'none' | 'unstored' | 'x' | 'item';
+
+const tableIn = (u: BUnit): Table | null => (u.stored?.tables[0]?.rows.length ? u.stored.tables[0] : null);
+const namedIn = (list: readonly CalledOff[] | undefined, u: BUnit): CalledOff | undefined => (list ?? []).find(c => c.session === u.e?.session || pageName(c.session) === u.name);
+
+export function unitStates(r: Pick<CalendarRound, 'noResults'>, units: readonly BUnit[]): BState[] {
+  return units.map((u, i) => {
+    if (u.item) return 'item';
+    if (u.off || u.stored?.none === 'called off') return 'x';
+    if (tableIn(u)) return 'run';
+    if (u.stored?.none !== undefined || namedIn(r.noResults, u)) return 'none';
+    return units.slice(i + 1).some(x => tableIn(x) !== null) ? 'unstored' : 'up';
+  });
+}
+
+/** A round on its pages: its weekend, its sessions joined to the stored ones, and each one's state. */
+export interface BRound {
+  w: Weekend;
+  units: BUnit[];
+  states: BState[];
+}
+
+export function roundOf(d: SeriesData, season: number, r: CalendarRound): BRound {
+  const w = weekendOf(d, season, r);
+  const units = joinUnits(w.sessions, [...(w.result?.others ?? []), ...(w.result?.sessions ?? [])], r.calledOff ?? []);
+  return { w, units, states: unitStates(r, units) };
+}
+
+/** A double-header's other round (B1): the round before or after, at the same circuit or of the same name, on a
+ *  touching day (Formula E's six, IndyCar's Milwaukee). */
+export function twinOf(rounds: readonly BRound[], x: BRound): BRound | null {
+  return (
+    rounds.find(y => {
+      const pair = y.w.r.round === x.w.r.round - 1 ? [y.w.r, x.w.r] : y.w.r.round === x.w.r.round + 1 ? [x.w.r, y.w.r] : null;
+      if (!pair) return false;
+      const [a, b] = pair;
+      return ((a.venue !== null && a.venue === b.venue) || a.name === b.name) && dayNumber(b.startDate) - dayNumber(a.endDate) <= 1;
+    }) ?? null
+  );
+}
+
+/** The track's own date of an instant, YYYY-MM-DD. */
+const localDay = (w: Weekend, iso: string): string => new Intl.DateTimeFormat('en-CA', { timeZone: w.tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+/** The Monday of a date's week, as a day number. */
+const mondayOf = (day: string): number => {
+  const n = dayNumber(day);
+  return n - ((((n + 3) % 7) + 7) % 7);
+};
+
+/** The round's main race: its last race (the Daytona 500 after its Duels). */
+function mainRace(x: BRound): number {
+  for (let i = x.units.length - 1; i >= 0; i--) if (x.units[i].kind === 'race' && !x.units[i].item) return i;
+  return -1;
+}
+
+/** A session's table's first row's name. */
+function leader(u: BUnit): string {
+  const t = tableIn(u);
+  return t ? (t.rows[0]?.[cols(t).name] ?? '') : '';
+}
+
+/** The day a round's race ran at the track ("Sunday", or "Sunday 26 July"); the round's last day where the race has
+ *  no time. */
+function raceDay(x: BRound, long: boolean): string {
+  const i = mainRace(x);
+  const e = i >= 0 ? x.units[i].e : null;
+  const day = e ? trackDay(x.w, e.start) : new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${x.w.r.endDate}T12:00:00Z`));
+  return long ? day : day.split(' ')[0];
+}
+
+/** A round's name in a line: a double-header's two rounds of one name told apart ("Tokyo E-Prix, race 2", as D's twin
+ *  card). */
+const lineName = (x: BRound, twin: BRound | null): string =>
+  twin && twin.w.r.name === x.w.r.name ? `${x.w.r.name}, race ${x.w.r.round < twin.w.r.round ? 1 : 2}` : x.w.r.name;
+
+const unitWord = (d: SeriesData): string => (d.slug === 'nascar-cup' ? 'Race' : 'Round');
+
+// ── The bar ──────────────────────────────────────────────────────────────────
+
+/** One session on the bar (O, D): its day at the track and its leader's code once run; greyed with "no results" or
+ *  "not stored", struck through "called off", dashed with your time while still to run; an item without a page. */
+function unitEntry(x: BRound, u: BUnit, s: BState, current: BUnit | null): BarEntry {
+  const { w } = x;
+  const day = u.e ? esc(trackWeekday(w, u.e.start)) : '';
+  const at = (note: string): string => [day, note].filter(Boolean).join(' · ');
+  const href = sessionPath(w, u.name);
+  if (s === 'run') return { label: u.name, note: at(esc(codeOf(w.d, leader(u)))), href, current: u === current };
+  if (s === 'up') return { label: u.name, note: u.e ? `${yours(u.e.start, 'wt')}<span class="pd-vh"> · still to run</span>` : 'still to run', href, current: u === current, state: 'up' };
+  if (s === 'item') return { label: /pit stop challenge/i.test(u.name) ? 'Pit Stop Challenge' : u.name, note: day, state: 'off' };
+  return { label: u.name, note: at(s === 'x' ? 'called off' : s === 'none' ? 'no results' : 'not stored'), state: s === 'x' ? 'x' : 'off' };
+}
+
+/** A round's sessions on the bar; a round whose sessions run over more than a week (the Indianapolis 500, B3) by week,
+ *  a race moved to the Monday (Nashville's) not. */
+function unitEntries(x: BRound, current: BUnit | null): BarEntry[] {
+  const days = x.units.flatMap(u => (u.e ? [localDay(x.w, u.e.start)] : [])).sort();
+  const long = days.length > 1 && dayNumber(days[days.length - 1]) - dayNumber(days[0]) >= 7;
+  const weeks = [...new Set(days.map(mondayOf))].sort((a, b) => a - b);
+  const out: BarEntry[] = [];
+  let week = -1;
+  x.units.forEach((u, i) => {
+    if (long && u.e) {
+      const k = weeks.indexOf(mondayOf(localDay(x.w, u.e.start)));
+      if (k !== week) out.push({ divider: `Week ${k + 1}` });
+      week = k;
+    }
+    out.push(unitEntry(x, u, x.states[i], current));
+  });
+  return out;
+}
+
+/** The bar of every page of a round (O, D): its Overview, then its sessions; a double-header's (B1) both rounds', a
+ *  divider naming each round but the first on its own pages. */
+function roundBar(x: BRound, twin: BRound | null, current: BUnit | null): string {
+  const entries: BarEntry[] = [{ label: 'Overview', note: twin ? `round ${x.w.r.round}` : 'the weekend', href: x.w.path, current: current === null }];
+  const order = twin ? [x, twin].sort((a, b) => a.w.r.round - b.w.r.round) : [x];
+  order.forEach((y, i) => {
+    if (twin && !(i === 0 && y === x)) entries.push({ divider: `Round ${y.w.r.round}` });
+    entries.push(...unitEntries(y, y === x ? current : null));
+  });
+  return bar(x.w, entries);
+}
+
+// ── The Overview ─────────────────────────────────────────────────────────────
+
+/** The strip's Final line once the race is stored or called off (O, D, S): who won, a double-header's which race, a
+ *  race run on a Monday. */
+function finalLine(x: BRound, twin: BRound | null): string | null {
+  const i = mainRace(x);
+  if (i < 0) return null;
+  const u = x.units[i];
+  if (x.states[i] === 'x') return esc(u.off?.note ?? 'The race was called off.');
+  if (x.states[i] !== 'run') return null;
+  const which = twin ? ` race ${x.w.r.round < twin.w.r.round ? 1 : 2}` : '';
+  const monday = u.e && trackDay(x.w, u.e.start).startsWith('Monday') ? ', on the Monday' : '';
+  return `<b>${esc(leader(u))}</b> won${which}${monday}`;
+}
+
+/** NASCAR's race in its Chase (1 to 10), or 0. */
+function chaseRace(d: SeriesData, round: number): number {
+  const total = d.rounds?.length ?? 0;
+  const k = round - (total - CHASE_RACES);
+  return d.slug === 'nascar-cup' && total >= CHASE_RACES && k >= 1 ? k : 0;
+}
+
+/** The sixteen in NASCAR's Chase: the first sixteen of its own table, once the Chase's reset sets them apart (the
+ *  sixteenth with at least twice the seventeenth's points); none before. */
+export function chaseDrivers(d: Pick<SeriesData, 'standings'>): Set<string> {
+  const t = d.standings?.[0];
+  if (!t) return new Set();
+  const c = cols(t);
+  const pts = (row: string[] | undefined): number => Number.parseFloat(row?.[c.pts] ?? '') || 0;
+  const top = t.rows.slice(0, CHASE_DRIVERS);
+  const next = t.rows[CHASE_DRIVERS];
+  if (c.name < 0 || top.length < CHASE_DRIVERS || (next && pts(top[CHASE_DRIVERS - 1]) < 2 * pts(next))) return new Set();
+  return new Set(top.map(row => row[c.name]));
+}
+
+/** A Chase race's result with its Chase column (S): "Chase" beside each of the sixteen. */
+function withChase(x: BRound, t: Table): Table {
+  const chase = chaseRace(x.w.d, x.w.r.round) ? chaseDrivers(x.w.d) : new Set<string>();
+  const at = cols(t).name;
+  return chase.size && at >= 0 ? { ...t, columns: [...t.columns, 'Chase'], rows: t.rows.map(row => [...row, chase.has(row[at]) ? 'Chase' : '']) } : t;
+}
+
+/** The race's result (O, D, S): its day, a double-header's round, NASCAR's laps; the marks; the podium; the top ten;
+ *  the way to every driver on the race's page. */
+function raceSection(x: BRound, twin: BRound | null, u: BUnit, marks: readonly Mark[]): string {
+  const { w } = x;
+  const t = tableIn(u);
+  if (!t) return '';
+  const laps = w.d.slug === 'nascar-cup' ? (t.rows[0]?.[t.columns.indexOf('Laps')] ?? '') : '';
+  const hint = [u.e ? trackDay(w, u.e.start) : '', twin ? `round ${w.r.round}` : '', /^\d+$/.test(laps) ? `${laps} laps` : ''].filter(Boolean).map(esc).join(' · ');
+  const chips = marks.length ? `<span class="pd-wk-marks">${marks.map(m => `<em class="pd-wk-mark">${esc(m.text)}</em>`).join('')}</span>` : '';
+  const all = `<p class="pd-wk-links"><a class="pd-wk-link" href="${sessionPath(w, u.name)}">All ${t.rows.length} on the race's page</a></p>`;
+  return section('Race result', hint, `${chips}${podium(w, t)}${classTable(w, withChase(x, t), 10)}${all}`);
+}
+
+/** NASCAR's stages (B4, answered 17 Nov "Winners only"): a line a stage, its winner, team and points; each stage's top
+ *  ten on the race's page. */
+function stagesSection(x: BRound, u: BUnit): string {
+  const { w } = x;
+  const stages = (u.stored?.tables ?? []).filter(t => /^Stage \d+$/.test(t.title) && t.rows.length);
+  if (!stages.length) return '';
+  const rows = stages.map(t => {
+    const c = cols(t);
+    const row = t.rows[0];
+    const team = teamAt(w, row, c);
+    return (
+      `<tr><td class="p">${esc(t.title.replace(/^Stage /, ''))}</td><td class="d">${tick(w.d, team)}<b>${esc(codeOf(w.d, row[c.name] ?? ''))}</b><span>${esc(row[c.name] ?? '')}</span></td>` +
+      `<td class="tm">${esc(teamLabel(team))}</td><td class="pt">${esc(c.pts >= 0 ? (row[c.pts] ?? '') : '')}</td></tr>`
+    );
+  });
+  const head = '<tr><th class="p">Stage</th><th class="d">Winner</th><th class="tm">Team</th><th class="pt">Pts</th></tr>';
+  const link = `<p class="pd-wk-links"><a class="pd-wk-link" href="${sessionPath(w, u.name)}#${tabAnchor([stages[0].title])}">Each stage's top ten</a></p>`;
+  const hint = `${andList(stages.map(t => t.title))} winners and their points`;
+  return section('The stages', esc(hint), `<div class="pd-wk-scroll"><table class="pd-wk-tbl"><thead>${head}</thead><tbody>${rows.join('')}</tbody></table></div>${link}`);
+}
+
+/** The line a greyed card and the bar's page say for a session without a classification (#1206's words). */
+function noneLine(x: BRound, u: BUnit, s: BState): string {
+  if (s === 'x') return u.off?.note ?? 'Called off.';
+  if (s === 'none') {
+    const why = namedIn(x.w.r.noResults, u)?.note.replace(/[.\s]+$/, '') ?? '';
+    return why ? `${why}: no results are available for this session.` : 'No results are available for this session.';
+  }
+  return 'No results are stored for this session.';
+}
+
+/** A session's card (O): three rows in practice, ten in qualifying, eight in a Duel; greyed, with its line, without a
+ *  classification. A stored session the timetable does not list says so where its time would be. */
+function unitCard(x: BRound, u: BUnit, s: BState, used: Used): string {
+  const { w } = x;
+  const rows = u.kind === 'practice' ? 3 : u.kind === 'race' ? 8 : 10;
+  const t = s === 'run' ? tableIn(u) : null;
+  if (u.e) {
+    const e = { ...u.e, session: u.name };
+    return t ? sessionCard(w, e, used, { table: t, rows }) : sessionCard(w, e, used, { table: null, page: false, empty: noneLine(x, u, s), rows });
+  }
+  const c = t ? cols(t) : null;
+  const list =
+    t && c
+      ? t.rows
+          .slice(0, rows)
+          .map(
+            row =>
+              `<li><span class="p">${esc(row[c.pos] ?? '')}</span>${tick(w.d, teamAt(w, row, c))}<b>${esc(codeOf(w.d, row[c.name] ?? ''))}</b><span class="nm">${esc(row[c.name] ?? '')}</span>` +
+              `<span class="tt">${esc(bestTime(t, row))}</span>${c.pts >= 0 ? `<span class="pp">${esc(row[c.pts] ?? '')}</span>` : ''}</li>`,
+          )
+          .join('')
+      : '';
+  const go = t ? `<a class="pd-sc-go" href="${sessionPath(w, u.name)}">All ${t.rows.length} on its page →</a>` : '<span class="pd-sc-go is-off">No page yet</span>';
+  return (
+    `<article class="pd-sc${rows === 3 ? ' is-sm' : ''}${t ? '' : ' is-off'}"><header><div><h3>${esc(u.name)}</h3><p>Not in our timetable</p></div></header>` +
+    `${list ? `<ol class="pd-sc-rows">${list}</ol>` : ''}${t ? '' : `<p class="pd-sc-empty">${esc(noneLine(x, u, s))}</p>`}${go}</article>`
+  );
+}
+
+/** At the track's Format, from the sessions that ran: the practices before qualifying, qualifying, the Duels, the
+ *  practices after it, NASCAR's stages; IndyCar's kind of track first, from its Track line ("Oval: one practice,
+ *  qualifying, final practice", O). */
+function formatLine(x: BRound, track: string | undefined): string {
+  const ran = x.units.filter((u, i) => !u.item && x.states[i] !== 'x');
+  const q = ran.findIndex(u => u.kind === 'qualifying');
+  const count = (n: number, one: string, many: string): string => (n === 1 ? `one ${one}` : `${inWords(n)} ${many}`);
+  const before = (q < 0 ? ran : ran.slice(0, q)).filter(u => u.kind === 'practice').length;
+  const parts: string[] = before ? [count(before, 'practice', 'practices')] : [];
+  if (q >= 0) parts.push('qualifying');
+  const races = ran.filter(u => u.kind === 'race');
+  const duels = races.filter(u => /^Duel \d/.test(u.name)).length;
+  if (duels) parts.push(count(duels, 'Duel', 'Duels'));
+  const later = q < 0 ? [] : ran.slice(q + 1).filter(u => u.kind === 'practice').map(u => (/final practice|carb day/i.test(u.name) ? 'final practice' : /warm-up/i.test(u.name) ? 'warm-up' : 'practice'));
+  for (let i = 0; i < later.length; ) {
+    let n = 1;
+    while (later[i + n] === later[i]) n++;
+    parts.push(later[i] === 'practice' ? count(n, 'practice', 'practices') : later[i]);
+    i += n;
+  }
+  const main = races[races.length - 1];
+  const stages = main?.stored?.tables.filter(t => /^Stage \d+$/.test(t.title)).length ?? 0;
+  if (stages) parts.push(`${inWords(stages + 1)} stages`);
+  if (!parts.length) return '';
+  const kind = !track ? '' : /\boval\b/i.test(track) ? 'Oval' : /\bstreet\b/i.test(track) ? 'Street circuit' : /\broad\b/i.test(track) ? 'Road course' : '';
+  return kind ? `${kind}: ${parts.join(', ')}` : capital(parts.join(', '));
+}
+
+/** The other round of a double-header (D), above the championship: its number, its name, its race's day and winner. */
+function twinCard(x: BRound, twin: BRound): string {
+  const i = mainRace(twin);
+  const who = i >= 0 && twin.states[i] === 'run' ? leader(twin.units[i]) : '';
+  return (
+    `<a class="pd-wk-next" href="${twin.w.path}" style="border-left-color:var(--pd-ink)"><small>The double-header’s other round · ${twin.w.r.round}</small><b>${esc(lineName(twin, x))}</b>` +
+    `<span>${esc(raceDay(twin, true))}${who ? ` · ${esc(who)} won` : ''}</span></a>`
+  );
+}
+
+/** NASCAR's championship box: Formula 1's, a race at a time; in the Chase, NASCAR's own table after the latest race
+ *  ("The Chase after race 33", S) and none after an earlier one, whose table the store does not hold. */
+function nascarChamp(x: BRound, raced: boolean): { title: string; rows: Standing[] } | null {
+  const { d, r } = x.w;
+  const latest = Math.max(0, ...raceWins(d).keys());
+  const after = raced ? r.round : Math.min(r.round - 1, latest);
+  if (after <= 0) return null;
+  if (chaseRace(d, after)) return after === latest ? { title: `The Chase after race ${after}`, rows: championship(d, after).slice(0, 5) } : null;
+  return { title: raced || after < r.round - 1 ? `Championship after race ${after}` : `Championship before race ${r.round}`, rows: championship(d, after).slice(0, 5) };
+}
+
+/** A weekend with its band's dates its sessions' span where they run beyond the round's (the Indianapolis 500, B3). */
+function spanned(w: Weekend): Weekend {
+  const days = w.sessions.map(e => localDay(w, e.start)).sort();
+  if (!days.length) return w;
+  const from = days[0] < w.r.startDate ? days[0] : w.r.startDate;
+  const to = days[days.length - 1] > w.r.endDate ? days[days.length - 1] : w.r.endDate;
+  return from === w.r.startDate && to === w.r.endDate ? w : { ...w, r: { ...w.r, startDate: from, endDate: to } };
+}
+
+/** A round's Overview (L, O, D, S): after its race, the result, NASCAR's stages and the earlier sessions' cards; before
+ *  it, the sessions run so far and those still to come, as Formula 1's; beside them a double-header's other round, the
+ *  championship, the track and the next round. */
+function overviewPage(x: BRound, twin: BRound | null, o: FamilyBOptions): Page {
+  const { w } = x;
+  const { d, r } = w;
+  const used = nothingUsed();
+  const unit = unitWord(d);
+  const final = finalLine(x, twin);
+  const after = final !== null;
+  const i = mainRace(x);
+  const card = (u: BUnit): string => unitCard(x, u, x.states[x.units.indexOf(u)], used);
+  const done = x.units.filter((u, k) => !u.item && x.states[k] !== 'up' && !(after && k === i));
+  const ahead = x.units.flatMap((u, k) => (x.states[k] === 'up' && u.e ? [{ ...u.e, session: u.name }] : []));
+  const parts: string[] = [];
+  if (after) {
+    if (x.states[i] === 'run') parts.push(raceSection(x, twin, x.units[i], o.marks?.(d.slug, r.round) ?? []), d.slug === 'nascar-cup' ? stagesSection(x, x.units[i]) : '');
+    if (done.length) parts.push(section('Earlier in the weekend', 'Each session’s leading results, in the order they ran', `<div class="pd-sc-grid">${done.map(card).join('')}</div>`));
+  } else {
+    if (done.length) parts.push(section('Done so far', 'Each finished session’s leading results', `<div class="pd-sc-grid">${done.map(card).join('')}</div>`));
+    if (ahead.length) {
+      const note =
+        '<p class="pd-wk-note">A session’s forecast is for its start while it is within ten days: the rain over that hour, or over six hours when it is further off. Each session’s results join this page after it ends.</p>';
+      parts.push(section(done.length ? 'Still to come' : 'The weekend', 'The track’s days: your time, the track’s underneath', weekendRows(w, ahead, used) + note));
+    }
+    if (!x.units.length) parts.push(section('The weekend', '', '<p class="pd-wk-empty">The weekend’s session times are not published yet; they appear here as soon as they are.</p>'));
+  }
+  const tags = [...(twin ? [`Double-header: round ${twin.w.r.round} on ${raceDay(twin, false)}`] : []), ...(chaseRace(d, r.round) ? [`The Chase · race ${chaseRace(d, r.round)} of ${CHASE_RACES}`] : [])];
+  const band = weekendBand(spanned(w), { ...(d.seasonLabel ? { season: d.seasonLabel } : {}), ...(unit === 'Race' ? { crumb: `Race ${r.round} of ${(d.rounds ?? []).length}` } : {}), tags });
+  const track = o.track?.(d.slug, r.round);
+  const format = formatLine(x, track);
+  const facts: [string, string][] = [...(track ? [['Track', track] as [string, string]] : []), ...(format ? [['Format', format] as [string, string]] : [])];
+  const champ = d.slug === 'nascar-cup' ? nascarChamp(x, after) : undefined;
+  // The first round of a double-header leaves its next round to the other round's card, as D draws it.
+  const first = twin !== null && twin.w.r.round === r.round + 1;
+  const side = aside(first ? { ...w, d: { ...d, rounds: (d.rounds ?? []).filter(y => y.round !== twin.w.r.round) } } : w, after, {
+    facts,
+    unit,
+    ...(twin ? { before: twinCard(x, twin) } : {}),
+    ...(champ !== undefined ? { champ } : {}),
+  });
+  const body =
+    `<div class="pd-wkp pd-s-${esc(d.slug)}">${band}${strip(ahead.length ? { ...w, sessions: ahead } : w, final)}${roundBar(x, twin, null)}` +
+    `<div class="pd-wk-main"><div class="pd-wk-col">${parts.join('')}</div>${side}</div>${credit(used)}</div>`;
+  return { path: w.path, title: `${d.name} · ${lineName(x, twin)} ${w.season}`, body: htmlBlock(body), template: 'page-wide' };
+}
+
+// ── A session's page ─────────────────────────────────────────────────────────
+
+/** A session's page (L.3): its classification, every row; a qualifying's grid and parts, or a NASCAR race's result and
+ *  stages, as tabs; before it runs, its forecast; the next round. */
+function unitPage(x: BRound, twin: BRound | null, u: BUnit, s: BState): Page {
+  const { w } = x;
+  const { d, r } = w;
+  const used = nothingUsed();
+  const unit = unitWord(d);
+  const tables = (u.stored?.tables ?? []).filter(t => t.rows.length);
+  const race = u.kind === 'race';
+  const shown = (t: Table, k: number): Table => (race && k === 0 ? withChase(x, t) : t);
+  let classification: string;
+  if (tables.length > 1) {
+    const panels: TabPanel[] = tables.map((t, k) => ({ tab: [k ? t.title : race ? 'Result' : 'Grid'], body: classTable(w, shown(t, k)) }));
+    classification = section('Classification', race ? 'The result, then each stage’s top ten' : 'The grid, then each part', resultTabs(panels));
+  } else if (tables.length) {
+    classification = section('Classification', `All ${tables[0].rows.length}, as classified`, classTable(w, shown(tables[0], 0)));
+  } else {
+    classification = section('Classification', '', '<p class="pd-wk-empty">Not run yet. Its results join this page when it ends.</p>');
+  }
+  const band = u.e
+    ? sessionBand(w, { ...u.e, session: u.name }, unit)
+    : `<section class="pd-ss-band"><div class="pd-ss-band-in"><p class="pd-wk-crumb"><a href="${seriesPath(d.slug)}">${esc(d.name)}</a> › <a href="${seasonPath(d.slug, w.season)}">${w.season}</a> › ` +
+      `<a href="${w.path}">${esc(unit)} ${r.round} · ${esc(r.name)}</a></p><h1>${esc(u.name)}</h1><p class="pd-ss-sub">Its time is not in our timetable</p></div></section>`;
+  const forecast = s === 'up' && u.e ? forecastBox(w, u.e, used) : '';
+  const body =
+    `<div class="pd-wkp pd-s-${esc(d.slug)}">${band}${roundBar(x, twin, u)}` +
+    `<div class="pd-wk-main"><div class="pd-wk-col">${classification}</div><aside class="pd-wk-aside">${forecast}${nextRound(w, unit)}</aside></div>${credit(used)}</div>`;
+  return { path: sessionPath(w, u.name), title: `${d.name} · ${lineName(x, twin)} ${w.season}: ${u.name}`, body: htmlBlock(body), template: 'page-wide' };
+}
+
+// ── The Results fold, the pages, the kit ─────────────────────────────────────
+
+/** The Results page's fold: the race's scorers, as Formula 1's standard weekend; the Daytona 500's with its Duels
+ *  (Duel, Race, Total), whose points count. */
+export function familyBFold(d: SeriesData, r: ResultRound): string {
+  const duels = r.sessions.filter(s => /^Duel \d+$/.test(s.label));
+  if (!duels.length) return pointsTable(d, weekendPoints(r), false);
+  const by = new Map<string, { name: string; team: string; duel: number; race: number; pos: number }>();
+  const add = (t: Table | undefined, key: 'duel' | 'race'): void => {
+    const c = t ? cols(t) : null;
+    if (!t || !c || c.name < 0 || c.pts < 0) return;
+    for (const row of t.rows) {
+      const x = by.get(row[c.name]) ?? { name: row[c.name], team: c.team >= 0 ? (row[c.team] ?? '') : '', duel: 0, race: 0, pos: 99 };
+      x[key] += Number.parseFloat(row[c.pts] ?? '') || 0;
+      if (key === 'race') x.pos = Number(row[c.pos]) || 99;
+      by.set(x.name, x);
+    }
+  };
+  for (const s of duels) add(s.tables[0], 'duel');
+  add(r.sessions.find(s => s.label === 'Race')?.tables[0], 'race');
+  const rows = [...by.values()].filter(x => x.duel + x.race > 0).sort((a, b) => b.duel + b.race - (a.duel + a.race) || a.pos - b.pos);
+  if (!rows.length) return '';
+  const head = '<tr><th class="d">Driver</th><th class="tm">Team</th><th class="n">Duel</th><th class="n">Race</th><th class="n tot">Total</th></tr>';
+  const body = rows
+    .map(
+      x =>
+        `<tr><td class="d">${tick(d, x.team)}<b>${esc(codeOf(d, x.name))}</b><span>${esc(x.name)}</span></td><td class="tm">${esc(teamLabel(x.team))}</td>` +
+        `<td class="n">${x.duel || '–'}</td><td class="n">${x.race || '–'}</td><td class="n tot">${x.duel + x.race}</td></tr>`,
+    )
+    .join('');
+  return `<table class="pd-wk-tbl pd-wk-pts"><thead>${head}</thead><tbody>${body}</tbody></table><p class="pd-wk-note">Every driver who scored this weekend (${rows.length}), by the weekend's total; equal totals by the race result.</p>`;
+}
+
+/** What family B's kit needs from the publisher beyond SeriesData: rounds.json's fields the shared reader leaves. */
+export interface FamilyBOptions {
+  /** A round's `marks`: its race moved, shortened or stopped, each from the series' own report. */
+  marks?: (slug: string, round: number) => readonly Mark[];
+  /** A round's `track` (IndyCar's, as its event page gives it: "1.33-mile concrete oval"). */
+  track?: (slug: string, round: number) => string | undefined;
+  /** The publisher's log: a weekend's sessions not stored, and stored ones the timetable does not list. */
+  log?: (line: string) => void;
+}
+
+/** Family B's weekend pages: its season, each round's Overview, and a page for each session run or still to run; a
+ *  session greyed (no results, not stored, called off) has none. */
+function familyBPages(d: SeriesData, o: FamilyBOptions): Page[] {
+  if (!built(d, 'weekends') || !d.season || !d.rounds?.length) return [];
+  const season = d.season;
+  const rounds = d.rounds.map(r => roundOf(d, season, r));
+  const pages: Page[] = [seasonPage(d, season, { unit: unitWord(d), ...(d.seasonLabel ? { title: d.seasonLabel } : {}) })];
+  for (const x of rounds) {
+    const twin = twinOf(rounds, x);
+    const seen = new Set<string>();
+    pages.push(overviewPage(x, twin, o));
+    x.units.forEach((u, i) => {
+      const s = x.states[i];
+      const at = `${d.slug} R${x.w.r.round} ${u.name}`;
+      if (s === 'unstored') o.log?.(`${at}: not stored`);
+      if (!u.e) o.log?.(`${at}: stored, not in the timetable`);
+      if (s !== 'run' && s !== 'up') return;
+      if (seen.has(sessionSlug(u.name))) {
+        o.log?.(`${at}: a second session of that name, no page`);
+        return;
+      }
+      seen.add(sessionSlug(u.name));
+      pages.push(unitPage(x, twin, u, s));
+    });
+  }
+  return pages;
+}
+
+/** Family B's kit (O35, KITS.B in scripts/wp-publish.mts): its weekends, its Results fold, its pages' view of the
+ *  data; no Overview standings block until its Standings are drawn (PR 7, the operator's "Later, drawn first"). */
+export function kit(o: FamilyBOptions = {}): FamilyKit {
+  return {
+    weekendPages: d => familyBPages(d, o),
+    resultsFold: familyBFold,
+    overviewStandings: () => '',
+    pageData: familyBData,
+  };
 }

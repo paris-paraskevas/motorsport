@@ -1902,6 +1902,16 @@ const KITS: Partial<Record<Family, FamilyKit>> = {
   // Family A (O33): its log names a weekend's stored sessions no page shows, those not stored, and each order made
   // from two qualifying groups.
   A: multiRaceKit({ log: line => log('R', `weekend ${line}`) }),
+  // Family B (O35): a race moved, shortened or stopped (`marks`) and IndyCar's track (`track`) are rounds.json fields
+  // the shared reader leaves; its log names a weekend's sessions not stored and stored ones the timetable lacks.
+  B: familyB.kit({
+    marks: (slug, round) => familyB.marksIn((roundsFile(slug).rounds.find(r => r.round === round) as { marks?: unknown } | undefined)?.marks),
+    track: (slug, round) => {
+      const track = (roundsFile(slug).rounds.find(r => r.round === round) as { track?: unknown } | undefined)?.track;
+      return typeof track === 'string' && track.trim() ? track.trim() : undefined;
+    },
+    log: line => log('R', `weekend ${line}`),
+  }),
 };
 
 // ── Main ─────────────────────────────────────────────────────────────────────
