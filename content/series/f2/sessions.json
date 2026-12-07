@@ -138,10 +138,10 @@
       "matchDate": "2026-12-06",
       "round": 14,
       "sessions": [
-        { "title": "F2 - Practice", "start": "2026-12-04T06:00:00Z", "end": "2026-12-04T06:45:00Z", "location": "Yas Marina Circuit", "dateOnly": true },
-        { "title": "F2 - Qualifying", "start": "2026-12-04T10:55:00Z", "end": "2026-12-04T11:25:00Z", "location": "Yas Marina Circuit", "dateOnly": true },
-        { "title": "F2 - Sprint Race", "start": "2026-12-05T10:10:00Z", "end": "2026-12-05T11:00:00Z", "location": "Yas Marina Circuit", "dateOnly": true },
-        { "title": "F2 - Feature Race", "start": "2026-12-06T07:25:00Z", "end": "2026-12-06T08:35:00Z", "location": "Yas Marina Circuit", "dateOnly": true }
+        { "title": "F2 - Practice", "start": "2026-12-04T07:05:00Z", "end": "2026-12-04T07:50:00Z", "location": "Yas Marina Circuit" },
+        { "title": "F2 - Qualifying", "start": "2026-12-04T11:00:00Z", "end": "2026-12-04T11:30:00Z", "location": "Yas Marina Circuit" },
+        { "title": "F2 - Sprint Race", "start": "2026-12-05T12:15:00Z", "end": "2026-12-05T13:05:00Z", "location": "Yas Marina Circuit" },
+        { "title": "F2 - Feature Race", "start": "2026-12-06T09:15:00Z", "end": "2026-12-06T10:20:00Z", "location": "Yas Marina Circuit" }
       ]
     }
   ]
