@@ -4,7 +4,7 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
-## 1.0.326 — 2026-12-07
+## 1.0.325 — 2026-12-07
 
 Six more of 2026's champions are in: Kimi Antonelli in Formula 1, the youngest champion the sport has had; Alexander Dunne in Formula 2, the first from Ireland; Marc Márquez in MotoGP, whose eighth premier-class title equals Giacomo Agostini's record; Kyle Larson in the NASCAR Cup Series, champion for the second year running; Edoardo Bugane, Yannick Fübrich and Sven Markert in the NLS; and Elfyn Evans in the World Rally Championship, after finishing runner-up five times. The championships list names each of them, the Formula 1, Formula 2 and MotoGP champions pages open on their new champion with a short account of how the title was won, and the Formula 2 and MotoGP standings pages now say where and when their title was clinched. The record notes their titles changed are up to date too, from Mercedes's ninth constructors' title in Formula 1 to Toyota's tenth in rallying, level with Lancia's record.
 
