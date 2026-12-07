@@ -1135,6 +1135,11 @@ function overviewPage(x: BRound, twin: BRound | null, o: FamilyBOptions): Page {
 
 // ── A session's page ─────────────────────────────────────────────────────────
 
+/** A round's Duels (the Daytona 500's), whose points the Results fold adds to the race's. */
+function duelsOf(r: ResultRound | undefined): ResultSession[] {
+  return (r?.sessions ?? []).filter(s => /^Duel \d+$/.test(s.label));
+}
+
 /** A session's page (L.3): its classification, every row; a qualifying's grid and parts, or a NASCAR race's result and
  *  stages, as tabs; before it runs, its forecast; the next round. */
 function unitPage(x: BRound, twin: BRound | null, u: BUnit, s: BState): Page {
@@ -1145,12 +1150,15 @@ function unitPage(x: BRound, twin: BRound | null, u: BUnit, s: BState): Page {
   const tables = (u.stored?.tables ?? []).filter(t => t.rows.length);
   const race = u.kind === 'race';
   const shown = (t: Table, k: number): Table => (race && k === 0 ? withChase(x, t) : t);
+  // nascar.com's Daytona 500 result counts the Duels' points in; ours keeps the race's, so its result says so (the operator, 7 Dec).
+  const note = race && u === x.units[mainRace(x)] && duelsOf(w.result).length ? '<p class="pd-wk-note">Points for the race alone; Results adds the Duels’.</p>' : '';
+  const drawn = (t: Table, k: number): string => classTable(w, shown(t, k)) + (k === 0 ? note : '');
   let classification: string;
   if (tables.length > 1) {
-    const panels: TabPanel[] = tables.map((t, k) => ({ tab: [k ? t.title : race ? 'Result' : 'Grid'], body: classTable(w, shown(t, k)) }));
+    const panels: TabPanel[] = tables.map((t, k) => ({ tab: [k ? t.title : race ? 'Result' : 'Grid'], body: drawn(t, k) }));
     classification = section('Classification', race ? 'The result, then each stage’s top ten' : 'The grid, then each part', resultTabs(panels));
   } else if (tables.length) {
-    classification = section('Classification', `All ${tables[0].rows.length}, as classified`, classTable(w, shown(tables[0], 0)));
+    classification = section('Classification', `All ${tables[0].rows.length}, as classified`, drawn(tables[0], 0));
   } else {
     classification = section('Classification', '', '<p class="pd-wk-empty">Not run yet. Its results join this page when it ends.</p>');
   }
@@ -1170,7 +1178,7 @@ function unitPage(x: BRound, twin: BRound | null, u: BUnit, s: BState): Page {
 /** The Results page's fold: the race's scorers, as Formula 1's standard weekend; the Daytona 500's with its Duels
  *  (Duel, Race, Total), whose points count. */
 export function familyBFold(d: SeriesData, r: ResultRound): string {
-  const duels = r.sessions.filter(s => /^Duel \d+$/.test(s.label));
+  const duels = duelsOf(r);
   if (!duels.length) return pointsTable(d, weekendPoints(r), false);
   const by = new Map<string, { name: string; team: string; duel: number; race: number; pos: number }>();
   const add = (t: Table | undefined, key: 'duel' | 'race'): void => {

@@ -664,6 +664,16 @@ describe("family B: a round's Overview after its race (O, D, S)", () => {
     expect(fold).toMatch(/Every driver who scored this weekend \(\d+\)/);
     expect(familyBFold({ slug: 'indycar', name: 'IndyCar', standings: null, results: null, calendar: null }, savedB.indycar.results[11])).not.toContain('Duel');
   });
+
+  it("says under the Daytona 500's result that its points are the race's alone, and nowhere else", () => {
+    const note = '<p class="pd-wk-note">Points for the race alone; Results adds the Duels’.</p>';
+    const r1 = bodyB(NC, RB('nascar-cup', 1, 'race'));
+    expect(r1.split(note)).toHaveLength(2);
+    // Inside the Result tab, under its table, before the Stage 1 tab.
+    expect(r1).toContain(`</tbody></table></div>${note}</section><section class="pd-rt-p" data-pd-tab="Stage 1">`);
+    expect(r1.indexOf('data-pd-tab="Result"')).toBeLessThan(r1.indexOf(note));
+    for (const p of [RB('nascar-cup', 1, 'duel-1'), RB('nascar-cup', 2, 'race'), RB('nascar-cup', 33, 'race'), RB('indycar', 12, 'race')]) expect(bodyB(p.includes('indycar') ? IC : NC, p)).not.toContain(note);
+  });
 });
 
 describe('family B: a session called off, and a round still to come', () => {
