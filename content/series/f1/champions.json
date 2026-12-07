@@ -1,4 +1,5 @@
 [
+  { "year": 2026, "driver": "Kimi Antonelli", "constructor": "Mercedes", "constructorChampion": "Mercedes", "points": 442, "wins": 10, "runnerUp": "Max Verstappen", "runnerUpTeam": "Red Bull", "runnerUpPoints": 341 },
   { "year": 2025, "driver": "Lando Norris", "constructor": "McLaren", "constructorChampion": "McLaren", "points": 423, "wins": 7, "runnerUp": "Max Verstappen", "runnerUpTeam": "Red Bull", "runnerUpPoints": 421 },
   { "year": 2024, "driver": "Max Verstappen", "constructor": "Red Bull", "constructorChampion": "McLaren", "points": 437, "wins": 9, "runnerUp": "Lando Norris", "runnerUpTeam": "McLaren", "runnerUpPoints": 374 },
   { "year": 2023, "driver": "Max Verstappen", "constructor": "Red Bull", "constructorChampion": "Red Bull", "points": 575, "wins": 19, "runnerUp": "Sergio Pérez", "runnerUpTeam": "Red Bull", "runnerUpPoints": 285 },

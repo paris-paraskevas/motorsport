@@ -132,6 +132,10 @@ describe('IndyCar 2026 calendar', () => {
     expect([8, 12, 14, 15, 16].map(start)).toEqual(['2026-05-29', '2026-07-18', '2026-08-14', '2026-08-22', '2026-08-28']);
   });
 
+  it('ends Nashville on Monday 20 July, the day its race ran and its heading’s last', () => {
+    expect(rounds.find(r => r.round === 12)?.endDate).toBe('2026-07-20');
+  });
+
   // An override block names its round; a block whose matchDate falls outside that
   // round's window would inject sessions the weekend grouping numbers differently.
   it('keeps every session override’s match date inside its own round’s dates', () => {
