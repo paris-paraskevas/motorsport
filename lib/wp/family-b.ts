@@ -13,7 +13,7 @@
 
 import * as cheerio from 'cheerio';
 import type { SeriesRoundEntry } from '@/lib/types';
-import type { ResultRound, ResultSession, Table } from './render';
+import { sessionKind, type CalendarEntry, type CalledOff, type ResultRound, type ResultSession, type Table } from './render';
 
 const RACE_COLUMNS = ['Pos', 'Driver', 'Team', 'Grid', 'Laps', 'Time', 'Pts'];
 const FE_RACE_COLUMNS = ['Pos', 'Driver', 'Team', 'Grid', 'Time', 'Pts'];
@@ -593,4 +593,90 @@ export function mergeRounds(fresh: readonly ResultRound[], stored: readonly Resu
   const out = new Map(rounds.flatMap(e => keptFor(stored, e) ?? []).map(r => [r.round as number, r]));
   for (const f of fresh) if (f.round !== null && lacking(f, out.get(f.round)).length === 0) out.set(f.round, f);
   return [...out.values()].sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || (a.round ?? 0) - (b.round ?? 0));
+}
+
+// ── A weekend's sessions (O35, PR 6) ─────────────────────────────────────────
+
+export type Kind = 'practice' | 'qualifying' | 'race';
+
+/** A weekend's session as family B's pages show it: the timetable's entry (null for a stored session the timetable
+ *  does not list: Formula E's round 1, Milwaukee Race 2's qualifying, which shares Race 1's row), its name on the pages,
+ *  its kind, the stored session joined to it, its rounds.json line when it was called off, and whether it is an item
+ *  of the timetable that is no session (the Indianapolis 500's Pit Stop Challenge: in the bar, without a page). */
+export interface BUnit {
+  e: CalendarEntry | null;
+  name: string;
+  kind: Kind;
+  stored: ResultSession | null;
+  off: CalledOff | null;
+  item: boolean;
+}
+
+const PHRASE = /(Shakedown|FP\d|Final Practice|Practice(?: \d+)?|Warm-up|High-line|Qualifying Day \d+|Top 12 Qualifying|Last Chance Qualifying|Firestone Fast Six|Qualifying)$/i;
+
+/** A timetable entry's name on the pages, the event's own words dropped: "Indianapolis 500 Practice 1" → "Practice 1",
+ *  "Indianapolis 500 Fast Friday Practice" → "Fast Friday", "FP1 (Jeddah R4)" → "FP1", "America 250 Florida Duel 1 at
+ *  Daytona" → "Duel 1", the round's race → "Race"; null for an item that is no session (a pit stop contest). */
+export function pageName(session: string): string | null {
+  const s = clean(session).replace(/\s*\([^()]*\bR\d+\)$/, '');
+  if (/pit stop challenge/i.test(s)) return null;
+  const duel = /\bDuel (\d+)\b/i.exec(s);
+  if (duel) return `Duel ${duel[1]}`;
+  const day = /\b(Fast Friday|Carb Day)(?: Practice)?$/i.exec(s);
+  if (day) return day[1];
+  const phrase = PHRASE.exec(s);
+  if (phrase) return phrase[1];
+  return kindOf(s) === 'race' ? 'Race' : s;
+}
+
+/** A session's kind by its name, the timetable's or the store's: family B's practice names beside render.ts's rule. */
+export const kindOf = (name: string): Kind =>
+  /\b(practice|fp\d|warm-up|high-line|shakedown|fast friday|carb day)\b/i.test(name) ? 'practice' : /qualif|fast (?:six|6)/i.test(name) ? 'qualifying' : sessionKind(name);
+
+const RANK: Record<Kind, number> = { practice: 0, qualifying: 1, race: 2 };
+/** Whether two names are one session's: FPn is Practice n, and a stored label meets by the words in its brackets too
+ *  ("Final Practice (Carb Day)" is Carb Day). */
+const sameName = (a: string, b: string): boolean => {
+  const names = (s: string) => [s, /\(([^()]+)\)$/.exec(s)?.[1] ?? ''].filter(Boolean).map(x => x.trim().toLowerCase().replace(/^fp(\d)$/, 'practice $1'));
+  return names(a).some(x => names(b).includes(x));
+};
+
+/** A round's sessions joined to its stored ones. A called-off session (rounds.json calledOff, by the timetable's name)
+ *  joins nothing. Several qualifying entries over one stored qualifying (the Indianapolis 500's days, each a table of
+ *  it) are one session, named Qualifying. Within a kind, the timetable's and the store's join by order where their
+ *  counts agree, else only equal names join (FPn is Practice n). A stored session left over is a session of its own
+ *  without a time, placed with its kind; a round the timetable does not list is its stored sessions alone. */
+export function joinUnits(entries: readonly CalendarEntry[], stored: readonly ResultSession[], calledOff: readonly CalledOff[]): BUnit[] {
+  let units: BUnit[] = entries.map(e => {
+    const name = pageName(e.session);
+    if (name === null) return { e, name: clean(e.session), kind: 'practice', stored: null, off: null, item: true };
+    const off = calledOff.find(c => c.session === e.session || pageName(c.session) === name) ?? null;
+    return { e, name, kind: kindOf(name), stored: null, off, item: false };
+  });
+  const open = (kind: Kind) => units.filter(u => !u.item && !u.off && u.kind === kind);
+  const qualifying = open('qualifying');
+  if (qualifying.length > 1 && stored.filter(s => kindOf(s.label) === 'qualifying').length === 1) {
+    qualifying[0].name = 'Qualifying';
+    units = units.filter(u => !qualifying.slice(1).includes(u));
+  }
+  const used = new Set<ResultSession>();
+  for (const kind of ['practice', 'qualifying', 'race'] as const) {
+    const a = open(kind);
+    const b = stored.filter(s => kindOf(s.label) === kind);
+    a.forEach((u, i) => {
+      const s = a.length === b.length ? b[i] : b.find(x => !used.has(x) && sameName(x.label, u.name));
+      if (s) {
+        u.stored = s;
+        used.add(s);
+      }
+    });
+  }
+  for (const s of stored.filter(x => !used.has(x))) {
+    const kind = kindOf(s.label);
+    const unit: BUnit = { e: null, name: s.label, kind, stored: s, off: null, item: false };
+    const at = units.findIndex(u => !u.item && RANK[u.kind] > RANK[kind]);
+    if (at < 0) units.push(unit);
+    else units.splice(at, 0, unit);
+  }
+  return units;
 }

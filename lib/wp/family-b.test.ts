@@ -12,6 +12,8 @@ import {
   indycarLabel,
   indycarRound,
   indycarSession,
+  joinUnits,
+  kindOf,
   lacking,
   matchByName,
   mergeRounds,
@@ -20,12 +22,13 @@ import {
   nascarRaces,
   nascarRoundRaces,
   nascarWeekend,
+  pageName,
   respell,
   roundsDue,
   teamSpeller,
   tidyCaps,
 } from './family-b';
-import type { ResultRound } from './render';
+import type { CalendarEntry, ResultRound, ResultSession } from './render';
 
 // The saved answers of 12 Nov 2026 (tests/fixtures): IndyCar's season list and Nashville's race and qualifying (the race
 // run on Monday 20 July), NASCAR's Phoenix weekend (18 Oct), Formula E's Shanghai race (round 12, 3 July).
@@ -429,5 +432,55 @@ describe('what a run fetches, and what it keeps', () => {
   it('spells every kept round’s drivers again as drivers.json does', () => {
     const [r] = respell([old(1, '2026-03-01')], icSpell);
     expect(r.sessions[0].tables[0].rows[0][1]).toBe('Álex Palou');
+  });
+});
+
+// O35 PR 6: each round's timetable joined to its stored sessions; the cases are the 2026 rounds whose counts of a kind
+// differ (paddock-data e844bde5's calendar against its results, 7 Dec).
+describe('a weekend’s sessions', () => {
+  const at = (session: string, round = 1): CalendarEntry => ({ start: '2026-05-24T16:45:00Z', end: '2026-05-24T16:45:00Z', dateOnly: false, event: 'x', session, round });
+  const got = (label: string): ResultSession => ({ label, tables: [{ title: label, columns: ['Pos', 'Driver'], rows: [['1', 'A']] }] });
+  const shape = (units: ReturnType<typeof joinUnits>) => units.map(u => `${u.name}${u.e ? '' : '·untimed'}${u.item ? '·item' : ''}${u.off ? '·off' : ''}=${u.stored?.label ?? '-'}`);
+
+  it('names a session as the pages do, the event’s words dropped', () => {
+    expect(pageName('Indianapolis 500 Practice 1')).toBe('Practice 1');
+    expect(pageName('Indianapolis 500 Fast Friday Practice')).toBe('Fast Friday');
+    expect(pageName('Indianapolis 500 Carb Day Practice')).toBe('Carb Day');
+    expect(pageName('Indianapolis 500 Top 12 Qualifying')).toBe('Top 12 Qualifying');
+    expect(pageName('FP1 (Jeddah R4)')).toBe('FP1');
+    expect(pageName('Race (Madrid R6)')).toBe('Race');
+    expect(pageName('America 250 Florida Duel 1 at Daytona')).toBe('Duel 1');
+    expect(pageName('Borchetta Bourbon Music City Grand Prix')).toBe('Race');
+    expect(pageName('110th Indianapolis 500')).toBe('Race');
+    expect(pageName('Oscar Mayer Indy 500 Pit Stop Challenge')).toBeNull();
+    expect([kindOf('Final Practice (Carb Day)'), kindOf('Firestone Fast 6'), kindOf('Duel 2'), kindOf('Shakedown')]).toEqual(['practice', 'qualifying', 'race', 'practice']);
+  });
+
+  it('joins by kind and order where the counts agree: the Daytona 500, the timetable’s Practice to the store’s Final Practice', () => {
+    const daytona = joinUnits(
+      ['Practice 1', 'Qualifying', 'America 250 Florida Duel 1 at Daytona', 'America 250 Florida Duel 2 at Daytona', 'Practice 2', 'Practice 3', '68th Daytona 500'].map(s => at(s)),
+      ['Practice 1', 'Qualifying', 'Practice 2', 'Final Practice', 'Duel 1', 'Duel 2', 'Race'].map(got),
+      [],
+    );
+    expect(shape(daytona)).toEqual(['Practice 1=Practice 1', 'Qualifying=Qualifying', 'Duel 1=Duel 1', 'Duel 2=Duel 2', 'Practice 2=Practice 2', 'Practice 3=Final Practice', 'Race=Race']);
+  });
+
+  it('joins only equal names where the counts differ (FPn is Practice n), and skips a called-off session', () => {
+    const madrid = joinUnits(['Shakedown (Madrid R6)', 'FP1 (Madrid R6)', 'FP2 (Madrid R6)', 'Qualifying (Madrid R6)', 'Race (Madrid R6)'].map(s => at(s)), ['Practice 1', 'Practice 2', 'Qualifying', 'Race'].map(got), []);
+    expect(shape(madrid)).toEqual(['Shakedown=-', 'FP1=Practice 1', 'FP2=Practice 2', 'Qualifying=Qualifying', 'Race=Race']);
+    const atlanta = joinUnits([at('Qualifying'), at('Autotrader 400')], [got('Race')], [{ session: 'Qualifying', note: 'Qualifying was cancelled by rain.', source: 'https://www.nascar.com/x' }]);
+    expect(shape(atlanta)).toEqual(['Qualifying·off=-', 'Race=Race']);
+  });
+
+  it('makes one Qualifying of the Indianapolis 500’s days, keeps its pit stop contest as an item, and places a stored session the timetable lacks', () => {
+    const indy = joinUnits(
+      ['Indianapolis 500 Practice 1', 'Indianapolis 500 Qualifying Day 1', 'Indianapolis 500 Top 12 Qualifying', 'Indianapolis 500 Firestone Fast Six', 'Indianapolis 500 Carb Day Practice', 'Oscar Mayer Indy 500 Pit Stop Challenge', '110th Indianapolis 500'].map(s => at(s, 7)),
+      ['Practice 1', 'Practice 6', 'Qualifying', 'Final Practice (Carb Day)', 'Race'].map(got),
+      [],
+    );
+    expect(shape(indy)).toEqual(['Practice 1=Practice 1', 'Practice 6·untimed=Practice 6', 'Qualifying=Qualifying', 'Carb Day=Final Practice (Carb Day)', 'Oscar Mayer Indy 500 Pit Stop Challenge·item=-', 'Race=Race']);
+    // Milwaukee Race 2: its qualifying shares Race 1's row of the timetable. Formula E's round 1: no timetable at all.
+    expect(shape(joinUnits([at('Snap-on Milwaukee Mile 250', 17)], ['Qualifying', 'Race'].map(got), []))).toEqual(['Qualifying·untimed=Qualifying', 'Race=Race']);
+    expect(shape(joinUnits([], ['Qualifying', 'Race'].map(got), []))).toEqual(['Qualifying·untimed=Qualifying', 'Race·untimed=Race']);
   });
 });
