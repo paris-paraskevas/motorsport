@@ -1,4 +1,5 @@
 [
+  { "year": 2026, "driver": "Elfyn Evans", "constructor": "Toyota Gazoo Racing", "constructorChampion": "Toyota", "points": 243, "wins": 2, "runnerUp": "Oliver Solberg", "runnerUpPoints": 238 },
   { "year": 2025, "driver": "Sébastien Ogier", "constructor": "Toyota Gazoo Racing", "constructorChampion": "Toyota", "points": 293, "wins": 6, "runnerUp": "Elfyn Evans", "runnerUpPoints": 289 },
   { "year": 2024, "driver": "Thierry Neuville", "constructor": "Hyundai Shell Mobis", "constructorChampion": "Toyota", "points": 242, "wins": 2, "runnerUp": "Elfyn Evans", "runnerUpPoints": 210 },
   { "year": 2023, "driver": "Kalle Rovanperä", "constructor": "Toyota Gazoo Racing", "constructorChampion": "Toyota", "points": 250, "wins": 5, "runnerUp": "Elfyn Evans", "runnerUpPoints": 216 },
