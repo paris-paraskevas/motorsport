@@ -2140,7 +2140,11 @@ async function build(now: Date): Promise<{ pages: Page[]; health: FeedHealth[] }
     statusPage(health, checkedAt),
     ...all.flatMap(d => {
       const kit = sites[d.slug] ? KITS[sites[d.slug].family] : undefined;
-      return kit ? [...seriesFamily(d, kit), ...(built(d, 'weekends') ? kit.weekendPages(d) : [])] : seriesPages(d, now);
+      if (!kit) return seriesPages(d, now);
+      // A family's pages read its series' data as its kit gives it (FamilyKit.pageData); the Calendar, the series list
+      // and the status page above read it as stored.
+      const view = kit.pageData?.(d) ?? d;
+      return [...seriesFamily(view, kit), ...(built(view, 'weekends') ? kit.weekendPages(view) : [])];
     }),
   ];
   log('R', `${pages.length} pages`);
