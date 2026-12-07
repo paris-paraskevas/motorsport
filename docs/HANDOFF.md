@@ -100,6 +100,8 @@ This replaces the per-user memory handoff that lived at `~/.claude/projects/C--D
 
 **Session 73, the timer and the card (7 Dec, 13:02Z).** The timer fired at 13:01Z with the 5-hour window at 0%, but the app refuses to start a session on a turn a timer started ("Start sessions only on the user's own words to you here"), so the title race session is a card in the desk's window (task_037a85a6), the brief unchanged, waiting for the operator's click. Correction: a timer can prepare a start, never make it; the desk should have offered the card at 11:45Z.
 
+**Session 73, the title race started (7 Dec, 14:26Z).** The operator started the card: "Formula 1's 2026 title race page" runs as local_e9691315-b08b-404c-928d-cb08943e51ce in its own worktree, from the brief, its first stop the address question. Family B's session committed its content pass (2058819a, 49977e5d; 3,283 tests passed and a dry run of 1,175 pages with Formula 1 unchanged, by its report) and waits for the operator's answers to the seven questions on its review page. The F2/F3 disqualified-driver session is working again. Ledger: 127 items, 80 done, 23 started, 24 planned; the move to WordPress 14 of its 28 done, 10 in progress, 4 planned.
+
 ### 🔴 Start here — the handoff prompt for the next DESK session (copy it whole)
 
 ```
