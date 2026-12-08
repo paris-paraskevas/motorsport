@@ -27,6 +27,7 @@ import {
   teamTallies,
   titleCounts,
 } from './series';
+import { weekendPages } from './weekend';
 
 /** Formula 1's setting as content/series/f1/meta.json writes it: every page built (O33), and its Champions page's
  *  footnote and door to Formula 2's champions (O33's PR 3). */
@@ -994,9 +995,11 @@ describe('seriesTitleRace, a title settled before the last round (O30)', () => {
 
   it('takes the current season’s address, the only page there', () => {
     expect(page).toMatchObject({ path: '/series/f1/2026/', title: 'Formula 1 2026 title race', template: 'page-wide' });
-    const paths = seriesFamily(td).map(p => p.path);
+    // The family's pages and the weekends' pages, as the publisher puts them together.
+    const paths = [...seriesFamily(td), ...weekendPages(td)].map(p => p.path);
     expect(paths.filter(p => p === '/series/f1/2026/')).toHaveLength(1);
     expect(paths).toContain('/series/f1/2025/');
+    expect(paths).toContain('/series/f1/2026/round-17/');
   });
 
   it('names the champion in the band, by the site’s name, with the margin and the band’s line', () => {

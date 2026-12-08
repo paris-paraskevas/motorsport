@@ -10,15 +10,17 @@
 //   npx tsx scripts/fetch-title-race.mts 2026 --slug f1
 //
 // By hand, after a season's last race (rules.md § 12):
-//   1. Run it for the season. It writes the numbers and prints each round's day, winner and the three totals, and the
-//      names it took from the site's files.
+//   1. Run it for the season while it is still the series' current one (the season of content/series/<slug>/rounds.json).
+//      It writes the numbers and prints each round's day, winner and the three totals, and the names it took from the
+//      site's files. A season run after the series has moved on keeps Jolpica's names.
 //   2. Check the totals against formula1.com's season results for each of the three (/en/results/<season>/drivers/…),
 //      and the days and winners against /en/results/<season>/races.
 //   3. Write the band's line (`intro`), the turning points (`turns`) and the decider in the same file, every claim with
 //      its sources, checked against formula1.com or the FIA. A title settled before the last round: give the decider
 //      its `round` and the three it was between as `drivers` ([{ "name": … }], the names as step 1 printed them), then
-//      run it again. It writes each one's team, points before and after the round and place in its race, and prints
-//      them for the same checks as step 2.
+//      run it again, before the series moves on (after that the names are Jolpica's, the three's no longer match and
+//      the run stops without writing). It writes each one's team, points before and after the round and place in its
+//      race, and prints them for the same checks as step 2.
 //   4. npx tsx scripts/bundle-content.mts, then the publish run --only /series/<slug>/.
 //
 // Jolpica allows four calls a second and 500 an hour, so the calls go 650 ms apart: 28 for a 24-round season, one more
