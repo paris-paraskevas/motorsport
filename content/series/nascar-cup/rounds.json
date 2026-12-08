@@ -1,41 +1,196 @@
 {
   "season": 2026,
   "rounds": [
-    { "round": 1, "startDate": "2026-02-15", "endDate": "2026-02-15", "name": "68th Daytona 500" },
-    { "round": 2, "startDate": "2026-02-22", "endDate": "2026-02-22", "name": "Autotrader 400 (Atlanta)" },
-    { "round": 3, "startDate": "2026-03-01", "endDate": "2026-03-01", "name": "DuraMAX Texas Grand Prix (COTA)" },
-    { "round": 4, "startDate": "2026-03-08", "endDate": "2026-03-08", "name": "Straight Talk Wireless 500 (Phoenix)" },
-    { "round": 5, "startDate": "2026-03-15", "endDate": "2026-03-15", "name": "Pennzoil 400 (Las Vegas)", "venue": "Las Vegas Motor Speedway" },
-    { "round": 6, "startDate": "2026-03-22", "endDate": "2026-03-22", "name": "Goodyear 400 (Darlington)" },
-    { "round": 7, "startDate": "2026-03-29", "endDate": "2026-03-29", "name": "Cook Out 400 (Martinsville)" },
-    { "round": 8, "startDate": "2026-04-12", "endDate": "2026-04-12", "name": "Food City 500 (Bristol)" },
-    { "round": 9, "startDate": "2026-04-19", "endDate": "2026-04-19", "name": "AdventHealth 400 (Kansas)" },
-    { "round": 10, "startDate": "2026-04-26", "endDate": "2026-04-26", "name": "Jack Link's 500 (Talladega)" },
-    { "round": 11, "startDate": "2026-05-03", "endDate": "2026-05-03", "name": "Würth 400 (Texas)" },
-    { "round": 12, "startDate": "2026-05-10", "endDate": "2026-05-10", "name": "Go Bowling at The Glen" },
-    { "round": 13, "startDate": "2026-05-24", "endDate": "2026-05-24", "name": "Coca-Cola 600 (Charlotte)" },
-    { "round": 14, "startDate": "2026-05-31", "endDate": "2026-05-31", "name": "Cracker Barrel 400 (Nashville)" },
-    { "round": 15, "startDate": "2026-06-07", "endDate": "2026-06-07", "name": "FireKeepers Casino 400 (Michigan)" },
-    { "round": 16, "startDate": "2026-06-14", "endDate": "2026-06-14", "name": "The Great American Getaway 400 (Pocono)" },
-    { "round": 17, "startDate": "2026-06-21", "endDate": "2026-06-21", "name": "Anduril 250 Race the Base (San Diego)" },
-    { "round": 18, "startDate": "2026-06-28", "endDate": "2026-06-28", "name": "Toyota/Save Mart 350 (Sonoma)" },
-    { "round": 19, "startDate": "2026-07-05", "endDate": "2026-07-05", "name": "eero 400 (Chicagoland)" },
-    { "round": 20, "startDate": "2026-07-12", "endDate": "2026-07-12", "name": "Quaker State 400 (Atlanta)" },
-    { "round": 21, "startDate": "2026-07-19", "endDate": "2026-07-19", "name": "Window World 450 (North Wilkesboro)" },
-    { "round": 22, "startDate": "2026-07-26", "endDate": "2026-07-26", "name": "Brickyard 400 (Indianapolis)" },
-    { "round": 23, "startDate": "2026-08-09", "endDate": "2026-08-09", "name": "Iowa Corn 350" },
-    { "round": 24, "startDate": "2026-08-15", "endDate": "2026-08-15", "name": "Cook Out 400 (Richmond)" },
-    { "round": 25, "startDate": "2026-08-23", "endDate": "2026-08-23", "name": "Dollar Tree 301 (New Hampshire)" },
-    { "round": 26, "startDate": "2026-08-29", "endDate": "2026-08-29", "name": "Coke Zero Sugar 400 (Daytona — regular-season finale)" },
-    { "round": 27, "startDate": "2026-09-06", "endDate": "2026-09-06", "name": "Southern 500 (Darlington)" },
-    { "round": 28, "startDate": "2026-09-13", "endDate": "2026-09-13", "name": "Enjoy Illinois 300 (WWT Raceway)" },
-    { "round": 29, "startDate": "2026-09-19", "endDate": "2026-09-19", "name": "Bass Pro Shops Night Race (Bristol)" },
-    { "round": 30, "startDate": "2026-09-27", "endDate": "2026-09-27", "name": "Hollywood Casino 400 (Kansas)" },
-    { "round": 31, "startDate": "2026-10-04", "endDate": "2026-10-04", "name": "South Point 400 (Las Vegas)", "venue": "Las Vegas Motor Speedway" },
-    { "round": 32, "startDate": "2026-10-11", "endDate": "2026-10-11", "name": "Bank of America 400 (Charlotte oval)" },
-    { "round": 33, "startDate": "2026-10-18", "endDate": "2026-10-18", "name": "Freeway Insurance 500 (Phoenix)" },
-    { "round": 34, "startDate": "2026-10-25", "endDate": "2026-10-25", "name": "YellaWood 500 (Talladega)" },
-    { "round": 35, "startDate": "2026-11-01", "endDate": "2026-11-01", "name": "Xfinity 500 (Martinsville)" },
-    { "round": 36, "startDate": "2026-11-08", "endDate": "2026-11-08", "name": "NASCAR Cup Series Championship (Homestead)", "venue": "Homestead-Miami Speedway" }
+    { "round": 1, "startDate": "2026-02-15", "endDate": "2026-02-15", "name": "68th Daytona 500", "place": "Daytona" },
+    {
+      "round": 2,
+      "startDate": "2026-02-22",
+      "endDate": "2026-02-22",
+      "name": "Autotrader 400 (Atlanta)",
+      "place": "Atlanta",
+      "calledOff": [
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for bad weather; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/02/21/2026-weather-updates-saturday-schedule-echopark-speedway/"
+        }
+      ]
+    },
+    { "round": 3, "startDate": "2026-03-01", "endDate": "2026-03-01", "name": "DuraMAX Texas Grand Prix (COTA)", "place": "COTA" },
+    { "round": 4, "startDate": "2026-03-08", "endDate": "2026-03-08", "name": "Straight Talk Wireless 500 (Phoenix)", "place": "Phoenix" },
+    { "round": 5, "startDate": "2026-03-15", "endDate": "2026-03-15", "name": "Pennzoil 400 (Las Vegas)", "venue": "Las Vegas Motor Speedway", "place": "Las Vegas" },
+    { "round": 6, "startDate": "2026-03-22", "endDate": "2026-03-22", "name": "Goodyear 400 (Darlington)", "place": "Darlington" },
+    { "round": 7, "startDate": "2026-03-29", "endDate": "2026-03-29", "name": "Cook Out 400 (Martinsville)", "place": "Martinsville" },
+    { "round": 8, "startDate": "2026-04-12", "endDate": "2026-04-12", "name": "Food City 500 (Bristol)", "place": "Bristol" },
+    { "round": 9, "startDate": "2026-04-19", "endDate": "2026-04-19", "name": "AdventHealth 400 (Kansas)", "place": "Kansas" },
+    {
+      "round": 10,
+      "startDate": "2026-04-26",
+      "endDate": "2026-04-26",
+      "name": "Jack Link's 500 (Talladega)",
+      "place": "Talladega",
+      "calledOff": [
+        {
+          "session": "Qualifying",
+          "note": "Rained out; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/04/25/cup-series-2026-talladega-spring-qualifying-recap-lineup/"
+        }
+      ]
+    },
+    { "round": 11, "startDate": "2026-05-03", "endDate": "2026-05-03", "name": "Würth 400 (Texas)", "place": "Texas" },
+    { "round": 12, "startDate": "2026-05-10", "endDate": "2026-05-10", "name": "Go Bowling at The Glen", "place": "Watkins Glen" },
+    {
+      "round": 13,
+      "startDate": "2026-05-24",
+      "endDate": "2026-05-24",
+      "name": "Coca-Cola 600 (Charlotte)",
+      "place": "Charlotte",
+      "marks": [
+        {
+          "text": "Shortened by rain to 373 of 400 laps",
+          "source": "https://www.nascar.com/news-media/2026/05/24/cup-series-2026-charlotte-coca-cola-600-race-recap/"
+        }
+      ],
+      "calledOff": [
+        {
+          "session": "Qualifying",
+          "note": "Rained out; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/05/23/cup-series-2026-charlotte-coca-cola-600-qualifying-rainout/"
+        }
+      ]
+    },
+    {
+      "round": 14,
+      "startDate": "2026-05-31",
+      "endDate": "2026-05-31",
+      "name": "Cracker Barrel 400 (Nashville)",
+      "place": "Nashville",
+      "calledOff": [
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for rain; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/05/30/nascar-cup-series-nashville-practice-recap-results/"
+        }
+      ]
+    },
+    { "round": 15, "startDate": "2026-06-07", "endDate": "2026-06-07", "name": "FireKeepers Casino 400 (Michigan)", "place": "Michigan" },
+    { "round": 16, "startDate": "2026-06-14", "endDate": "2026-06-14", "name": "The Great American Getaway 400 (Pocono)", "place": "Pocono" },
+    { "round": 17, "startDate": "2026-06-21", "endDate": "2026-06-21", "name": "Anduril 250 Race the Base (San Diego)", "place": "San Diego" },
+    { "round": 18, "startDate": "2026-06-28", "endDate": "2026-06-28", "name": "Toyota/Save Mart 350 (Sonoma)", "place": "Sonoma" },
+    { "round": 19, "startDate": "2026-07-05", "endDate": "2026-07-05", "name": "eero 400 (Chicagoland)", "place": "Chicagoland" },
+    {
+      "round": 20,
+      "startDate": "2026-07-12",
+      "endDate": "2026-07-12",
+      "name": "Quaker State 400 (Atlanta)",
+      "place": "Atlanta",
+      "marks": [
+        {
+          "text": "Stopped for over three hours by weather at lap 109, finished on Monday morning",
+          "source": "https://www.nascar.com/news-media/2026/07/12/2026-cup-series-echopark-summer-recap-results/"
+        }
+      ]
+    },
+    {
+      "round": 21,
+      "startDate": "2026-07-19",
+      "endDate": "2026-07-19",
+      "name": "Window World 450 (North Wilkesboro)",
+      "place": "North Wilkesboro",
+      "calledOff": [
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for bad weather; a 50-minute practice ran instead and the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/07/18/cup-series-north-wilkesboro-qualifying-canceled-saturday-updates/"
+        }
+      ]
+    },
+    { "round": 22, "startDate": "2026-07-26", "endDate": "2026-07-26", "name": "Brickyard 400 (Indianapolis)", "place": "Indianapolis" },
+    { "round": 23, "startDate": "2026-08-09", "endDate": "2026-08-09", "name": "Iowa Corn 350", "place": "Iowa" },
+    { "round": 24, "startDate": "2026-08-15", "endDate": "2026-08-15", "name": "Cook Out 400 (Richmond)", "place": "Richmond" },
+    { "round": 25, "startDate": "2026-08-23", "endDate": "2026-08-23", "name": "Dollar Tree 301 (New Hampshire)", "place": "New Hampshire" },
+    { "round": 26, "startDate": "2026-08-29", "endDate": "2026-08-29", "name": "Coke Zero Sugar 400 (Daytona — regular-season finale)", "place": "Daytona" },
+    {
+      "round": 27,
+      "startDate": "2026-09-06",
+      "endDate": "2026-09-06",
+      "name": "Southern 500 (Darlington)",
+      "place": "Darlington",
+      "calledOff": [
+        {
+          "session": "Practice",
+          "note": "Cancelled for weather.",
+          "source": "https://www.nascar.com/news-media/2026/09/05/2026-cup-series-darlington-chase-qualifying-recap-lineup/"
+        },
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for weather; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/09/05/2026-cup-series-darlington-chase-qualifying-recap-lineup/"
+        }
+      ]
+    },
+    { "round": 28, "startDate": "2026-09-13", "endDate": "2026-09-13", "name": "Enjoy Illinois 300 (WWT Raceway)", "place": "Gateway" },
+    {
+      "round": 29,
+      "startDate": "2026-09-19",
+      "endDate": "2026-09-19",
+      "name": "Bass Pro Shops Night Race (Bristol)",
+      "place": "Bristol",
+      "calledOff": [
+        {
+          "session": "Practice",
+          "note": "Cancelled for weather.",
+          "source": "https://www.nascar.com/news-media/2026/09/18/cup-series-2026-bristol-practice-qualifying-recap/"
+        },
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for weather; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/09/18/cup-series-2026-bristol-practice-qualifying-recap/"
+        }
+      ]
+    },
+    {
+      "round": 30,
+      "startDate": "2026-09-27",
+      "endDate": "2026-09-27",
+      "name": "Hollywood Casino 400 (Kansas)",
+      "place": "Kansas",
+      "calledOff": [
+        {
+          "session": "Practice",
+          "note": "Cancelled for rain.",
+          "source": "https://www.nascar.com/news-media/2026/09/26/cup-practice-qualifying-canceled-by-rain-logano-on-pole-for-kansas-chase-race/"
+        },
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for rain; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/09/26/cup-practice-qualifying-canceled-by-rain-logano-on-pole-for-kansas-chase-race/"
+        }
+      ]
+    },
+    { "round": 31, "startDate": "2026-10-04", "endDate": "2026-10-04", "name": "South Point 400 (Las Vegas)", "venue": "Las Vegas Motor Speedway", "place": "Las Vegas" },
+    {
+      "round": 32,
+      "startDate": "2026-10-11",
+      "endDate": "2026-10-11",
+      "name": "Bank of America 400 (Charlotte oval)",
+      "place": "Charlotte",
+      "calledOff": [
+        {
+          "session": "Practice",
+          "note": "Cancelled for bad weather.",
+          "source": "https://www.nascar.com/news-media/2026/10/10/starting-lineup-bank-of-america-400-cup-series-chase-race-at-charlotte/"
+        },
+        {
+          "session": "Qualifying",
+          "note": "Cancelled for bad weather; the NASCAR Rule Book set the field.",
+          "source": "https://www.nascar.com/news-media/2026/10/10/starting-lineup-bank-of-america-400-cup-series-chase-race-at-charlotte/"
+        }
+      ]
+    },
+    { "round": 33, "startDate": "2026-10-18", "endDate": "2026-10-18", "name": "Freeway Insurance 500 (Phoenix)", "place": "Phoenix" },
+    { "round": 34, "startDate": "2026-10-25", "endDate": "2026-10-25", "name": "YellaWood 500 (Talladega)", "place": "Talladega" },
+    { "round": 35, "startDate": "2026-11-01", "endDate": "2026-11-01", "name": "Xfinity 500 (Martinsville)", "place": "Martinsville" },
+    { "round": 36, "startDate": "2026-11-08", "endDate": "2026-11-08", "name": "NASCAR Cup Series Championship (Homestead)", "venue": "Homestead-Miami Speedway", "place": "Homestead" }
   ]
 }

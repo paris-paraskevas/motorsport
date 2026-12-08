@@ -4,9 +4,13 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
-## 1.0.328 — 2026-12-08
+## 1.0.329 — 2026-12-08
 
 Behind the scenes: Formula 1's 2026 title race gets its own page, at the 2026 season's address: how Kimi Antonelli won it by 101 points with four rounds to spare, the gap round by round, the six races that turned it, and what each of the three still in it needed at the Mexico City Grand Prix, where he clinched it. The Champions page's card now opens it, with a smaller link under it back to the 2025 title race, and each race in the round-by-round table opens its weekend. Nothing changes for readers yet.
+
+## 1.0.328 — 2026-12-08
+
+IndyCar, Formula E and the NASCAR Cup Series now have a page for every round of their 2026 seasons and for each session with a result: who won, the full results, each session's leading times, the weekend's timetable in your own time, and the races that rain moved, shortened or stopped. The Indianapolis 500's two weeks sit on one page, the double-headers of Formula E and IndyCar show both races in one weekend bar, and NASCAR's Chase shows its final table after the last race.
 
 ## 1.0.327 — 2026-12-08
 

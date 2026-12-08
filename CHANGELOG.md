@@ -4,7 +4,7 @@ All notable changes to Paddock are recorded here. Newest first. This file is the
 
 > **Cross-cutting invariant (locked-in 2026-05-20):** the season-trend chart total for every driver MUST match the standings tab's points total for that driver. This applies to every series. If a series' results parser emits incomplete classifications (winners-only, top-10-only, partial), either (a) extend the parser to emit full per-driver per-round points, or (b) drop the trend chart for that series until full data is available. Do not ship a chart whose totals disagree with the standings tab — it actively erodes trust in the data layer.
 
-## 1.0.328 — 2026-12-08
+## 1.0.329 — 2026-12-08
 
 ### O30: Formula 1's 2026 title race
 
@@ -51,14 +51,15 @@ Formula 1's 2026 season ended on 6 December, so its title race gets the page O29
   - jolpi.ca's front answered 429 at `18/driverstandings` in two of the four fetch runs, beyond the script's 50 s of retries. The script's `get` could go through `sendWithRetry`, as `f1Laps` does since 1.0.323.
   - formula1.com disagrees with itself twice: Antonelli's British Grand Prix place (P16 in the report, P15 on the results page) and his lead after Belgium (45 in the season story, 50 by the results). The page uses the results.
 - **Checked** (8 Dec):
-  - **The gates**, after the last code edit:
+  - **The gates**, after the last edit, with `next` at 7bf079b9 (#1217) merged in:
     - `npx tsc --noEmit` exit 0;
     - `npm run lint` 0 errors, the 2 known `_encoding` warnings;
-    - `npm test` 285 of 285 files and 3,280 of 3,280 tests (`next` has 3,266; these are the 14 new).
-  - **The Worker's size.** `DATA_SOURCE=db npm run cf:build`, then `npx wrangler deploy --dry-run`: Total Upload 41,005.68 KiB (62.6 % of 64 MiB; gzip 8,993.66 KiB). This ran after the last change to code the Worker carries; the review's folds touched a test and a comment only.
+    - `npm test` 285 of 285 files and 3,301 of 3,301 tests: the 14 new here, and the 21 #1217 added (3,280 before it came in).
+  - **The Worker's size.** `DATA_SOURCE=db npm run cf:build`, then `npx wrangler deploy --dry-run`: Total Upload 41,025.61 KiB (62.6 % of 64 MiB; gzip 8,996.50 KiB) with `next` at 7bf079b9 merged in; 41,005.68 KiB before it.
   - **The publisher's dry run** from stored data (paddock-data 6ab128ef, `--only /series/f1/`), of `next` at a287eef5 and of the branch: 145 pages each, the same paths.
     - Six files changed: `/series/f1/2026/`, `/series/f1/2025/` (the doors), `/series/f1/champions/` (the buttons), `/series/f1/` and `/series/f1/results/` (the link), and the manifest.
     - Again after `next` at eab005cc was merged in and the review folded: the same 145 pages, byte for byte.
+    - After `next` at 7bf079b9 (#1217) was merged in: the same 145 paths, 144 pages byte for byte as before it; `/series/` changed by #1217's own cards (Formula E, IndyCar and NASCAR Cup now link to their pages), and the manifest with it.
   - The fetch script for 2026: 28 calls; its file against formula1.com's results ("checked 69 totals, 23 days and winners; mismatches: 0"). For 2025, after the code change: the same text as stored (`git diff --numstat` empty), 28 calls. That run went through a scratchpad fetch wrapper that waits out a 429 as its Retry-After says; it met none.
   - In a browser (the theme in WordPress Playground, before the merge, which touched no theme file) at 1,440, 1,024, 768, 390 and 320 px, Day and Night:
     - no sideways scroll, and every end label inside the drawing ("101 behind" ends at 266 of 270 at 320 px);
@@ -80,6 +81,22 @@ Formula 1's 2026 season ended on 6 December, so its title race gets the page O29
     - **N1:** the table links' underline is a quiet line by design (1.65:1 in Day, as the review measured it); every race name in the column is a link.
     - **N3:** the loader does not type-check the words; this predates O30.
     - **N5:** the weekend crumb leads to the title race, as planned.
+
+## 1.0.328 — 2026-12-08
+
+### O35 (Task 2.d): family B's weekend pages, an Overview a round and a page a session for IndyCar, Formula E and the NASCAR Cup Series
+
+The third PR of Task 2.d's step 3 (plan approved in plan mode on 17 Nov; the drafts of 2 Dec). IndyCar, Formula E and NASCAR now draw their Results and their weekends as family B: 312 new pages in the dry run, every other series' pages unchanged. The review page's seven questions (Martí's name, the places' names, Portland's length, the 500's start times, Milwaukee race 1's days, the Chase table on race 36 alone, the 500's Practice 5) were answered "All as built", and question 8, the Daytona 500's points, "Add the line" (7 Dec).
+
+- **lib/wp/family-b.ts, the kit** (`kit`, registered as `KITS.B` in scripts/wp-publish.mts): each round's Overview (the result with its podium and marks, the sessions done and still to come, At the track with IndyCar's Track line and a Format counted from the sessions that ran, the next round's card with its place) and a page a session (the whole classification; qualifying's parts as tabs; a NASCAR race's tabs Result, Stage 1, Stage 2). The weekend bar carries a double-header's both rounds and the Indianapolis 500's two weeks; NASCAR's Chase gets its tag, its column and, after race 36 alone, its table; the Daytona Duels join the Results fold, and the Daytona 500's race page says under its Result table "Points for the race alone; Results adds the Duels’." (`duelsOf`: on a round exactly where the fold adds Duels), since nascar.com counts the Duels' points into the race's.
+- **Sessions joined to the stored ones** (`joinUnits`, `pageName`): each timetable entry renamed by one function ("Indianapolis 500 Practice 1" → "Practice 1", "FP1 (Jeddah R4)" → "FP1", the round's race → "Race", the Duels → "Duel 1", "Duel 2"), then joined to its classification by kind and order within the round; where the counts differ only equal names join and the rest are greyed, logged; a called-off session is struck through with its note and has no page.
+- **Names, teams and codes** (`nameSpeller`, `teamSpeller`, `respell`; `familyBNames` in scripts/wp-publish.mts): each fetch run spells every stored round's drivers by drivers.json, its `also` included, and its teams by the season's line in team-names.json, else family B's own; a made code skips a suffix and an apostrophe (STE, OWA); the pages take family A's codes, the initial where two clash (ADI/TDI, ZSM/CSM, AHI/THI, AAL/JAL, FRO/ARO).
+- **Formula E's season** (lib/wp/series.ts, B2): its Results line and its Overview's season link say "Season 12 · 2025–26"; every other series keeps its year.
+- **Content from the series' own sites**, each line with its source: every round's `place` in the three rounds.json; IndyCar's `track`; marks for the races moved, shortened or stopped (IndyCar 12 and 16, Formula E 1, 13 and 15, NASCAR 13 and 20); thirteen NASCAR practices and qualifyings over nine rounds and Formula E's Tokyo FP3 called off; `also` for John Hunter Nemechek and Pepe Martí; content/series/indycar/team-names.json (four entry names to the teams' own); the 500's sessions in content/series/indycar/sessions.json (rain moved the qualifying to Sunday 17 May, with Practice 6 before it and Practice 7 on the Monday). Milwaukee's race 2 keeps sharing race 1's qualifying row: one Saturday session set both grids, and a copy in round 17's block would pull both into round 17, since `calendarEntries` keys a block's sessions by start and title.
+- **meta.json** for the three series: `"site": { "family": "B", "pages": ["results", "weekends"] }`.
+- **Tests**: lib/wp/family-b.test.ts, 49 tests in the file, 21 of them new, 13 of those from the saved document tests/fixtures/family-b-weekends.json (paddock-data e844bde5 through the branch's content files): names and joins for every 2026 round shape, each bar (single, twin, by week), the tags, the stages, the Chase, a called-off session, a round still to come and one under way, rounds.json's lines as drawn, round 1's fold and its race page's line, the three meta.json and the kit's registration.
+- **The Playground preview**: wp-theme/preview/indycar-weekend.html, indycar-500.html, formula-e-weekend.html and nascar-weekend.html (Nashville, the 500, Tokyo's round 14, Phoenix), with their lines in blueprint.json.
+- **The check** (8 Dec, with `next` at eab005cc merged in): tsc 0; lint 0 errors (the 2 known warnings); vitest 285 of 285 files and 3,287 of 3,287 tests; the publisher's dry run from paddock-data e844bde5, 869 pages and 12,964,393 bytes with `next`'s code at eab005cc (the same as at a287eef5) to 1,175 pages and 16,397,767 bytes, exit 0: Formula 1's 144 pages and every other series outside family B byte for byte as `next`'s, the Calendar's months only gaining family B's "Weekend page →" links and /series/ its three cards' links, and each family B series' old plain calendar and standings pages leaving the publish set (six). The Chase's sum: 15 of 16 drivers start on nascar.com's reset values; Carson Hocevar's 25-point penalty after Martinsville is not in the stored data, so the Chase table shows after race 36 alone. Each odd round against the series' own pages (36 rounds, one fresh-context Sonnet reader): the top three 36 of 36, the points 35 of 36, the marks 4 of 4; the one difference, the Daytona 500's race page (Stenhouse 35 to nascar.com's 39, Logano 36 to 46), is nascar.com counting the Duels' points into the race's, which the Results fold already adds, and which the race page now says under its table (seen in the local Playground at 1,440 and 390 px: under the Result table, hidden on the Stage tabs, no sideways scroll).
 
 ## 1.0.327 — 2026-12-08
 
