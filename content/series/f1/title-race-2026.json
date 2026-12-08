@@ -1,0 +1,144 @@
+{
+  "season": 2026,
+  "intro": "Settled with four rounds to spare, by the youngest champion in Formula 1's history. His team mate George Russell led the standings only after the first two rounds; Max Verstappen won five of the last eight races to finish second.",
+  "sources": [
+    "https://www.formula1.com/en/latest/article/from-surviving-setbacks-to-making-history-antonellis-incredible-journey-to-his-maiden-f1-title.7as9Pn0nJF9dFsCv2F6Uis",
+    "https://www.formula1.com/en/latest/article/antonelli-crowned-youngest-ever-f1-champion-as-verstappen-wins-eventful-mexico-city-grand-prix.xpMMeef0KmRURs9IDs3LH",
+    "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV",
+    "https://www.formula1.com/en/results/2026/drivers",
+    "https://www.formula1.com/en/results/2026/races"
+  ],
+  "turns": [
+    {
+      "round": 3,
+      "text": "Antonelli wins again and takes the lead from Russell by 9 points, the youngest driver ever to lead the standings. He leads after every round from here.",
+      "sources": [
+        "https://www.formula1.com/en/latest/article/antonelli-takes-championship-lead-after-surging-to-victory-in-japan-from.4EC4uZc29IUEO2iE5nKpUp",
+        "https://www.formula1.com/en/latest/article/from-surviving-setbacks-to-making-history-antonellis-incredible-journey-to-his-maiden-f1-title.7as9Pn0nJF9dFsCv2F6Uis"
+      ]
+    },
+    {
+      "round": 5,
+      "text": "Russell, fighting Antonelli for the lead, stops on lap 30 with a power unit issue. Antonelli wins his fourth race in a row and leads by 43.",
+      "sources": [
+        "https://www.formula1.com/en/latest/article/antonelli-wins-dramatic-canadian-grand-prix-as-russell-retires-amid-thrilling-mercedes-battle.MzvclJaqCidlYMUXonuDq",
+        "https://www.formula1.com/en/latest/article/from-surviving-setbacks-to-making-history-antonellis-incredible-journey-to-his-maiden-f1-title.7as9Pn0nJF9dFsCv2F6Uis"
+      ]
+    },
+    {
+      "round": 9,
+      "text": "Chasing Leclerc for the win, Antonelli has a car issue on lap 41 (a left front wheel shield failure, the team suggested) and finishes outside the points. Russell is second and cuts the lead to 25, the closest he gets for the rest of the season.",
+      "sources": [
+        "https://www.formula1.com/en/latest/article/leclerc-wins-dramatic-british-grand-prix-from-russell-and-hamilton-as-antonelli-suffers-issue.3bGl6laB38GIr1PfxJTNmY",
+        "https://www.formula1.com/en/latest/article/from-surviving-setbacks-to-making-history-antonellis-incredible-journey-to-his-maiden-f1-title.7as9Pn0nJF9dFsCv2F6Uis"
+      ]
+    },
+    {
+      "round": 13,
+      "text": "An engine penalty puts Antonelli 19th on the grid at home. He wins, passing Russell in the closing laps, and the lead grows to 66.",
+      "sources": [
+        "https://www.formula1.com/en/latest/article/antonelli-beats-russell-to-italian-grand-prix-win-with-stunning-comeback-drive.15WtFEBT5JEe4drdeO88t2",
+        "https://www.formula1.com/en/latest/article/from-surviving-setbacks-to-making-history-antonellis-incredible-journey-to-his-maiden-f1-title.7as9Pn0nJF9dFsCv2F6Uis"
+      ]
+    },
+    {
+      "round": 16,
+      "text": "Run at Sepang in Malaysia, the race goes to Verstappen from pole, his and Red Bull's first win of the year; he wins four of the last seven after it. Russell's car stops behind the late safety car; Antonelli, second, leads by 84.",
+      "sources": [
+        "https://www.formula1.com/en/latest/article/verstappen-wins-rain-hit-bahrain-gp-in-malaysia-over-antonelli-as-russell-retires-late-on.6qfpIHPch8mIVj2YgfHdCp",
+        "https://www.formula1.com/en/latest/article/from-surviving-setbacks-to-making-history-antonellis-incredible-journey-to-his-maiden-f1-title.7as9Pn0nJF9dFsCv2F6Uis",
+        "https://www.formula1.com/en/results/2026/races"
+      ]
+    },
+    {
+      "round": 19,
+      "text": "Verstappen wins and Hamilton is second, but third place is enough for Antonelli: champion with four rounds to spare and, at 20, the youngest in Formula 1's history.",
+      "sources": [
+        "https://www.formula1.com/en/latest/article/antonelli-crowned-youngest-ever-f1-champion-as-verstappen-wins-eventful-mexico-city-grand-prix.xpMMeef0KmRURs9IDs3LH",
+        "https://www.fia.com/news/f1-antonelli-crowned-f1s-youngest-world-champion-verstappen-wins-mexico-city",
+        "https://www.formula1.com/en/latest/article/f1s-youngest-world-champions-as-antonelli-smashes-the-record.4otUr4h4wmWd6VmIEaNjzV"
+      ]
+    }
+  ],
+  "decider": {
+    "round": 19,
+    "drivers": [
+      {
+        "name": "Kimi Antonelli",
+        "team": "Mercedes",
+        "before": 365,
+        "position": 3,
+        "after": 380
+      },
+      {
+        "name": "George Russell",
+        "team": "Mercedes",
+        "before": 242,
+        "position": 6,
+        "after": 250
+      },
+      {
+        "name": "Lewis Hamilton",
+        "team": "Ferrari",
+        "before": 241,
+        "position": 2,
+        "after": 259
+      }
+    ],
+    "going": "In Austin a week before, Antonelli won, but Hamilton's fourth place and Russell's eighth kept the title open. Five Grands Prix and 125 points were left; Verstappen, 129 behind, could no longer win it.",
+    "needed": [
+      {
+        "driver": "Kimi Antonelli",
+        "text": "Ninth or better, whatever the others did. With no points at all, still the title unless Russell or Hamilton won."
+      },
+      {
+        "driver": "George Russell",
+        "text": "To win, with Antonelli tenth or lower."
+      },
+      {
+        "driver": "Lewis Hamilton",
+        "text": "To win, with Antonelli out of the points."
+      }
+    ],
+    "neededNote": "As formula1.com set out the permutations before the race.",
+    "after": "Verstappen won from fifth on the grid, and Mercedes took the teams' title a week later in São Paulo.",
+    "sources": [
+      "https://www.formula1.com/en/latest/article/points-permutations-when-is-the-earliest-antonelli-could-win-the-world-championship.24UKT2fsQl4GmC5DMrmYUy",
+      "https://www.formula1.com/en/latest/article/antonelli-crowned-youngest-ever-f1-champion-as-verstappen-wins-eventful-mexico-city-grand-prix.xpMMeef0KmRURs9IDs3LH",
+      "https://www.fia.com/news/f1-antonelli-crowned-f1s-youngest-world-champion-verstappen-wins-mexico-city",
+      "https://www.formula1.com/en/latest/article/norris-beats-verstappen-in-wet-sao-paulo-gp-thriller-as-mercedes-win-constructors-championship.7JN7MXLZf5lk5l0C3gfKGI",
+      "https://www.formula1.com/en/results/2026/drivers/LEWHAM01/lewis-hamilton"
+    ]
+  },
+  "sprints": true,
+  "rounds": [
+    {"round": 1, "name": "Australian Grand Prix", "date": "2026-03-08", "winner": "George Russell", "team": "Mercedes", "leader": "George Russell", "lead": 25},
+    {"round": 2, "name": "Chinese Grand Prix", "date": "2026-03-15", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "George Russell", "lead": 51},
+    {"round": 3, "name": "Japanese Grand Prix", "date": "2026-03-29", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 72},
+    {"round": 4, "name": "Miami Grand Prix", "date": "2026-05-03", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 100},
+    {"round": 5, "name": "Canadian Grand Prix", "date": "2026-05-24", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 131},
+    {"round": 6, "name": "Monaco Grand Prix", "date": "2026-06-07", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 156},
+    {"round": 7, "name": "Barcelona-Catalunya Grand Prix", "date": "2026-06-14", "winner": "Lewis Hamilton", "team": "Ferrari", "leader": "Kimi Antonelli", "lead": 156},
+    {"round": 8, "name": "Austrian Grand Prix", "date": "2026-06-28", "winner": "George Russell", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 171},
+    {"round": 9, "name": "British Grand Prix", "date": "2026-07-05", "winner": "Charles Leclerc", "team": "Ferrari", "leader": "Kimi Antonelli", "lead": 179},
+    {"round": 10, "name": "Belgian Grand Prix", "date": "2026-07-19", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 204},
+    {"round": 11, "name": "Hungarian Grand Prix", "date": "2026-07-26", "winner": "Lando Norris", "team": "McLaren", "leader": "Kimi Antonelli", "lead": 219},
+    {"round": 12, "name": "Dutch Grand Prix", "date": "2026-08-23", "winner": "Lando Norris", "team": "McLaren", "leader": "Kimi Antonelli", "lead": 242},
+    {"round": 13, "name": "Italian Grand Prix", "date": "2026-09-06", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 267},
+    {"round": 14, "name": "Spanish Grand Prix", "date": "2026-09-13", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 292},
+    {"round": 15, "name": "Azerbaijan Grand Prix", "date": "2026-09-26", "winner": "George Russell", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 302},
+    {"round": 16, "name": "Bahrain Grand Prix", "date": "2026-10-04", "winner": "Max Verstappen", "team": "Red Bull Racing", "leader": "Kimi Antonelli", "lead": 320},
+    {"round": 17, "name": "Singapore Grand Prix", "date": "2026-10-11", "winner": "Max Verstappen", "team": "Red Bull Racing", "leader": "Kimi Antonelli", "lead": 340},
+    {"round": 18, "name": "United States Grand Prix", "date": "2026-10-25", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 365},
+    {"round": 19, "name": "Mexico City Grand Prix", "date": "2026-11-01", "winner": "Max Verstappen", "team": "Red Bull Racing", "leader": "Kimi Antonelli", "lead": 380},
+    {"round": 20, "name": "São Paulo Grand Prix", "date": "2026-11-08", "winner": "Lando Norris", "team": "McLaren", "leader": "Kimi Antonelli", "lead": 390},
+    {"round": 21, "name": "Las Vegas Grand Prix", "date": "2026-11-21", "winner": "Max Verstappen", "team": "Red Bull Racing", "leader": "Kimi Antonelli", "lead": 402},
+    {"round": 22, "name": "Qatar Grand Prix", "date": "2026-11-29", "winner": "Kimi Antonelli", "team": "Mercedes", "leader": "Kimi Antonelli", "lead": 427},
+    {"round": 23, "name": "Abu Dhabi Grand Prix", "date": "2026-12-06", "winner": "Max Verstappen", "team": "Red Bull Racing", "leader": "Kimi Antonelli", "lead": 442}
+  ],
+  "drivers": [
+    {"name": "Kimi Antonelli", "code": "ANT", "team": "Mercedes", "last": 3, "points": [18,47,72,100,131,156,156,171,179,204,219,242,267,292,302,320,340,365,380,390,402,427,442]},
+    {"name": "Max Verstappen", "code": "VER", "team": "Red Bull Racing", "last": 1, "points": [8,8,12,26,43,43,55,73,76,91,109,112,127,145,163,188,221,236,261,279,304,316,341]},
+    {"name": "George Russell", "code": "RUS", "team": "Mercedes", "last": 4, "points": [25,51,63,80,88,88,106,131,154,154,160,183,201,211,236,236,238,242,250,262,264,282,294]}
+  ]
+}

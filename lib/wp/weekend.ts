@@ -15,7 +15,7 @@
 import { stepFor, symbolLabel, type ForecastStep } from '@/lib/met-norway';
 import { isMap, trackDay as trackDate, trackTimeToUtc, type DriverStints, type SessionExtras } from '@/lib/openf1/weekend';
 import { slugify } from '@/lib/slug';
-import { built, escapeHtml, isRaceLaps, seasonPath, seriesPath, sessionKind, sessionSlug, weekendPath, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type SeriesData, type Table } from './render';
+import { built, escapeHtml, hasTitleRace, isRaceLaps, seasonPath, seriesPath, sessionKind, sessionSlug, weekendPath, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type SeriesData, type Table } from './render';
 import { band, codeOf, col, colourOf, dates, htmlBlock, numberOf, outline, pointsTable, raceWins, sameDriver, scores, seatOf, sprintWeekend, tabs, teamLabel, tick, weekendPoints, winnerLine, wk, type RoundWin } from './series';
 
 /** The rows a session's card leads with (the operator, 22 Oct): three in practice, ten in qualifying and sprint
@@ -1108,10 +1108,11 @@ export function seasonPage(d: SeriesData, season: number, o: SeasonOptions = {})
 }
 
 /** Formula 1's weekend pages (O19), its family kit's: its season, each round's Overview and each timed session's page;
- *  none for a series without them built or without a season. */
+ *  none for a series without them built or without a season. A season with its title race has no season page here:
+ *  the title race takes its address, and its race names open the weekends (O30). */
 export function weekendPages(d: SeriesData): Page[] {
   if (!built(d, 'weekends') || !d.season || !d.rounds?.length) return [];
-  const pages: Page[] = [seasonPage(d, d.season)];
+  const pages: Page[] = hasTitleRace(d, d.season) ? [] : [seasonPage(d, d.season)];
   for (const r of d.rounds) {
     const w = weekendOf(d, d.season, r);
     pages.push(overviewPage(w), ...w.sessions.map(e => sessionPage(w, e)));

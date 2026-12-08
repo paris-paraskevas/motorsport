@@ -1012,9 +1012,11 @@
 		};
 		var ratio = function ( a, b ) { var x = lum( a ), y = lum( b ); return ( Math.max( x, y ) + 0.05 ) / ( Math.min( x, y ) + 0.05 ); };
 		var css = function ( c ) { return 'rgb(' + c.join( ',' ) + ')'; };
+		// A line under 3:1 against its box steps a tenth at a time: lighter in Night (Red Bull's navy), darker in Day
+		// (Mercedes' teal, McLaren's orange, O30).
 		var lineColour = function ( d ) {
-			var c = rgb( d.colour ), bg = rgb( getComputedStyle( card ).backgroundColor ), k = 0;
-			while ( night.matches && ratio( c, bg ) < 3 && k++ < 20 ) { c = c.map( function ( x ) { return Math.round( x + ( 255 - x ) * 0.1 ); } ); }
+			var c = rgb( d.colour ), bg = rgb( getComputedStyle( card ).backgroundColor ), k = 0, dark = night.matches;
+			while ( ratio( c, bg ) < 3 && k++ < 20 ) { c = c.map( function ( x ) { return Math.round( dark ? x + ( 255 - x ) * 0.1 : x * 0.9 ); } ); }
 			return c;
 		};
 		var winsTo = function ( d, i ) { var n = 0; for ( var j = 0; j <= i; j++ ) { if ( R[ j ].win === d.name ) { n++; } } return n; };
@@ -1037,7 +1039,8 @@
 			var W = Math.floor( box.clientWidth );
 			if ( W < 200 ) { return; }
 			compact = W < 560;
-			var gapView = view === 'gap', left = compact ? 28 : 44, right = compact ? 76 : 150, last = N - 1;
+			// The phone's right margin holds an end label as wide as "101 behind" (O30).
+			var gapView = view === 'gap', left = compact ? 28 : 44, right = compact ? 84 : 150, last = N - 1;
 			var mk = compact ? 16 : 18, stripY = mk + 9, stripH = 16, top = stripY + stripH + 12, plotH = compact ? 220 : 300, H = top + plotH + 30;
 			var x0 = left, x1 = W - right, step = ( x1 - x0 ) / last;
 			var X = function ( i ) { return x0 + i * step; };

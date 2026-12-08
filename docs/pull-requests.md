@@ -14,6 +14,58 @@ How to read an entry: **Readers see** is what a visitor of paddock-tracker.com c
 
 Back-filled 24 September 2026 for #1029 to #1053 (23 and 24 September 2026), from `gh pr view`, each merge commit's `git show --stat`, and `CHANGELOG.md`.
 
+## #1219 · 1.0.329 · O30 (Formula 1's 2026 title race) · opened 2026-12-08 into `next` on the operator's "Push and open PR"; built from `next` at a287eef5 (1.0.326) on the desk's brief of 7 Dec, on the draft answered with the operator's "Defaults" (7 Dec) and the plan approved in plan mode; `next` at eab005cc (#1218, 1.0.327) merged in before the review; reviewed before opening, and the review folded; `next` at 7bf079b9 (#1217, 1.0.328) merged in after it opened, `lib/wp/series.ts`'s season link and the Playground's blueprint holding both changes, at 1.0.329, the next free number
+**Formula 1's 2026 title race takes the season's address, `/series/f1/2026/`, in O29's shape.** It covers:
+- Kimi Antonelli by 101 points, with the final three and the gap round by round;
+- the six races that turned it;
+- the decider at the Mexico City Grand Prix, with Lewis Hamilton beside the two Mercedes.
+
+The Champions card's button opens it, with a smaller link back to 2025, which no page linked to any more.
+- **Readers see:** nothing yet; the site is in Coming Soon. After this PR's merge, the theme's upload (0.1.29) and the desk's publish of `/series/f1/` from stored data:
+  - https://paddock-tracker.com/series/f1/2026/ is the title race, where the weekend tiles were. The round-by-round table's race names open the 23 weekends.
+  - https://paddock-tracker.com/series/f1/champions/ has "2026 title race →" and, smaller, "2025 title race →".
+  - https://paddock-tracker.com/series/f1/2025/ has a last door, "The 2026 title race · Kimi Antonelli by 101 points.".
+  - The Overview and Results pages link "The 2026 title race →".
+- **Editors get:** nothing. A season's title race is the by-hand step in `scripts/fetch-title-race.mts`'s header, now with a decider before the last round.
+- **Files (20):**
+  - `content/series/f1/title-race-2026.json` · new, 2025's shape: the intro, six turns and the decider (round 19; Antonelli, Russell, Hamilton) in the approved words with their sources; 23 rounds, the totals, winners, leaders and local race days by the script.
+  - `scripts/fetch-title-race.mts` · the site's names in the series' current season (drivers by code from `drivers.json`, races from `rounds.json` without a bracketed place); a decider before the last round filled from that round's result (team, points before and after, race position); the header's by-hand step.
+  - `lib/series-content.ts` · `TitleRaceFile.decider.round` and `.drivers`; a file with a malformed decider is left out.
+  - `lib/series-content.test.ts` · 2026 read with Hamilton's row; seven malformed deciders left out, three whole ones read.
+  - `lib/wp/render.ts` · `hasTitleRace`, read by series.ts and weekend.ts.
+  - `lib/wp/series.ts` · `titleRacesOf` takes the current season; `seasonLink` names the title race; the reigning card's own link and the newest earlier one under it; the table's race names link to their weekend pages; the decider at its own round (ranked by points before, ordered by race position, each in his team's colour, "after it"); the doors.
+  - `lib/wp/series.test.ts` · 12 tests from the saved files (the 2026 page part by part, the decider in exact HTML, the doors of both pages, the card and the links, escaping, the file against `rounds.json` and `champions.json`); 1 changed on purpose: the current season's address goes to its title race once its file exists.
+  - `lib/wp/weekend.ts` · `weekendPages` builds no tiles page for a season with its title race.
+  - `lib/wp/weekend.test.ts` · 1 test: no tiles page once the file exists, 2025's unchanged.
+  - `wp-theme/paddock/assets/js/paddock.js` · `lineColour` darkens a line under 3:1 in Day; the phone chart's right margin 84 px.
+  - `wp-theme/paddock/style.css` · 0.1.29; the card's second link (`.pd-ch-acts`, `a.sm`); the table's links underlined, with hover and focus ring.
+  - `wp-theme/preview/f1-2026.html` · new: the 2026 page's body from the render.
+  - `wp-theme/preview/blueprint.json` · the Playground builds the 2026 page from it, titled "Formula 1 2026 title race".
+  - `wp-theme/preview/f1-2025.html`, `wp-theme/preview/f1-champions.html` · regenerated from the render.
+  - `CHANGELOG.md`, `RELEASES.md`, `package.json`, `package-lock.json`, `docs/pull-requests.md` · 1.0.329, `next` being at 1.0.328.
+- **Sources:** every turn and the decider carry their own in the file (formula1.com's season story, race reports and results pages; fia.com); the numbers were checked against formula1.com's results pages (`check.py`: "checked 69 totals, 23 days and winners; mismatches: 0").
+- **Verification** (8 Dec, after the last edit, with `next` at 7bf079b9 merged in):
+  - `npm test` 285 of 285 files and 3,301 of 3,301 tests (the 14 new here, and #1217's 21); `npx tsc --noEmit` exit 0; `npm run lint` 0 errors, the 2 known `_encoding` warnings.
+  - The Worker's Total Upload 41,025.61 KiB (62.6 % of 64 MiB).
+  - The publisher's dry run from stored data (paddock-data 6ab128ef, `--only /series/f1/`): 145 pages before and after, the same paths; the five pages above and the manifest changed; byte for byte the same again after `next` at eab005cc was merged in and the review folded; after `next` at 7bf079b9 (#1217) came in, 144 pages byte for byte, and `/series/` changed by #1217's own cards alone (Formula E, IndyCar and NASCAR Cup link to their pages).
+  - The fetch for 2026 against formula1.com's results pages (69 totals, 23 days and winners, 0 mismatches); 2025's file unchanged by the script's change.
+  - In a browser at 1,440, 1,024, 768, 390 and 320 px, Day and Night, with real clicks on the table, both Champions buttons and both doors; no console errors.
+- **After the merge:**
+  1. The desk builds the theme zip 0.1.29 and the operator uploads it.
+  2. Then the desk publishes `--only /series/f1/` from stored data (`MSYS_NO_PATHCONV=1 npx tsx scripts/wp-publish.mts --from-ref origin/paddock-data --only /series/f1/`).
+  3. The check: the steps in `o30-title-race-2026-handover.md` in the session notes.
+- **Reviewed:** one fresh-context Sonnet reader, 8 Dec, before the PR opened (178,520 tokens, 151 tool calls, about 27 minutes; its report `o30-title-race-2026-review.md` in the session notes). Verdict: mergeable after fixes, 0 blockers, 2 should-fix, 5 nits.
+  - **It found right:** the 14 sources fresh and dated 2026, every date, winner and total against formula1.com, the decider's numbers and the six turns; 145 pages before and after with no repeated path, 2025's decider byte-identical; `lineColour` reaching 3:1 across a 17³ colour grid; escaping; the preview files.
+  - **Folded:**
+    - the test of the address reads the weekends' pages too, and fails with the guard taken out (N2);
+    - the script's header says to run it before the season rolls over (N4).
+  - **Left:**
+    - "RUS" overhanging its two-round strip on a phone, legible in both schemes (S1);
+    - the other families' builders and a current-season title race, latent, out of the plan's scope, proposed to the desk (S2);
+    - the underline's quiet colour (N1);
+    - the loader's word types, older than O30 (N3);
+    - the crumb, as planned (N5).
+
 ## #1217 · 1.0.328 · O35 (Task 2.d: family B's weekend pages) · opened 2026-12-07 into `next` on the operator's "Push and open PR" (7 Dec, given for once the odd-round check came back clean), the third PR of Task 2.d's step 3, on the plan approved in plan mode on 17 Nov and the drafts of 2 Dec; built from `next` at a287eef5 (#1214, 1.0.326) and rebuilt on 8 Dec with `next` at eab005cc (#1218, 1.0.327) merged in; the review page's seven questions answered "All as built", and question 8, the Daytona 500's points, "Add the line" (7 Dec); reviewed on the operator's "Review now" (8 Dec), the fixes on their "Fix and push" (8 Dec)
 
 **IndyCar, Formula E and the NASCAR Cup Series get an Overview a round and a page a session, from the stored data and sourced lines in each series' rounds.json.** 312 new pages in the dry run; every other series' pages unchanged.

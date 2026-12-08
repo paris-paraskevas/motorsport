@@ -201,12 +201,17 @@ export interface TitleRaceFile {
   intro?: string;
   turns?: { round: number; text: string; sources?: string[] }[];
   decider?: {
-    /** How the last round was reached, after the standings going into it. */
+    /** The round that settled it, where that was not the last (O30); without it, the last round between the three. */
+    round?: number;
+    /** With `round`, the three it was between, who need not be the season's top three: each one's team, points before
+     *  and after the round and place in its race, written by the fetch script from the names given. */
+    drivers?: { name: string; team: string; before: number; position: number | null; after: number }[];
+    /** How the round was reached, after the standings going into it. */
     going?: string;
-    /** What each driver needed from the last round, in the standings' order. */
+    /** What each driver needed from the round, in the standings' order. */
     needed?: { driver: string; text: string }[];
     neededNote?: string;
-    /** Under the last race's order of the three. */
+    /** Under the race's order of the three. */
     after?: string;
     sources?: string[];
   };
@@ -219,12 +224,16 @@ export interface TitleRaceFile {
 }
 
 /** The title race of each season given that has a file, oldest first. A file without a season, its rounds and three
- *  drivers with a total for every round is left out, as an absent one is: no page. Read by name rather than by listing
- *  the folder, so a file the content bundle does not hold yet is still found on disk (lib/content-fs.ts). */
+ *  drivers with a total for every round is left out, as an absent one is: no page; so is one whose decider names a
+ *  round that is not among its rounds after the first, or lacks the three it was between, whole (O30). Read by name
+ *  rather than by listing the folder, so a file the content bundle does not hold yet is still found on disk
+ *  (lib/content-fs.ts). */
 export async function loadTitleRaces(slug: string, seasons: readonly number[]): Promise<TitleRaceFile[]> {
   const out: TitleRaceFile[] = [];
   for (const season of [...new Set(seasons)].sort((a, b) => a - b)) {
     const t = await readJsonIfExists<TitleRaceFile>(path.join(SERIES_ROOT, slug, `title-race-${season}.json`));
+    const at = t?.decider?.round;
+    const between = t?.decider?.drivers;
     const whole =
       t?.season === season &&
       Array.isArray(t.rounds) &&
@@ -245,7 +254,18 @@ export async function loadTitleRaces(slug: string, seasons: readonly number[]): 
           Array.isArray(d.points) &&
           d.points.length === t.rounds.length &&
           d.points.every(p => typeof p === 'number'),
-      );
+      ) &&
+      ((at === undefined && between === undefined) ||
+        (t.rounds.findIndex(r => r.round === at) > 0 &&
+          Array.isArray(between) &&
+          between.length === 3 &&
+          between.every(
+            x =>
+              [x?.name, x?.team].every(s => typeof s === 'string') &&
+              typeof x.before === 'number' &&
+              typeof x.after === 'number' &&
+              (x.position === null || Number.isInteger(x.position)),
+          )));
     if (whole) out.push(t);
   }
   return out;
