@@ -4,6 +4,10 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.330 — 2026-12-08
+
+The NLS and the 24 Hours Nürburgring now take their results from the organisers' official result sheets. Each NLS race of 2026 that reached the flag lists its first ten cars overall, with their crews, teams, classes, laps and gaps, where it used to name only the winning crew; and the 24 Hours has its result for the first time, as classified after the stewards disqualified the Lamborghini that crossed the line second. The 24 Hours' weekend in May now has its place on the calendar beside the other series, and its history and its list of winners name the 2026 podium and the winning team as the official result does.
+
 ## 1.0.329 — 2026-12-08
 
 Behind the scenes: Formula 1's 2026 title race gets its own page, at the 2026 season's address: how Kimi Antonelli won it by 101 points with four rounds to spare, the gap round by round, the six races that turned it, and what each of the three still in it needed at the Mexico City Grand Prix, where he clinched it. The Champions page's card now opens it, with a smaller link under it back to the 2025 title race, and each race in the round-by-round table opens its weekend. Nothing changes for readers yet.

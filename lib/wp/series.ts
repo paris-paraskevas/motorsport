@@ -17,6 +17,7 @@ import {
   seasonPath,
   seriesPath,
   sessionKind,
+  SINGLE_EVENT_SLUGS,
   weekendPath,
   type CalendarRound,
   type FamilyKit,
@@ -1552,7 +1553,8 @@ interface ListEntry {
  *  round 5 of 11) and a past round must never read as Next. A round the calendar does not time goes by its dates. */
 function listEntry(d: SeriesData, now: Date): ListEntry {
   const today = now.toISOString().slice(0, 10);
-  const rounds = d.rounds ?? [];
+  // One race a year, its round or not: no bar of one round, no Round 1 among this weekend's cards.
+  const rounds = SINGLE_EVENT_SLUGS.has(d.slug) ? [] : (d.rounds ?? []);
   const raced = new Set((d.results ?? []).filter(r => r.round !== null && raceOf(r)).map(r => r.round as number));
   const lastRaceEnd = (r: CalendarRound): number | null => {
     const ends = (d.calendar ?? [])
