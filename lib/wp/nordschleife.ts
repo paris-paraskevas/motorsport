@@ -16,8 +16,26 @@
 // → "Black Falcon"). A class reads as the class result names it ("VT2-RWD" in the German sheets, "VT2 Hecka" in the
 // English). A gap is kept without its plus ("1.168", "1 lap").
 
-import type { SeriesRoundEntry } from '@/lib/types';
-import type { ResultRound, ResultSession } from './render';
+import type { Champion, SeriesRoundEntry } from '@/lib/types';
+import { joinKey, surnameOf } from './endurance';
+import {
+  built,
+  escapeHtml,
+  seasonPath,
+  seriesPath,
+  sessionKind,
+  SINGLE_EVENT_SLUGS,
+  weekendPath,
+  type CalendarEntry,
+  type CalendarRound,
+  type FamilyKit,
+  type Page,
+  type ResultRound,
+  type ResultSession,
+  type SeriesData,
+} from './render';
+import { band, championsFoot, colourOf, darkColour, htmlBlock, offWord, ordinal, raceOff, raceWins, roundToCome, tabs } from './series';
+import { aside, bar, credit, forecast, longDates, nothingUsed, section, seasonPage, strip, trackDay, trackTime, trackWeekday, weekendBand, weekendOf, yours, type BarEntry, type Used, type Weekend } from './weekend';
 
 /** A driver the result marks: disqualified, not classified, or did not start. */
 export type DriverMark = 'DSQ' | 'DNC' | 'DNS';
@@ -81,6 +99,8 @@ export interface NordSources {
   printed: string;
   /** The PDF is headed provisional, and no final print was published (NLS5's "Provisional Result … Amended"). */
   provisional?: boolean;
+  /** The organiser's page of every session's PDF (the 24 Hours' results page), for the sessions Paddock does not store. */
+  sessions?: string;
 }
 
 export interface NordRace {
@@ -93,6 +113,9 @@ export interface NordRace {
   disqualified?: NordDisqualified[];
   poles?: NordPole[];
   top?: NordTopQualifier[];
+  /** The strip's words after the winner, as the organiser's report says them ("Mercedes-AMG’s first since 2016"), with
+   *  that report. */
+  headline?: { words: string; source: string };
 }
 
 type Obj = Record<string, unknown>;
@@ -111,8 +134,8 @@ const MARKS: readonly string[] = ['DSQ', 'DNC', 'DNS'];
 
 const CAR_KEYS = ['car', 'class', 'model', 'entrant', 'sponsor', 'crew', 'marked'];
 const KEYS = {
-  race: ['round', 'sources', 'started', 'classified', 'overall', 'winners', 'disqualified', 'poles', 'top'],
-  sources: ['result', 'classes', 'qualifying', 'topQualifying', 'printed', 'provisional'],
+  race: ['round', 'sources', 'started', 'classified', 'overall', 'winners', 'disqualified', 'poles', 'top', 'headline'],
+  sources: ['result', 'classes', 'qualifying', 'topQualifying', 'printed', 'provisional', 'sessions'],
   finisher: ['pos', ...CAR_KEYS, 'laps', 'time', 'gap'],
   winner: ['pos', 'cars', ...CAR_KEYS],
   disqualified: [...CAR_KEYS, 'laps', 'across', 'why', 'source'],
@@ -232,6 +255,7 @@ function sourcesOf(where: string, v: unknown): NordSources {
     ...(o.topQualifying !== undefined ? { topQualifying: link('topQualifying') } : {}),
     printed: shaped(at, o, 'printed', DAY, '"2026-03-21"'),
     ...(o.provisional === true ? { provisional: true } : {}),
+    ...(o.sessions !== undefined ? { sessions: link('sessions') } : {}),
   };
 }
 
@@ -261,6 +285,12 @@ function raceOf(at: string, v: unknown): NordRace {
   const disqualified = listOf(where, o, 'disqualified', disqualifiedOf, false);
   const poles = listOf(where, o, 'poles', poleOf, false);
   const top = listOf(where, o, 'top', topOf, false);
+  let headline: NordRace['headline'];
+  if (o.headline !== undefined) {
+    const at = `${where}, headline`;
+    const h = obj(at, o.headline, ['words', 'source']);
+    headline = { words: words(at, h, 'words'), source: shaped(at, h, 'source', HTTPS, 'an https address') };
+  }
   return {
     round,
     sources: sourcesOf(where, o.sources),
@@ -271,6 +301,7 @@ function raceOf(at: string, v: unknown): NordRace {
     ...(disqualified ? { disqualified } : {}),
     ...(poles ? { poles } : {}),
     ...(top ? { top } : {}),
+    ...(headline ? { headline } : {}),
   };
 }
 
@@ -305,7 +336,7 @@ const crewLine = (c: NordCar): string => c.crew.map(fullName).join(', ');
 /** A season's curated races as the shared pages read results: each round's race its overall top ten (the winner's
  *  total time, then each car's gap, as Formula 1's), `others` its qualifying (each class's pole, the pole first) and the
  *  24 Hours' pole shootout. A race whose round rounds.json lacks throws: its name and date come from there. */
-export function nordschleifeRounds(slug: string, races: readonly NordRace[], rounds: readonly Partial<SeriesRoundEntry>[]): ResultRound[] {
+export function nordschleifeRounds(slug: string, races: readonly NordRace[], rounds: readonly Pick<Partial<SeriesRoundEntry>, 'round' | 'name' | 'endDate'>[]): ResultRound[] {
   return races.map(r => {
     const entry = rounds.find(x => x.round === r.round);
     if (!entry?.name || !entry.endDate) return fail(`content/series/${slug}/race-results.json`, `round ${r.round} is not in rounds.json`);
@@ -340,4 +371,437 @@ export function nordschleifeRounds(slug: string, races: readonly NordRace[], rou
     }
     return { round: r.round, name: entry.name, date: entry.endDate, sessions: [race], ...(others.length ? { others } : {}) };
   });
+}
+
+// ── The pages (PR 3) ─────────────────────────────────────────────────────────
+//
+// As the operator answered on Nordschleife Weekend Drafts (25 Oct) and the approved plan's defaults: an NLS race day is
+// one page, its qualifying and its race on it and no bar (D2, drawing O); a race called off or stopped says so in the
+// organiser's words (D4); the 24 Hours is its own event page at its season's address, with a bar of its sessions, those
+// not stored greyed, and a page for its race (D3, drawing E). Every list on them reads race-results.json, and the shared
+// pages read its tables through pageData. A page follows its data: a race is drawn as run once the file holds it.
+
+const esc = escapeHtml;
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+/** A count in words, as the drawings write a class count ("Twenty"); a hundred or more in figures. */
+const inWords = (n: number): string => (n < 1 || n >= 100 ? String(n) : n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? `-${ONES[n % 10]}` : ''}`);
+const NTH = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const nthWord = (n: number): string => NTH[n] ?? ordinal(n);
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n: number, one: string): string => `${n} ${n === 1 ? one : `${one}s`}`;
+const andList = (items: readonly string[]): string => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? ''));
+/** The 24 Hours, whose Qualifiers are two of the NLS's races (D3). */
+const EVENT = 'adac-ravenol-24h';
+
+/** "Harper": a crew member's surname as the file holds it ("Harper, Dan"); a pseudonym whole. */
+const surnameIn = (name: string): string => name.split(', ')[0];
+/** "#99 ROWE RACING": a car and the name it races under, else its crew's surnames (drawing O's "#101 Pensler, Hebig"). */
+const carName = (c: NordCar): string => `#${c.car} ${teamOf(c) || c.crew.map(surnameIn).join(', ')}`;
+/** The winner's margin over second as the strip says it: "1.168 s", "2:28.750", "a lap", "3 laps". */
+const margin = (gap: string): string => (gap === '1 lap' ? 'a lap' : /lap/.test(gap) || gap.includes(':') ? gap : `${gap} s`);
+
+/** A timetable name without what it carries in brackets: "Qualifying (NLS2 58th ADAC Barbarossapreis)" → "Qualifying",
+ *  "Race (Start)" → "Race". */
+const plainName = (session: string): string => session.replace(/\s*\([^)]*\)/g, '').trim();
+/** The race in a weekend's timetable: the NLS's "Race 4h (…)", the 24 Hours' "Race (Start)". */
+const raceEntry = (w: Weekend): CalendarEntry | undefined => w.sessions.find(e => /^race\b/i.test(plainName(e.session)));
+/** A race's length in hours: its timetable name's ("Race 4h", "Race 6h"), the 24 Hours' its own name's ("24h"). */
+function hoursOf(w: Weekend): number | null {
+  const m = /^Race (\d+)\s*h\b/i.exec(plainName(raceEntry(w)?.session ?? '')) ?? (SINGLE_EVENT_SLUGS.has(w.d.slug) ? /\b(\d+)h\b/.exec(w.r.name) : null);
+  return m ? Number(m[1]) : null;
+}
+const weekday = (w: Weekend, iso: string): string => trackDay(w, iso).split(' ')[0];
+const partOfDay = (hour: number): string => (hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night');
+/** "Saturday morning, 08:30–10:00": a session's day and hours at the track (drawing O). */
+function when(w: Weekend, e: CalendarEntry): string {
+  const from = trackTime(w, e.start);
+  return `${weekday(w, e.start)} ${partOfDay(Number(from.slice(0, 2)))}, ${from}–${trackTime(w, e.end)}`;
+}
+/** When a race ends: its start and its length, where the timetable gives its start alone (the 24 Hours' "Race (Start)"). */
+const raceEnd = (w: Weekend, e: CalendarEntry): string => {
+  const hours = hoursOf(w);
+  return hours ? new Date(Date.parse(e.start) + hours * 3_600_000).toISOString() : e.end;
+};
+/** "Saturday 15:00 to Sunday 15:00": a race's hours at the track (drawing E). */
+const raceSpan = (w: Weekend, e: CalendarEntry): string => `${weekday(w, e.start)} ${trackTime(w, e.start)} to ${weekday(w, raceEnd(w, e))} ${trackTime(w, raceEnd(w, e))}`;
+
+// ── The parts ────────────────────────────────────────────────────────────────
+
+const classTag = (name: string): string => `<span class="pd-nd-cl">${esc(name)}</span>`;
+
+/** Drawing O's table, C2's rows (endurance.ts): the car's number large, its crew, the name it races under, its class as
+ *  a tag, then a figure (the gap, a lap). In a narrow box the team leaves and the class moves under the crew. */
+function carTable(rows: readonly { pos: number; c: NordCar; figure: string }[], figure: string): string {
+  const head = `<tr><th class="p">Pos</th><th class="no">No.</th><th class="crew">Crew</th><th class="tm">Team</th><th class="cup mv">Class</th><th class="t">${esc(figure)}</th></tr>`;
+  const body = rows
+    .map(
+      ({ pos, c, figure: f }) =>
+        `<tr><td class="p">${pos}</td><td class="no">#${esc(c.car)}</td><td class="crew">${esc(crewLine(c))}<span class="pd-ec-sub">${classTag(c.class)}</span></td>` +
+        `<td class="tm">${esc(teamOf(c))}</td><td class="cup mv">${classTag(c.class)}</td><td class="t">${esc(f)}</td></tr>`,
+    )
+    .join('');
+  return `<div class="pd-wk-scroll"><table class="pd-wk-tbl pd-ec-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
+/** The overall order (drawings O and E): the winner's laps and time, every other car its gap. */
+const overallTable = (race: NordRace): string =>
+  carTable(
+    race.overall.map(o => ({ pos: o.pos, c: o, figure: o.pos === 1 ? `${o.laps ?? ''} laps · ${o.time ?? ''}` : `+${o.gap ?? ''}` })),
+    'Gap',
+  );
+
+/** A car disqualified after the flag, under the order (D5): its name and entrant, its crew, where it crossed the line,
+ *  and why, with the page that says so. */
+function disqualifiedLine(c: NordDisqualified): string {
+  const team = teamOf(c);
+  const by = c.sponsor && c.entrant && c.sponsor !== c.entrant ? `, entered by ${c.entrant}` : '';
+  const where = c.across ? `, ${nthWord(c.across)} across the line` : '';
+  const why = c.why && c.source ? ` ${esc(c.why)} <a href="${esc(c.source)}">Source</a>` : '';
+  return `<p class="pd-nd-dsq"><b>Disqualified:</b> ${esc(`#${c.car}${team ? ` ${team}` : ''}${by} (${crewLine(c)})${where}.`)}${why}</p>`;
+}
+
+const pdf = (href: string | undefined, label: string): string => (href ? `<a class="pd-wk-link" href="${esc(href)}">${esc(label)}</a>` : '');
+const links = (...items: string[]): string => (items.some(Boolean) ? `<p class="pd-wk-links pd-ec-all">${items.join('')}</p>` : '');
+
+/** The race overall (D1, D5): the order with its counts, each car disqualified under it, and the official PDF; `more`
+ *  any other way on (markup). */
+function raceSection(race: NordRace, hint: string, more = ''): string {
+  const counts = `${race.started} started, ${race.classified} classified${race.sources.provisional ? ' · the organiser’s provisional result' : ''}`;
+  const body = `${overallTable(race)}${(race.disqualified ?? []).map(disqualifiedLine).join('')}${links(pdf(race.sources.result, 'The official result (PDF), every car'), more)}`;
+  return section('The race, overall', esc([hint, counts].filter(Boolean).join(' · ')), body);
+}
+
+/** Every class's winner as a card (D1, drawing O), in their order overall: the class, the car, its model and its place. */
+function winnersSection(race: NordRace): string {
+  const cards = [...race.winners]
+    .sort((a, b) => a.pos - b.pos)
+    .map(x => `<div><small>${esc(x.class)}</small><b>${esc(carName(x))}</b><small>${esc(x.model)} · ${x.pos === 1 ? '1st overall' : ordinal(x.pos)}</small></div>`);
+  const hint = `${capital(inWords(race.winners.length))} class winners, each with its place overall`;
+  return section('Every class’s winner', esc(hint), `<div class="pd-nd-cw">${cards.join('')}</div>${links(pdf(race.sources.classes, 'The result by class (PDF)'))}`);
+}
+
+/** Each class's pole as a card (Default 4), the pole first: the class, the car, its model and its lap, a lap from Top
+ *  Qualifying saying so (NLS5); the hint the qualifying's day and hours where every lap came from it. */
+function polesSection(w: Weekend, race: NordRace): string {
+  const poles = race.poles ?? [];
+  if (!poles.length) return '';
+  const cards = poles.map(
+    (p, i) => `<div><small>${i === 0 ? 'Pole · ' : ''}${esc(p.class)}</small><b>${esc(carName(p))}</b><small>${esc(p.model)} · ${esc(p.time)}${p.from ? ' · from Top Qualifying' : ''}</small></div>`,
+  );
+  const q = w.sessions.find(e => /^qualifying$/i.test(plainName(e.session)));
+  const hint = q && !poles.some(p => p.from) ? when(w, q) : '';
+  return section(
+    'Qualifying',
+    esc(hint),
+    `<div class="pd-nd-cw">${cards.join('')}</div>${links(pdf(race.sources.qualifying, 'The qualifying result (PDF)'), pdf(race.sources.topQualifying, 'Top Qualifying (PDF)'))}`,
+  );
+}
+
+/** The 24 Hours' pole shootout as its order (Default 4): Top Qualifying's last stage, its PDF under it. */
+function topSection(w: Weekend, race: NordRace): string {
+  const top = race.top ?? [];
+  if (!top.length) return '';
+  const e = w.sessions.find(x => /shootout/i.test(x.session)) ?? [...w.sessions].reverse().find(x => /^top qualifying/i.test(plainName(x.session)));
+  const body = `${carTable(top.map(t => ({ pos: t.pos, c: t, figure: t.time })), 'Time')}${links(pdf(race.sources.topQualifying, 'The pole shootout’s result (PDF)'))}`;
+  return section('Top Qualifying', esc(`The pole shootout${e ? `, ${when(w, e)}` : ''}`), body);
+}
+
+/** The strip's Final line (drawings O and E): the winning car in bold and its crew, the NLS's margin, the race's own line
+ *  where the file holds one, and a first car home disqualified. */
+function finalLine(w: Weekend, race: NordRace): string {
+  const win = race.overall[0];
+  const gap = race.overall[1]?.gap;
+  const first = (race.disqualified ?? []).find(x => x.across === 1);
+  const after = `${race.headline ? `, ${esc(race.headline.words)}` : ''}${first ? `; the first car home, #${esc(first.car)}, was disqualified` : ''}`;
+  return SINGLE_EVENT_SLUGS.has(w.d.slug)
+    ? `<b>${esc(carName(win))}</b> won (${esc(win.crew.map(surnameIn).join(', '))})${after}`
+    : `<b>${esc(carName(win))}</b> (${esc(crewLine(win))}) won${gap ? ` by ${esc(margin(gap))}` : ''}${after}`;
+}
+
+/** A race called off, or stopped with no result (D4): the organiser's words for each part of the day, with their source. */
+function offSection(r: CalendarRound): string {
+  const o = raceOff(r);
+  if (!o) return '';
+  const notes = [...(r.calledOff ?? []), ...(r.noResults ?? [])].map(c => `<p class="pd-wk-empty">${esc(c.note.replace(/[.\s]+$/, ''))}. <a href="${esc(c.source)}">Source</a></p>`);
+  return section(offWord(o), '', notes.join(''));
+}
+
+/** Sessions still to run, by the track's day: your time and the track's, MET Norway's forecast for each start (All 4);
+ *  none has a page of its own (D2). */
+function aheadSection(w: Weekend, list: readonly CalendarEntry[], used: Used): string {
+  if (!list.length) return section('The day', '', '<p class="pd-wk-empty">The times are not published yet; they appear here as soon as they are.</p>');
+  const days = new Map<string, CalendarEntry[]>();
+  for (const e of list) days.set(trackDay(w, e.start), [...(days.get(trackDay(w, e.start)) ?? []), e]);
+  const rows = [...days]
+    .map(
+      ([day, es]) =>
+        `<h3 class="pd-wk-day">${esc(day)}</h3><div class="pd-wk-rows">` +
+        es
+          .map(
+            e =>
+              `<div class="pd-wk-row"><span class="pd-wk-when"><b>${yours(e.start, 'wt')}</b><small>Track ${trackTime(w, e.start)}</small></span><span class="pd-wk-name">${esc(plainName(e.session))}</span>` +
+              `${forecast(w, e.start, used) || '<span class="pd-wk-wx"></span>'}<span class="pd-wk-go"></span></div>`,
+          )
+          .join('') +
+        '</div>',
+    )
+    .join('');
+  const note = '<p class="pd-wk-note">A session’s forecast is for its start while it is within ten days: the rain over that hour, or over six hours when it is further off. The result joins this page once it is curated from the organiser’s PDF.</p>';
+  return section(SINGLE_EVENT_SLUGS.has(w.d.slug) ? 'The event' : 'The day', 'The track’s days: your time, the track’s underneath', rows + note);
+}
+
+/** The strip before a race: the next session by its plain name (the theme's script picks it from the timetable). */
+const stripAhead = (w: Weekend, list: readonly CalendarEntry[]): string => strip({ ...w, sessions: list.map(e => ({ ...e, session: plainName(e.session) })) }, null);
+
+/** An NLS race that is one of a season's 24h Qualifiers (rounds.json's), for the 24 Hours' side column. */
+type Qualifier = Pick<CalendarRound, 'round' | 'startDate' | 'endDate'>;
+
+// ── An NLS race day (D2, drawing O) ──────────────────────────────────────────
+
+function raceDay(w: Weekend, race: NordRace | undefined): Page {
+  const used = nothingUsed();
+  const off = race ? undefined : raceOff(w.r);
+  const hours = hoursOf(w);
+  const parts = race ? [raceSection(race, ''), winnersSection(race), polesSection(w, race)] : off ? [offSection(w.r)] : [aheadSection(w, w.sessions, used)];
+  const head = race ? strip(w, finalLine(w, race)) : off ? '' : stripAhead(w, w.sessions);
+  const facts: [string, string][] = [['Track', 'Nordschleife and GP circuit']];
+  if (hours) facts.push(['Race', `${hours} hours`]);
+  if (race) facts.push(['Classes', `${capital(inWords(race.winners.length))} with a winner`]);
+  // NLS4 and NLS5 are the 24 Hours' Qualifiers, and say so (D3, Default 8).
+  const event = /24h Qualifiers/i.test(w.r.name)
+    ? `<section class="pd-wk-box"><h3>The 24h Qualifiers</h3><a class="pd-wk-more" href="${seasonPath(EVENT, w.season)}">The 24 Hours Nürburgring →</a></section>`
+    : '';
+  const side = aside(w, Boolean(race), { title: 'At the track', place: false, facts, champ: null, unit: 'Race', before: event });
+  const band = weekendBand(w, { crumb: `Race ${w.r.round} of ${(w.d.rounds ?? []).length}`, ...(hours ? { after: `${hours} hours` } : {}) });
+  const body = `<div class="pd-wkp pd-s-${esc(w.d.slug)}">${band}${head}<div class="pd-wk-main"><div class="pd-wk-col">${parts.filter(Boolean).join('')}</div>${side}</div>${credit(used)}</div>`;
+  return { path: w.path, title: `${w.d.short ?? w.d.name} · ${w.r.name} ${w.season}`, body: htmlBlock(body), template: 'page-wide' };
+}
+
+// ── The 24 Hours (D3, drawing E) ─────────────────────────────────────────────
+
+/** A session on the 24 Hours' bar: each qualifying, Top Qualifying's stages, the warm-up and the race; not its checks,
+ *  its walks or its grid. */
+const onBar = (e: CalendarEntry): boolean => sessionKind(e.session) !== 'practice' || /warm/i.test(e.session);
+
+/** The 24 Hours' bar (drawing E, Default 5): the event, each qualifying, Top Qualifying's stages as one, the warm-up and
+ *  the race. Once the race is run it alone has a page, each other greyed as not stored (every session's PDF is on the
+ *  organiser's results page, linked under the race); before it, each its day and your time, still to run. */
+function eventBar(w: Weekend, race: NordRace | undefined, onRace: boolean): string {
+  const groups = new Map<string, CalendarEntry[]>();
+  for (const e of w.sessions.filter(onBar)) {
+    const label = plainName(e.session).replace(/^(Top Qualifying)\s+\d+$/i, '$1');
+    groups.set(label, [...(groups.get(label) ?? []), e]);
+  }
+  const entries: BarEntry[] = [{ label: 'Overview', note: 'the event', href: w.path, current: !onRace }];
+  for (const [label, es] of groups) {
+    const first = es[0];
+    const isRace = /^race$/i.test(label);
+    const end = isRace ? raceEnd(w, first) : es[es.length - 1].start;
+    const days = [...new Set([trackWeekday(w, first.start), trackWeekday(w, end)])].join('–');
+    const what = `${days}${/\(night\)/i.test(first.session) ? ' night' : ''}${es.length > 1 ? ` · ${inWords(es.length)} stages` : ''}`;
+    if (race && isRace) entries.push({ label, note: `${esc(days)} · #${esc(race.overall[0].car)}`, href: `${w.path}race/`, current: onRace });
+    else if (race) entries.push({ label, note: `${esc(what)} · not stored`, state: 'off' });
+    else entries.push({ label, note: `${yours(first.start, 'wt')}${es.length > 1 ? esc(` · ${inWords(es.length)} stages`) : ''}`, state: 'up' });
+  }
+  return bar(w, entries);
+}
+
+/** The side column of the 24 Hours' pages: its length and classes, and the Qualifiers, each NLS race linked (D3). */
+function eventAside(w: Weekend, race: NordRace | undefined, qualifiers: readonly Qualifier[]): string {
+  const hours = hoursOf(w);
+  const facts: [string, string][] = [];
+  if (hours) facts.push(['Length', `${hours} hours`]);
+  if (race) facts.push(['Classes', `${capital(inWords(race.winners.length))} with a winner`]);
+  const rows = qualifiers.map(q => `<dt><a href="${weekendPath('nls', w.season, q.round)}">NLS${q.round}</a></dt><dd>${esc(longDates(q.startDate, q.endDate))}</dd>`).join('');
+  const box = rows ? `<section class="pd-wk-box"><h3>The 24h Qualifiers</h3><dl>${rows}</dl></section>` : '';
+  return aside(w, Boolean(race), { title: 'At the race', place: false, facts, champ: null, unit: 'Race', before: box });
+}
+
+/** The race's other ways on: every session's official PDF (the sessions the bar greys), the report its own line cites. */
+const eventMore = (race: NordRace): string => `${pdf(race.sources.sessions, 'Every session’s official PDF')}${race.headline ? pdf(race.headline.source, 'The race report') : ''}`;
+
+/** The 24 Hours' event page at its season's address, and once it has run, its race's page under it. */
+function eventPages(w: Weekend, race: NordRace | undefined, qualifiers: readonly Qualifier[]): Page[] {
+  const used = nothingUsed();
+  const e = raceEntry(w);
+  const ahead = w.sessions.filter(onBar);
+  const parts = race ? [raceSection(race, e ? raceSpan(w, e) : '', eventMore(race)), winnersSection(race), topSection(w, race)] : [aheadSection(w, ahead, used)];
+  const hours = hoursOf(w);
+  const side = eventAside(w, race, qualifiers);
+  const band = weekendBand(w, { crumb: null, season: String(w.season), ...(hours ? { num: String(hours) } : {}) });
+  const frame = (top: string, onRace: boolean, inner: string): string =>
+    htmlBlock(`<div class="pd-wkp pd-s-${esc(w.d.slug)}">${top}${eventBar(w, race, onRace)}<div class="pd-wk-main"><div class="pd-wk-col">${inner}</div>${side}</div>${credit(used)}</div>`);
+  const pages: Page[] = [
+    { path: w.path, title: `${w.r.name} ${w.season}`, body: frame(`${band}${race ? strip(w, finalLine(w, race)) : stripAhead(w, ahead)}`, false, parts.filter(Boolean).join('')), template: 'page-wide' },
+  ];
+  if (race) {
+    const sub = e ? `<p class="pd-ss-sub">${esc(raceSpan(w, e))} at the track, ${yours(e.start, 'wt')} your time</p>` : '';
+    const top = `<section class="pd-ss-band"><div class="pd-ss-band-in"><p class="pd-wk-crumb"><a href="${seriesPath(w.d.slug)}">${esc(w.d.name)}</a> › <a href="${w.path}">${w.season}</a></p><h1>Race</h1>${sub}</div></section>`;
+    pages.push({ path: `${w.path}race/`, title: `${w.r.name} ${w.season}: Race`, body: frame(top, true, raceSection(race, '', eventMore(race))), template: 'page-wide' });
+  }
+  return pages;
+}
+
+// ── The roll of honour (Defaults 6 and 7) ────────────────────────────────────
+
+/** A champions.json crew: the NLS's "A / B / C", the 24 Hours' "A, B, C". */
+const crewOf = (names: string): string[] => names.split(/\s*[/,]\s*/).map(n => n.trim()).filter(Boolean);
+/** champions.json's constructor ("Mercedes-AMG Team RAVENOL — Mercedes-AMG GT3"): the team and the car. Every object
+ *  has a `constructor`, so a season without one is told by its type. */
+const teamAndCar = (s: Champion): [string, string] => {
+  const [team, car] = (typeof s.constructor === 'string' ? s.constructor : '').split(' — ');
+  return [team ?? '', car ?? ''];
+};
+
+/** "Second win for Engel, first for Martin, Schiller and Stolz." */
+function countLine(crew: readonly string[], nth: readonly number[], word: string): string {
+  const by = new Map<number, string[]>();
+  crew.forEach((n, i) => by.set(nth[i] ?? 1, [...(by.get(nth[i] ?? 1) ?? []), surnameOf(n)]));
+  return [...by]
+    .sort((a, b) => b[0] - a[0])
+    .map(([n, names], i) => `${i === 0 ? `${capital(nthWord(n))} ${word}` : nthWord(n)} for ${andList(names)}`)
+    .join(', ');
+}
+
+/** /series/<slug>/champions/: the NLS's champion crews since 2010; the 24 Hours' winning crews since 1970 as its Past
+ *  winners (the old site's word, app/(app)/series/[slug]/page.tsx:206). Family C's page with a crew a row: the latest
+ *  first, a table a decade, the most titles or wins, then the doorways. */
+function nordschleifeChampions(d: SeriesData): Page {
+  const one = SINGLE_EVENT_SLUGS.has(d.slug);
+  const all = raceWins(d);
+  const path = seriesPath(d.slug, 'champions');
+  const title = one ? `${d.name} past winners` : `${d.name} champions`;
+  const frame = (inner: string): string => htmlBlock(`<div class="pd-sr pd-s-${esc(d.slug)}">${band(d, all, roundToCome(d, all))}${tabs(d, 'champions')}<div class="pd-sr-main">${inner}</div></div>`);
+  const seasons = [...(d.champions?.seasons ?? [])].sort((a, b) => b.year - a.year);
+  if (!seasons.length) return { path, title, body: frame(`<section class="pd-sr-sec pd-chp"><p class="pd-mut">No ${one ? 'winners' : 'champions'} recorded yet.</p></section>`), template: 'page-wide' };
+
+  const word = one ? 'win' : 'title';
+  const unit = one ? 'race' : 'season';
+  // Each season's place in each of its drivers' count, from the first.
+  const counts = new Map<string, { name: string; years: Champion[] }>();
+  const nth = new Map<number, number[]>();
+  for (const s of [...seasons].reverse()) {
+    nth.set(
+      s.year,
+      crewOf(s.driver).map(n => {
+        const was = counts.get(joinKey(n));
+        counts.set(joinKey(n), { name: was?.name ?? n, years: [...(was?.years ?? []), s] });
+        return (was?.years.length ?? 0) + 1;
+      }),
+    );
+  }
+  const name = esc(d.name);
+  const mast =
+    `<header class="pd-ch-mast"><p class="pd-ch-kick">${name} · Roll of honour</p><h2 class="pd-ch-h">${one ? 'Past winners' : `${name} champions`}</h2>` +
+    `<p class="pd-ch-intro">Every ${one ? 'winning' : 'champion'} crew since ${seasons[seasons.length - 1].year}, year by year: ${plural(seasons.length, unit)}, ${plural(counts.size, 'different driver')}.</p></header>`;
+
+  const latest = seasons[0];
+  const [team, car] = teamAndCar(latest);
+  const colour = colourOf(d, team);
+  const crew = crewOf(latest.driver);
+  const lab = one ? 'The latest winners' : `Reigning champion${crew.length > 1 ? 's' : ''}`;
+  const hero =
+    `<section class="pd-ch-reign pd-ec-reign${darkColour(colour) ? ' is-dark' : ''}" style="--t:${colour}"><div class="pd-ch-rin">` +
+    `<p class="pd-ch-lab"><span>${lab}</span> ${latest.year} ${unit}</p><h3>${crew.map(n => `<span>${esc(n)}</span>`).join('')}</h3>` +
+    `<p class="pd-ch-sub"><b>${esc([team, car].filter(Boolean).join(' · '))}</b><b>${esc(countLine(crew, nth.get(latest.year) ?? [], word))}</b></p></div>` +
+    `<i class="pd-ch-big" aria-hidden="true">${latest.year}</i></section>`;
+
+  const decade = (y: number): number => Math.floor(y / 10) * 10;
+  const decs = [...new Set(seasons.map(s => decade(s.year)))]
+    .map(x => {
+      const list = seasons.filter(s => decade(s.year) === x);
+      const rows = list
+        .map(s => {
+          const [t, c] = teamAndCar(s);
+          const marks = nth.get(s.year) ?? [];
+          const names = crewOf(s.driver)
+            .map((n, i) => `${esc(n)}${(marks[i] ?? 1) > 1 ? `<sup>×${marks[i]}</sup>` : ''}`)
+            .join(', ');
+          return `<tr><td class="yr">${s.year}</td><td class="ch" style="--t:${colourOf(d, t)}"><i class="tb"></i><b>${names}</b><small>${esc([t, c].filter(Boolean).join(' · '))}</small></td></tr>`;
+        })
+        .join('');
+      return (
+        `<section class="pd-ch-dec" id="pd-ch-${x}s" data-dec="${x}s"><h2>${x}s <small>${plural(list.length, unit)}</small></h2>` +
+        `<table class="pd-ec-roll"><thead><tr><th>Year</th><th>${one ? 'Winners' : 'Champions'}</th></tr></thead><tbody>${rows}</tbody></table></section>`
+      );
+    })
+    .join('');
+
+  // The most titles or wins: the top five and everyone level with the fifth, in the order they reached the count, a
+  // driver with one alone left out; the record's line from record-notes.json.
+  const ranked = [...counts.values()].filter(x => x.years.length > 1).sort((a, b) => b.years.length - a.years.length || a.years[a.years.length - 1].year - b.years[b.years.length - 1].year);
+  const fifth = ranked[4]?.years.length ?? 0;
+  const lead = d.champions?.records?.drivers?.lead?.trim();
+  const squares = (colours: readonly string[]): string => `<span class="sq">${colours.map(c => `<i style="--t:${c}"></i>`).join('')}</span>`;
+  const most = ranked.length
+    ? `<section class="pd-ch-recs pd-ec-recs"><div class="pd-ch-rec"><h3>Most ${word}s</h3><ol>${ranked
+        .filter((x, i) => i < 5 || x.years.length === fifth)
+        .map(x => `<li><b>${esc(x.name)}</b>${squares(x.years.map(s => colourOf(d, teamAndCar(s)[0])))}<span class="n">${x.years.length}</span></li>`)
+        .join('')}</ol>` +
+      `<blockquote>${lead ? `<b>${esc(/[.!?]$/.test(lead) ? lead : `${lead}.`)}</b> ` : ''}One square per ${word}.</blockquote></div></section>`
+    : '';
+  const inner = `<div class="pd-sr-sec pd-chp">${mast}${hero}<div class="pd-ch-decs">${decs}</div>${most}${championsFoot(d, '', { blog: false })}</div>`;
+  return { path, title, body: frame(inner), template: 'page-wide' };
+}
+
+// ── The kit ──────────────────────────────────────────────────────────────────
+
+/** What family D's kit needs from the publisher beyond SeriesData. */
+export interface NordschleifeOptions {
+  /** race-results.json's races for a season, checked (raceResultsOf); [] where the file holds none or the reader refused
+   *  it, and the pages then keep the stored results. */
+  races: (slug: string, season: number) => readonly NordRace[];
+  /** The NLS races that are a season's 24h Qualifiers, for the 24 Hours' event page (D3); rounds.json's. */
+  qualifiers?: (season: number) => readonly Qualifier[];
+  /** The publisher's log: a round drawn as to come although a later one has its result curated. */
+  log?: (line: string) => void;
+}
+
+/** The series' data as family D's pages read it: the results from the curated file, so a page drawn from stored data
+ *  shows what the file holds; the stored results where the file holds no race. */
+export function nordschleifeData(d: SeriesData, races: readonly NordRace[]): SeriesData {
+  return races.length ? { ...d, results: nordschleifeRounds(d.slug, races, d.rounds ?? []) } : d;
+}
+
+/** Family D's kit (O37, KITS.D in scripts/wp-publish.mts): the NLS's season and its race days, the 24 Hours' event and
+ *  race pages, the Results fold, the roll of honour; no Standings (no source publishes them) and no standings block. */
+export function nordschleifeKit(o: NordschleifeOptions): FamilyKit {
+  // The file is read once a run for each series and season: the Results fold asks for it once a row.
+  const read = new Map<string, readonly NordRace[]>();
+  const racesOf = (d: SeriesData): readonly NordRace[] => {
+    if (!d.season) return [];
+    const key = `${d.slug} ${d.season}`;
+    if (!read.has(key)) read.set(key, o.races(d.slug, d.season));
+    return read.get(key) ?? [];
+  };
+  const raceOfRound = (d: SeriesData, round: number | null): NordRace | undefined => racesOf(d).find(r => r.round === round);
+  return {
+    weekendPages: d => {
+      if (!built(d, 'weekends') || !d.season || !d.rounds?.length) return [];
+      const season = d.season;
+      const races = racesOf(d);
+      if (SINGLE_EVENT_SLUGS.has(d.slug)) return d.rounds.flatMap(r => eventPages(weekendOf(d, season, r), races.find(x => x.round === r.round), o.qualifiers?.(season) ?? []));
+      const last = Math.max(0, ...races.map(r => r.round));
+      return [
+        seasonPage(d, season, { unit: 'Race' }),
+        ...d.rounds.map(r => {
+          const race = races.find(x => x.round === r.round);
+          if (!race && r.round < last && !raceOff(r)) o.log?.(`${d.slug} R${r.round}: no result curated, though race ${last}'s is; drawn as to come`);
+          return raceDay(weekendOf(d, season, r), race);
+        }),
+      ];
+    },
+    resultsFold: (d, r) => {
+      const race = raceOfRound(d, r.round);
+      return race ? `${overallTable(race)}${(race.disqualified ?? []).map(disqualifiedLine).join('')}` : '';
+    },
+    resultsMore: (d, r) => {
+      const race = raceOfRound(d, r.round);
+      return race ? `<a class="pd-rs-all" href="${esc(race.sources.result)}">The official result (PDF), every car →</a>` : '';
+    },
+    championsPage: nordschleifeChampions,
+    overviewStandings: () => '',
+    pageData: d => nordschleifeData(d, racesOf(d)),
+  };
 }

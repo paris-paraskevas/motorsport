@@ -161,7 +161,7 @@ import {
 } from '../lib/wp/multi-race';
 import { calledOffOf } from '../lib/wp/render';
 import * as familyB from '../lib/wp/family-b';
-import { nordschleifeRounds, raceResultsOf } from '../lib/wp/nordschleife';
+import { nordschleifeKit, nordschleifeRounds, raceResultsOf, type NordRace } from '../lib/wp/nordschleife';
 
 const argv = process.argv.slice(2);
 // An unknown argument, or a flag missing its value, stops the run: "--only" with nothing after it would publish every page.
@@ -1648,8 +1648,7 @@ async function fetchEverything(slugs: string[], now: Date): Promise<Fetched> {
   // the organisers' official PDFs), never fetched; a file the reader refuses keeps the stored results, STALE.
   for (const slug of ['nls', 'adac-ravenol-24h']) {
     try {
-      const raw: unknown = JSON.parse(contentFs.readFileSync(join(process.cwd(), 'content', 'series', slug, 'race-results.json')));
-      const rounds = nordschleifeRounds(slug, raceResultsOf(slug, raw).get(seasonOf(slug)) ?? [], roundsOf(slug));
+      const rounds = nordschleifeRounds(slug, curatedRaces(slug, seasonOf(slug)), roundsOf(slug));
       out.results.set(slug, { data: rounds.length ? rounds : null, error: rounds.length ? undefined : 'no curated race' });
       log('F', `results ${slug} CURATED ${rounds.length} races`);
     } catch (err) {
@@ -1661,6 +1660,13 @@ async function fetchEverything(slugs: string[], now: Date): Promise<Fetched> {
   await familyC(out, now, roundsOf, seasonOf);
 
   return out;
+}
+
+/** Family D's curated races for a season (O37): content/series/<slug>/race-results.json, checked (raceResultsOf). Its
+ *  results above and its pages (KITS.D) read the same file; a wrong value throws. */
+function curatedRaces(slug: string, season: number): NordRace[] {
+  const raw: unknown = JSON.parse(contentFs.readFileSync(join(process.cwd(), 'content', 'series', slug, 'race-results.json')));
+  return raceResultsOf(slug, raw).get(season) ?? [];
 }
 
 // ── Family B (O35): IndyCar, NASCAR Cup and Formula E ────────────────────────
@@ -1937,6 +1943,26 @@ const KITS: Partial<Record<Family, FamilyKit>> = {
       const track = (roundsFile(slug).rounds.find(r => r.round === round) as { track?: unknown } | undefined)?.track;
       return typeof track === 'string' && track.trim() ? track.trim() : undefined;
     },
+    log: line => log('R', `weekend ${line}`),
+  }),
+  // Family D (O37): the NLS and the 24 Hours draw their pages from the curated file, so a run from stored data shows
+  // it; a file the reader refuses leaves the stored results on the pages, and the log says why. The 24 Hours' page links
+  // its Qualifiers, the NLS races its rounds.json names so (D3).
+  D: nordschleifeKit({
+    races: (slug, season) => {
+      try {
+        return curatedRaces(slug, season);
+      } catch (err) {
+        log('R', `weekend ${slug} race-results.json ${errorText(err)}: the pages keep the stored results`);
+        return [];
+      }
+    },
+    qualifiers: season =>
+      roundsFile('nls').rounds.flatMap(r =>
+        typeof r.round === 'number' && typeof r.name === 'string' && /24h Qualifiers/i.test(r.name) && typeof r.startDate === 'string' && typeof r.endDate === 'string' && r.startDate.startsWith(`${season}-`)
+          ? [{ round: r.round, startDate: r.startDate, endDate: r.endDate }]
+          : [],
+      ),
     log: line => log('R', `weekend ${line}`),
   }),
 };

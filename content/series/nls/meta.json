@@ -10,5 +10,6 @@
   "wikipediaPage": "Nürburgring_Langstrecken-Serie",
   "seasonPage": "2026_Nürburgring_Langstrecken-Serie",
   "officialSite": "https://www.nuerburgring-langstrecken-serie.de/",
-  "watch": { "service": "YouTube", "url": "https://www.youtube.com/@VLNOFFICIAL/streams" }
+  "watch": { "service": "YouTube", "url": "https://www.youtube.com/@VLNOFFICIAL/streams" },
+  "site": { "family": "D", "pages": ["results", "champions", "weekends"], "champions": { "door": { "href": "/series/adac-ravenol-24h/champions/", "title": "24h Nürburgring past winners", "line": "Since 1970." } } }
 }
