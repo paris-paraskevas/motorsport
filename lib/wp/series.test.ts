@@ -27,7 +27,7 @@ import {
   teamTallies,
   titleCounts,
 } from './series';
-import { weekendPages } from './weekend';
+import { seasonPage, weekendPages } from './weekend';
 
 /** Formula 1's setting as content/series/f1/meta.json writes it: every page built (O33), and its Champions page's
  *  footnote and door to Formula 2's champions (O33's PR 3). */
@@ -1634,5 +1634,177 @@ describe("a family's words and races on the shared pages (family A, O33), Formul
     const body = seriesStandings(dtm, { tables: true }).body;
     expect(body).toContain('<span class="pt">28</span><span class="g">—</span><span class="w">1</span></li>');
     expect(body).toContain('<span class="pt">20</span><span class="g">−8</span><span class="w"></span></li>');
+  });
+});
+
+describe('a race called off, or ended with no result (O37)', () => {
+  // The NLS's 2026 as rounds.json and the race results hold it, cut down: its first race called off in the snow, its
+  // second won, a later one stopped and not resumed, the last still to run.
+  const source = 'https://www.nuerburgring-langstrecken-serie.de/language/en/2026/03/14/opening-race-cancelled-for-safety-reasons/';
+  const nls: SeriesData = {
+    slug: 'nls',
+    name: 'NLS Nürburgring',
+    season: 2026,
+    sites: { nls: { family: 'D', pages: ['results', 'weekends'] } },
+    standings: null,
+    calendar: [],
+    rounds: [
+      {
+        round: 1,
+        name: '71st ADAC Westfalenfahrt',
+        startDate: '2026-03-14',
+        endDate: '2026-03-14',
+        venue: null,
+        calledOff: [
+          { session: 'Qualifying (NLS1 71st ADAC Westfalenfahrt)', note: 'Low temperatures and snowfall delayed the start of qualifying, and the day was then called off.', source },
+          { session: 'Race 4h (NLS1 71st ADAC Westfalenfahrt)', note: 'The race was called off: the tyre manufacturers advised against holding it in the low temperatures.', source },
+        ],
+      },
+      { round: 2, name: '58th ADAC Barbarossapreis', startDate: '2026-03-21', endDate: '2026-03-21', venue: null },
+      {
+        round: 3,
+        name: 'ADAC 24h Qualifiers — Saturday',
+        startDate: '2026-04-18',
+        endDate: '2026-04-18',
+        venue: null,
+        noResults: [{ session: 'Race 4h (NLS4 ADAC 24h Qualifiers — Saturday evening)', note: 'Race control halted the race after a serious accident, and it did not resume', source }],
+      },
+      { round: 4, name: '2nd NLS Sportwarte-Trophy', startDate: '2026-10-10', endDate: '2026-10-10', venue: null },
+    ],
+    results: [
+      {
+        round: 2,
+        name: '58th ADAC Barbarossapreis',
+        date: '2026-03-21',
+        sessions: [
+          {
+            label: 'Race',
+            tables: [
+              {
+                title: 'Race',
+                columns: ['Pos', 'No.', 'Crew', 'Team', 'Class', 'Laps', 'Time'],
+                rows: [
+                  ['1', '99', 'Dan Harper, Jordan Pepper', 'ROWE RACING', 'SP9 Pro', '29', '4:05:52.852'],
+                  ['2', '44', 'Tim Heinemann, Sven Müller', 'Falken Motorsports', 'SP9 Pro', '29', '+1.168'],
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  it('is never the round to come: the next is the first still to run', () => {
+    const body = seriesOverview(nls).body;
+    expect(body).toContain('>next: round 4</span>');
+    expect(body).not.toContain('next: round 1');
+    expect(body).toContain('<span>Round 4 · <span class="pd-wk"');
+    expect(seriesResults(nls).body).toContain('>next: round 4</span>');
+  });
+
+  it('says on its tiles which, called off hatched', () => {
+    const body = seriesOverview(nls).body;
+    expect(body).toContain('<a class="pd-sr-tile is-off" href="/series/nls/2026/round-1/"><small>R1</small><b>71st ADAC Westfalenfahrt</b><span class="pd-sr-when">Called off · 14 Mar</span></a>');
+    expect(body).toContain('<a class="pd-sr-tile" href="/series/nls/2026/round-3/"><small>R3</small><b>ADAC 24h Qualifiers — Saturday</b><span class="pd-sr-when">No result · 18 Apr</span></a>');
+    const season = seasonPage(nls, 2026).body;
+    expect(season).toContain('<a class="pd-sn-t is-off" href="/series/nls/2026/round-1/"><small>Round 1 · 14 Mar</small><b>71st ADAC Westfalenfahrt</b><span>Called off</span></a>');
+    expect(season).toContain('<a class="pd-sn-t" href="/series/nls/2026/round-3/"><small>Round 3 · 18 Apr</small><b>ADAC 24h Qualifiers — Saturday</b><span>No result</span></a>');
+    expect(season).toContain('<a class="pd-sn-t is-now" href="/series/nls/2026/round-4/">');
+  });
+
+  it('has its row on the Results page, its race note in the fold, each in round order', () => {
+    const body = seriesResults(nls).body;
+    const rows = [...body.matchAll(/<details class="pd-rs-row" id="r(\d+)"/g)].map(m => Number(m[1]));
+    expect(rows).toEqual([3, 2, 1]);
+    expect(body).toContain('<span class="pd-rs-win"><b>No result</b></span><a class="pd-rs-go" href="/series/nls/2026/round-3/">See weekend →</a>');
+    expect(body).toContain('<p class="pd-wk-note">Race control halted the race after a serious accident, and it did not resume.</p>');
+    expect(body).toContain('<span class="pd-rs-win"><b>Called off</b></span>');
+    expect(body).toContain('<p class="pd-wk-note">The race was called off: the tyre manufacturers advised against holding it in the low temperatures.</p>');
+    expect(body).not.toContain('snowfall');
+    // The latest row opens, whichever it is.
+    expect(body).toContain('<details class="pd-rs-row" id="r3" style="--t:#9aa3b2" open>');
+  });
+
+  it("ends a round's fold as its family's kit says, else with every session on the weekend page", () => {
+    expect(seriesResults(nls).body).toContain('<a class="pd-rs-all" href="/series/nls/2026/round-2/">All 2 and every session on the weekend page →</a>');
+    const own = seriesResults(nls, undefined, undefined, (_d, r, page) => `<a class="pd-rs-all" href="${page}">Round ${r.round}'s race day →</a>`).body;
+    expect(own).toContain('<a class="pd-rs-all" href="/series/nls/2026/round-2/">Round 2\'s race day →</a>');
+    expect(own).not.toContain('every session on the weekend page');
+    expect(seriesResults(nls, undefined, undefined, () => '').body).not.toContain('pd-rs-all');
+  });
+
+  it("leaves a round that rests on another race as any round won (MotoGP's round 18)", () => {
+    const rested: SeriesData = {
+      ...nls,
+      results: [...(nls.results ?? []), { round: 1, name: '71st ADAC Westfalenfahrt', date: '2026-03-14', sessions: [{ label: 'Sprint', tables: [{ title: 'Sprint', columns: ['Pos', 'Driver', 'Team', 'Time'], rows: [['1', 'Marc Márquez', 'Ducati Lenovo Team', '20:00.000']] }] }] }],
+    };
+    const body = seriesOverview(rested).body;
+    expect(body).not.toContain('Called off · 14 Mar');
+    expect(body).toContain('<a class="pd-sr-tile" href="/series/nls/2026/round-1/"><small>R1</small>');
+  });
+});
+
+describe('a series run as one event a year (O37)', () => {
+  const once: SeriesData = {
+    slug: 'adac-ravenol-24h',
+    name: 'ADAC Ravenol 24h Nürburgring',
+    season: 2026,
+    sites: { 'adac-ravenol-24h': { family: 'D', pages: ['champions', 'weekends'] } },
+    standings: null,
+    calendar: [],
+    rounds: [{ round: 1, name: '54th ADAC RAVENOL 24h Nürburgring', startDate: '2026-05-14', endDate: '2026-05-17', venue: 'Nürburgring Nordschleife', place: 'Nürburgring' }],
+    results: [
+      {
+        round: 1,
+        name: '54th ADAC RAVENOL 24h Nürburgring',
+        date: '2026-05-17',
+        sessions: [
+          {
+            label: 'Race',
+            tables: [
+              {
+                title: 'Race',
+                columns: ['Pos', 'No.', 'Crew', 'Team', 'Class', 'Laps', 'Time'],
+                rows: [
+                  ['1', '80', 'Maro Engel, Luca Stolz, Fabian Schiller, Maxime Martin', 'Mercedes-AMG Team RAVENOL', 'SP 9', '156', '24:05:27.664'],
+                  ['2', '34', 'Christian Krognes, Mattia Drudi, Nicki Thiim', 'natural elements by Walkenhorst Motorsport', 'SP 9', '156', '+2:28.750'],
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  it('names its year and one race a year in its band, with no bar of one round and no round on its cards', () => {
+    const body = seriesOverview(once).body;
+    expect(body).toContain('<h1>ADAC Ravenol 24h Nürburgring</h1><p>2026 · one race a year</p></div>');
+    expect(body).not.toContain('pd-sr-bar');
+    expect(body).toContain('<p class="pd-sr-lab">Last race</p><h2><a href="/series/adac-ravenol-24h/2026/">54th ADAC RAVENOL 24h Nürburgring</a></h2>');
+    expect(body).not.toContain('Round 1');
+    // Its one race is its season: no season of one tile.
+    expect(body).not.toContain('<h2>Season</h2>');
+  });
+
+  it('names its next race by its dates, before it runs', () => {
+    const ahead: SeriesData = { ...once, season: 2027, results: [], rounds: [{ ...once.rounds![0], startDate: '2027-05-13', endDate: '2027-05-16' }] };
+    const body = seriesOverview(ahead).body;
+    expect(body).toContain('<p>2027 · one race a year · <span class="pd-wk" data-from="2027-05-13" data-to="2027-05-16" data-on="this weekend">next: 13–16 May</span></p>');
+    expect(body).toContain('<span><span class="pd-wk" data-from="2027-05-13" data-to="2027-05-16" data-on="This weekend">Next</span></span></p>');
+    expect(body).not.toContain('pd-sr-num');
+    expect(body).not.toContain('Round 1');
+  });
+
+  it('calls its roll Past winners, its pages before those it has none of', () => {
+    expect(tabStrip(once, 'champions')).toBe(
+      '<nav class="pd-sr-tabs" aria-label="ADAC Ravenol 24h Nürburgring pages"><div class="pd-sr-tabs-in"><a href="/series/adac-ravenol-24h/">Overview</a><a href="/calendar/#adac-ravenol-24h">Calendar</a>' +
+        '<a href="/series/adac-ravenol-24h/champions/" aria-current="page">Past winners</a><span class="is-off">Standings</span><span class="is-off">Results</span></div></nav>',
+    );
+    // Every other series keeps its order and its Champions.
+    expect(tabStrip({ ...once, slug: 'nls', sites: { nls: { family: 'D', pages: ['champions'] } } }, null)).toContain(
+      '<span class="is-off">Standings</span><span class="is-off">Results</span><a href="/series/nls/champions/">Champions</a>',
+    );
   });
 });

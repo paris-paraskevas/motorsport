@@ -6,7 +6,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 ## 1.0.331 — 2026-12-08
 
-Behind the scenes: the 24 Hours Nürburgring's own event page will sit at its season's address, since the race is its whole season. Nothing changes for readers yet.
+The Calendar's May card for the 24 Hours Nürburgring no longer calls the race "Round 1": it is the year's only one. Behind the scenes, the series pages get ready for the NLS and the 24 Hours: the 24 Hours' own event page will sit at its season's address, a race called off or stopped without a result will never show as the next one, and a series run once a year will read as one race a year. Nothing else changes for readers yet.
 
 ## 1.0.330 — 2026-12-08
 

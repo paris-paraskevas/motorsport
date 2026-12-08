@@ -32,6 +32,7 @@ import {
   RETRY_TRIES,
   sendWithRetry,
   siteOf,
+  SINGLE_EVENT_SLUGS,
   withSession,
   seriesPages,
   sessionKind,
@@ -990,6 +991,27 @@ describe('calendarMonthPages', () => {
     expect(calendarMonthPages([{ ...f1, slug: 'f2', season: 2026 }], now)[0].body).not.toContain('Weekend page');
   });
 
+  it('names no round on the card of a series run as one event a year, its badge the series alone (O37)', () => {
+    const one: SeriesData = {
+      ...f1,
+      slug: 'adac-ravenol-24h',
+      name: 'ADAC Ravenol 24h Nürburgring',
+      short: '24h Nürburgring',
+      season: 2026,
+      sites: { 'adac-ravenol-24h': { family: 'D', pages: ['champions', 'weekends'] } },
+      calendar: [at('2026-10-24T13:00:00.000Z', 'Race (Start)', 1)],
+      rounds: [{ round: 1, name: '54th ADAC RAVENOL 24h Nürburgring', startDate: '2026-10-22', endDate: '2026-10-25', venue: null }],
+    };
+    const body = calendarMonthPages([one], now)[0].body;
+    expect(body).toContain('<header class="pd-wc-band"><small>ADAC Ravenol 24h Nürburgring</small><b>54th ADAC RAVENOL 24h Nürburgring</b>');
+    expect(body).toContain('<i class="pd-wc-num" aria-hidden="true"><b class="pd-wc-series">24h Nürburgring</b></i></header>');
+    expect(body).toContain('<a href="/series/adac-ravenol-24h/2026/">Weekend page →</a>');
+    expect(body).not.toContain('Round 1');
+    // Every other series keeps its round on its card.
+    expect(october.body).toContain('<small>Formula 1 · Round 18</small>');
+    expect(october.body).toContain('<b class="pd-wc-series">F1</b>18</i>');
+  });
+
   it('escapes what the feeds say', () => {
     const odd: SeriesData = { ...f1, calendar: [at('2026-10-24T21:00:00.000Z', '<img src=x onerror=alert(1)>')], rounds: [] };
     const body = calendarMonthPages([odd], now)[0].body;
@@ -1164,11 +1186,16 @@ describe("a series' setting (O33)", () => {
     expect(built({ slug: 'f1' }, 'results')).toBe(false);
   });
 
-  it("gives a weekend its round's address, and the 24 Hours' its season's: one event a year has no round under it (O37)", () => {
+  it("gives a weekend its round's address, and a one-event series' its season's whatever the round: one event a year has no round under it (O37)", () => {
     expect(weekendPath('f1', 2026, 5)).toBe('/series/f1/2026/round-5/');
     expect(weekendPath('nls', 2026, 2)).toBe('/series/nls/2026/round-2/');
-    expect(weekendPath('adac-ravenol-24h', 2026, 1)).toBe('/series/adac-ravenol-24h/2026/');
-    expect(weekendPath('adac-ravenol-24h', 2027, 1)).toBe('/series/adac-ravenol-24h/2027/');
+    expect([...SINGLE_EVENT_SLUGS]).toContain('adac-ravenol-24h');
+    for (const slug of SINGLE_EVENT_SLUGS) {
+      for (const round of [1, 2]) {
+        expect(weekendPath(slug, 2026, round)).toBe(`/series/${slug}/2026/`);
+        expect(weekendPath(slug, 2027, round)).toBe(`/series/${slug}/2027/`);
+      }
+    }
   });
 });
 
