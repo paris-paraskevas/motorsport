@@ -966,7 +966,8 @@ export function siteOf(slug: string, raw: unknown): SeriesSite | null {
 }
 
 /** The series run as one event a year, not a season of rounds: meta.json's `singleEvent`, which a test keeps this equal
- *  to. The series list reads such a series as one race a year, its round or not (O37). */
+ *  to. The series list, the series' band, tabs and cards, and its Calendar card read such a series as one race a year,
+ *  its round or not, and weekendPath gives its event the season's address (O37). */
 export const SINGLE_EVENT_SLUGS: ReadonlySet<string> = new Set(['adac-ravenol-24h']);
 
 /** A page built for the series, or for another series named by its slug. */

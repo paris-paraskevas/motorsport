@@ -1214,6 +1214,11 @@ describe('seriesList', () => {
     const one = seriesList([{ ...h24, rounds: [{ round: 1, name: '54th ADAC RAVENOL 24h Nürburgring', startDate: '2026-05-14', endDate: '2026-05-17', venue: null }] }], now).body;
     expect(one).toContain('<em class="pd-sx-tag">One race a year · May</em></p><p class="pd-sx-ev"><b>2026 winners: Maro Engel, Maxime Martin</b>');
     expect(one).not.toMatch(/pd-sx-bar|rounds run|pd-sx-pill|pd-sx-wk/);
+    // Its roll by the name its tabs give it, greyed until it is built.
+    expect(one).toContain('<span class="is-off">Standings</span><span class="is-off">Results</span><span class="is-off">Past winners</span></nav>');
+    const built = seriesList([{ ...h24, sites: { 'adac-ravenol-24h': { family: 'D', pages: ['champions', 'weekends'] } } }], now).body;
+    expect(built).toContain('<a href="/series/adac-ravenol-24h/champions/">Past winners</a></nav>');
+    expect(card('nls')).toContain('<span class="is-off">Champions</span></nav>');
   });
 
   it('links what exists: Formula 1 its Overview, Standings and Results, every card the Calendar showing only that series', () => {
@@ -1701,6 +1706,12 @@ describe('a race called off, or ended with no result (O37)', () => {
     expect(body).not.toContain('next: round 1');
     expect(body).toContain('<span>Round 4 · <span class="pd-wk"');
     expect(seriesResults(nls).body).toContain('>next: round 4</span>');
+    for (const page of [seriesStandings(nls), seriesChampions(nls)]) {
+      expect(page.body, page.path).toContain('>next: round 4</span>');
+      expect(page.body, page.path).not.toContain('next: round 1');
+    }
+    // A margin in seconds says so.
+    expect(body).toContain('<span class="pd-mut">ROWE RACING · won by 1.168 s</span>');
   });
 
   it('says on its tiles which, called off hatched', () => {
@@ -1742,6 +1753,43 @@ describe('a race called off, or ended with no result (O37)', () => {
     const body = seriesOverview(rested).body;
     expect(body).not.toContain('Called off · 14 Mar');
     expect(body).toContain('<a class="pd-sr-tile" href="/series/nls/2026/round-1/"><small>R1</small>');
+    const results = seriesResults(rested).body;
+    expect(results.match(/id="r1"/g)).toHaveLength(1);
+    expect(results).not.toContain('<b>Called off</b>');
+    expect(seasonPage(rested, 2026).body).not.toContain('pd-sn-t is-off');
+  });
+
+  it("takes a sprint called off for no more than that: the round's race is still to come", () => {
+    const sprintOff: SeriesData = { ...nls, rounds: (nls.rounds ?? []).map(r => (r.round === 4 ? { ...r, calledOff: [{ session: 'Sprint', note: 'The Sprint was called off for rain.', source }] } : r)) };
+    const body = seriesOverview(sprintOff).body;
+    expect(body).toContain('>next: round 4</span>');
+    expect(body).not.toContain('Called off · 10 Oct');
+    expect(seriesResults(sprintOff).body).not.toContain('The Sprint was called off');
+  });
+
+  it('leaves a round with only a practice session without a result as the round to come', () => {
+    const practice: SeriesData = { ...nls, rounds: (nls.rounds ?? []).map(r => (r.round === 4 ? { ...r, noResults: [{ session: 'Practice 1', note: 'The session was stopped for fog', source }] } : r)) };
+    const body = seriesOverview(practice).body;
+    expect(body).toContain('>next: round 4</span>');
+    expect(body).not.toContain('No result · 10 Oct');
+  });
+
+  it('keeps one row a round when a race stored empty was called off, its note the row', () => {
+    const empty: SeriesData = {
+      ...nls,
+      results: [...(nls.results ?? []), { round: 1, name: '71st ADAC Westfalenfahrt', date: '2026-03-14', sessions: [{ label: 'Race', tables: [{ title: 'Race', columns: ['Pos', 'Driver', 'Team', 'Time'], rows: [] }] }] }],
+    };
+    const body = seriesResults(empty).body;
+    expect([...body.matchAll(/<details class="pd-rs-row" id="r(\d+)"/g)].map(m => Number(m[1]))).toEqual([3, 2, 1]);
+    expect(body).toContain('<span class="pd-rs-win"><b>Called off</b></span>');
+  });
+
+  it("escapes a round's name and its note in its row", () => {
+    const odd: SeriesData = { ...nls, rounds: (nls.rounds ?? []).map(r => (r.round === 3 ? { ...r, name: 'Qualifiers <Sat> & Sun', noResults: [{ session: 'Race 4h', note: 'Stopped: 1 < 2 & no restart', source }] } : r)) };
+    const body = seriesResults(odd).body;
+    expect(body).toContain('<b>Qualifiers &lt;Sat&gt; &amp; Sun</b>');
+    expect(body).toContain('<p class="pd-wk-note">Stopped: 1 &lt; 2 &amp; no restart.</p>');
+    expect(body).not.toContain('<Sat>');
   });
 });
 
@@ -1784,6 +1832,8 @@ describe('a series run as one event a year (O37)', () => {
     expect(body).not.toContain('pd-sr-bar');
     expect(body).toContain('<p class="pd-sr-lab">Last race</p><h2><a href="/series/adac-ravenol-24h/2026/">54th ADAC RAVENOL 24h Nürburgring</a></h2>');
     expect(body).not.toContain('Round 1');
+    // A margin of minutes and seconds carries no unit.
+    expect(body).toContain('<span class="pd-mut">Mercedes-AMG Team RAVENOL · won by 2:28.750</span>');
     // Its one race is its season: no season of one tile.
     expect(body).not.toContain('<h2>Season</h2>');
   });

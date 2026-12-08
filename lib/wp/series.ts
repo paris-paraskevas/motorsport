@@ -139,7 +139,8 @@ export interface RoundWin {
   date: string | null;
   winner: string;
   team: string;
-  /** The winner's margin over second in seconds ("7.335"), or "" when second was lapped or out. */
+  /** The winner's margin over second, in seconds ("7.335") or minutes and seconds ("2:28.750", the 24 Hours'), or ""
+   *  when second was lapped or out. */
   margin: string;
   /** The winning car's number where the race classifies cars that crews share (a Crew column, family C, O34): a line
    *  then names the car and its team, not the crew. */
@@ -186,11 +187,14 @@ export function raceWins(d: SeriesData): Map<number, RoundWin> {
  *  entry, and whether it was called off. A round with no winner and one of these has run its course: it is never the
  *  round to come, and its tiles and its Results row say which (O37: the NLS's first race, called off in the snow, and
  *  its fourth, stopped after a fatal accident and not resumed). A round that rests on another race has its winner
- *  (raceWins, MotoGP's round 18 of 2026) and its tiles as any round won. */
+ *  (raceWins, MotoGP's round 18 of 2026) and its tiles as any round won. A sprint is never the round's race (raceOf):
+ *  its Grand Prix may still run. A double-header's "Race 1" called off would read as the round's race; no series
+ *  stores one so. */
 export function raceOff(r: Pick<CalendarRound, 'calledOff' | 'noResults'>): { off: boolean; c: CalledOff } | undefined {
-  const off = r.calledOff?.find(c => sessionKind(c.session) === 'race');
+  const race = (c: CalledOff): boolean => sessionKind(c.session) === 'race' && !/^sprint/i.test(c.session.trim());
+  const off = r.calledOff?.find(race);
   if (off) return { off: true, c: off };
-  const none = r.noResults?.find(c => sessionKind(c.session) === 'race');
+  const none = r.noResults?.find(race);
   return none ? { off: false, c: none } : undefined;
 }
 
@@ -282,7 +286,7 @@ function nextCard(d: SeriesData, r: CalendarRound): string {
 
 function lastCard(d: SeriesData, w: RoundWin, r: CalendarRound | undefined): string {
   const where = [r?.venue ?? '', w.date ? dayLabel(w.date) : ''].filter(Boolean).map(escapeHtml).join(' · ');
-  const how = `${escapeHtml(teamLabel(w.team))}${w.margin ? ` · won by ${escapeHtml(w.margin)} s` : ''}`;
+  const how = `${escapeHtml(teamLabel(w.team))}${w.margin ? ` · won by ${escapeHtml(w.margin)}${w.margin.includes(':') ? '' : ' s'}` : ''}`;
   const page = weekendOf(d, w.round);
   const name = escapeHtml(r?.name ?? w.title);
   return (
@@ -299,14 +303,15 @@ function tile(d: SeriesData, r: CalendarRound, w: RoundWin | undefined, current:
   const head = `<small>R${r.round}</small><b>${escapeHtml(r.place ?? r.name)}</b>${outline(r.outline)}`;
   const page = weekendOf(d, r.round);
   const month = `${calendarMonthPath(r.startDate.slice(0, 7))}#${escapeHtml(d.slug)}`;
+  const done = page ?? (built(d, 'results') ? `${seriesPath(d.slug, 'results')}#r${r.round}` : month);
   if (w) {
     const when = w.only && raceName ? escapeHtml(raceName(d, w.only)) : w.date ? dayLabel(w.date) : '';
     const won = `<span class="pd-sr-win" style="--t:${colourOf(d, w.team)}"><b>${escapeHtml(w.car ? winnerLine(w) : codeOf(d, w.winner))}</b>${when}</span>`;
-    return `<a class="pd-sr-tile" href="${page ?? (built(d, 'results') ? `${seriesPath(d.slug, 'results')}#r${r.round}` : month)}">${head}${won}</a>`;
+    return `<a class="pd-sr-tile" href="${done}">${head}${won}</a>`;
   }
   const when = dates(r.startDate, r.endDate);
   const off = raceOff(r);
-  if (off) return `<a class="pd-sr-tile${off.off ? ' is-off' : ''}" href="${page ?? month}">${head}<span class="pd-sr-when">${offWord(off)} · ${escapeHtml(when)}</span></a>`;
+  if (off) return `<a class="pd-sr-tile${off.off ? ' is-off' : ''}" href="${done}">${head}<span class="pd-sr-when">${offWord(off)} · ${escapeHtml(when)}</span></a>`;
   const label = r === current ? wk(r, `Next · ${when}`, `This weekend · ${when}`) : escapeHtml(when);
   return `<a class="pd-sr-tile ${r === current ? 'is-now' : 'is-ahead'}" href="${page ?? month}">${head}<span class="pd-sr-when">${label}</span></a>`;
 }
@@ -540,18 +545,19 @@ function offRow(d: SeriesData, cr: CalendarRound, o: { off: boolean; c: CalledOf
 export function seriesResults(d: SeriesData, fold?: FamilyKit['resultsFold'], raceName?: FamilyKit['raceName'], moreLine?: FamilyKit['resultsMore']): Page {
   const wins = raceWins(d);
   const current = roundToCome(d, wins);
-  const raced = (d.results ?? [])
-    .flatMap(r => {
-      const only = r.round === null ? undefined : wins.get(r.round)?.only;
-      const race = raceOf(r) ?? (only === undefined ? undefined : r.sessions.find(s => s.label === only));
-      return r.round !== null && race ? [{ r: r as ResultRound & { round: number }, race }] : [];
-    })
-    .sort((a, b) => b.r.round - a.r.round);
-  const line = [d.seasonLabel ?? (d.season ? String(d.season) : ''), `${wins.size} of ${(d.rounds ?? []).length || wins.size} rounds run`, 'the latest first'].filter(Boolean).join(' · ');
   const offs = (d.rounds ?? []).flatMap(cr => {
     const o = wins.has(cr.round) ? undefined : raceOff(cr);
     return o ? [{ n: cr.round, row: (open: boolean) => offRow(d, cr, o, open) }] : [];
   });
+  // One row a round: a race stored empty (family A's) for a round whose race was called off gives way to its note.
+  const raced = (d.results ?? [])
+    .flatMap(r => {
+      const only = r.round === null ? undefined : wins.get(r.round)?.only;
+      const race = raceOf(r) ?? (only === undefined ? undefined : r.sessions.find(s => s.label === only));
+      return r.round !== null && race && !offs.some(o => o.n === r.round) ? [{ r: r as ResultRound & { round: number }, race }] : [];
+    })
+    .sort((a, b) => b.r.round - a.r.round);
+  const line = [d.seasonLabel ?? (d.season ? String(d.season) : ''), `${wins.size} of ${(d.rounds ?? []).length || wins.size} rounds run`, 'the latest first'].filter(Boolean).join(' · ');
   const rows = [...raced.map(({ r, race }) => ({ n: r.round, row: (open: boolean) => resultRow(d, r, race, wins.get(r.round), open, fold, raceName, moreLine) })), ...offs].sort(
     (a, b) => b.n - a.n,
   );
@@ -599,7 +605,7 @@ export function pointsLeft(d: SeriesData): PointsLeft {
   let sprints = 0;
   let sprintsRun = 0;
   for (const r of d.rounds ?? []) {
-    if (!wins.has(r.round)) races++;
+    if (!wins.has(r.round) && raceOff(r) === undefined) races++;
     if (!sprintWeekend(d, r.round, stored.get(r.round))) continue;
     if (wins.has(r.round) || sprintRun(stored.get(r.round))) sprintsRun++;
     else sprints++;
@@ -820,7 +826,7 @@ function standingsHead(d: SeriesData, wins: Map<number, RoundWin>, stored: Map<n
     line = [`${name} sprint`, sprint ? atTrack(sprint.start, cr?.tz, 'day') : ''].filter(Boolean).join(', ');
   }
   // The next points: a sprint weekend's sprint while it is still to run, else the round's Grand Prix.
-  const next = (d.rounds ?? []).find(r => !wins.has(r.round));
+  const next = roundToCome(d, wins);
   if (next) {
     const sprint = sprintWeekend(d, next.round, stored.get(next.round)) && !sprintRun(stored.get(next.round));
     const at = timed(next.round, sprint ? /^sprint$/i : /^race$/i);
@@ -1648,7 +1654,7 @@ function listCard(e: ListEntry): string {
     state = `<p class="pd-sx-st"><em class="pd-sx-tag">Season complete</em></p><p class="pd-sx-ev"><b>${who}</b></p>`;
   }
   const page = (tab: 'standings' | 'results' | 'champions', text: string) => (built(d, tab) ? `<a href="${seriesPath(d.slug, tab)}">${text}</a>` : `<span class="is-off">${text}</span>`);
-  const links = `<nav class="pd-sx-links" aria-label="${escapeHtml(d.name)}"><a href="/calendar/#${escapeHtml(d.slug)}">Calendar</a>${page('standings', 'Standings')}${page('results', 'Results')}${page('champions', 'Champions')}</nav>`;
+  const links = `<nav class="pd-sx-links" aria-label="${escapeHtml(d.name)}"><a href="/calendar/#${escapeHtml(d.slug)}">Calendar</a>${page('standings', 'Standings')}${page('results', 'Results')}${page('champions', SINGLE_EVENT_SLUGS.has(d.slug) ? 'Past winners' : 'Champions')}</nav>`;
   return (
     `<article class="pd-sx-card${over ? ' is-over' : ''}" data-type="${escapeHtml(d.category ?? '')}" data-s="${escapeHtml(d.slug)}" style="--t:${colour}">` +
     `<header class="pd-sx-head"><small>${label}</small><b>${name}</b><button type="button" class="pd-sx-fol" data-pd-follow="${escapeHtml(d.slug)}" data-on="✓" data-off="+" aria-label="Follow ${escapeHtml(d.name)}" hidden>+</button></header>` +

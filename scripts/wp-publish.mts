@@ -2186,10 +2186,11 @@ async function build(now: Date): Promise<{ pages: Page[]; health: FeedHealth[] }
   ];
   // Two pages at one address would each rewrite the same WordPress page in turn, every run: a kit drawing an address
   // another page has (a one-event series' season page, O37) stops the run before WordPress is called.
-  const paths = new Set<string>();
+  const paths = new Map<string, Page>();
   for (const p of pages) {
-    if (paths.has(p.path)) throw new Error(`two pages at ${p.path}`);
-    paths.add(p.path);
+    const first = paths.get(p.path);
+    if (first) throw new Error(`two pages at ${p.path}: "${first.title}" and "${p.title}"`);
+    paths.set(p.path, p);
   }
   log('R', `${pages.length} pages`);
   return { pages, health };
