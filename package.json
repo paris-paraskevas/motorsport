@@ -1,6 +1,6 @@
 {
   "name": "motorsport",
-  "version": "1.0.328",
+  "version": "1.0.327",
   "private": true,
   "scripts": {
     "dev": "next dev",
