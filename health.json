@@ -35,16 +35,16 @@
     "slug": "f1",
     "name": "Formula 1",
     "kind": "standings",
-    "status": "OK",
-    "note": "",
+    "status": "STALE",
+    "note": "empty answer",
     "since": "2026-12-07"
   },
   {
     "slug": "f1",
     "name": "Formula 1",
     "kind": "results",
-    "status": "OK",
-    "note": "",
+    "status": "STALE",
+    "note": "empty answer",
     "since": "2026-12-07"
   },
   {
@@ -69,7 +69,7 @@
     "kind": "results",
     "status": "OK",
     "note": "",
-    "since": "2026-12-07"
+    "since": "2026-12-08"
   },
   {
     "slug": "f2",
@@ -93,7 +93,7 @@
     "kind": "results",
     "status": "OK",
     "note": "",
-    "since": "2026-11-19"
+    "since": "2026-12-08"
   },
   {
     "slug": "f3",
@@ -117,7 +117,7 @@
     "kind": "results",
     "status": "OK",
     "note": "",
-    "since": "2026-11-17"
+    "since": "2026-12-08"
   },
   {
     "slug": "formula-e",
@@ -189,7 +189,7 @@
     "kind": "results",
     "status": "OK",
     "note": "",
-    "since": "2026-11-17"
+    "since": "2026-12-08"
   },
   {
     "slug": "indycar",
@@ -197,7 +197,7 @@
     "kind": "calendar",
     "status": "OK",
     "note": "",
-    "since": "2026-11-14"
+    "since": "2026-12-08"
   },
   {
     "slug": "motogp",
@@ -237,7 +237,7 @@
     "kind": "results",
     "status": "OK",
     "note": "",
-    "since": "2026-11-14"
+    "since": "2026-12-08"
   },
   {
     "slug": "nascar-cup",

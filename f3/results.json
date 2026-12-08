@@ -420,21 +420,21 @@
                 "0"
               ],
               [
-                "26",
+                "NC",
                 "Woohyun Shin",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Nandhavud Bhirombhakdi",
                 "DAMS Lucas Oil",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Kanato Le",
                 "ART Grand Prix",
                 "DNF",
@@ -1027,38 +1027,45 @@
                 "0"
               ],
               [
-                "26",
+                "NC",
                 "Ernesto Rivera",
                 "Campos Racing",
                 "DNF",
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Tuukka Taponen",
                 "MP Motorsport",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Brando Badoer",
                 "Rodin Motorsport",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Christian Ho",
                 "Rodin Motorsport",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Brad Benavides",
                 "AIX Racing",
                 "DNF",
+                "0"
+              ],
+              [
+                "DQ",
+                "Hiyu Yamakoshi",
+                "Van Amersfoort Racing",
+                "DSQ",
                 "0"
               ]
             ]
@@ -1268,14 +1275,14 @@
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Tuukka Taponen",
                 "MP Motorsport",
                 "DNF",
@@ -1905,21 +1912,21 @@
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Ugo Ugochukwu",
                 "Campos Racing",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Ernesto Rivera",
                 "Campos Racing",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Mattia Colnaghi",
                 "MP Motorsport",
                 "DNF",
@@ -2146,7 +2153,7 @@
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Nicola Lacorte",
                 "DAMS Lucas Oil",
                 "DNF",
@@ -2767,10 +2774,17 @@
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Freddie Slater",
                 "TRIDENT",
                 "DNF",
+                "0"
+              ],
+              [
+                "DQ",
+                "Kanato Le",
+                "ART Grand Prix",
+                "DSQ",
                 "0"
               ]
             ]
@@ -2973,28 +2987,28 @@
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Woohyun Shin",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Maciej Gladysz",
                 "ART Grand Prix",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Yevan David",
                 "AIX Racing",
                 "DNF",
@@ -3835,17 +3849,24 @@
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Ricardo Escotto",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Nicola Lacorte",
                 "DAMS Lucas Oil",
                 "DNF",
+                "0"
+              ],
+              [
+                "DQ",
+                "Matteo De Palo",
+                "TRIDENT",
+                "DSQ",
                 "0"
               ]
             ]
@@ -4470,7 +4491,7 @@
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Freddie Slater",
                 "TRIDENT",
                 "DNF",
@@ -4676,28 +4697,28 @@
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Matteo De Palo",
                 "TRIDENT",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Yevan David",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Nandhavud Bhirombhakdi",
                 "DAMS Lucas Oil",
                 "DNS",
@@ -5318,14 +5339,14 @@
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Maciej Gladysz",
                 "ART Grand Prix",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Jin Nakamura",
                 "Hitech",
                 "DNF",
@@ -5510,49 +5531,49 @@
                 "0"
               ],
               [
-                "24",
+                "NC",
                 "Enzo Deligny",
                 "Van Amersfoort Racing",
                 "DNF",
                 "0"
               ],
               [
-                "25",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "26",
+                "NC",
                 "Kanato Le",
                 "ART Grand Prix",
                 "DNF",
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Salim Hanna",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Jin Nakamura",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Gerrard Xie",
                 "DAMS Lucas Oil",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Maciej Gladysz",
                 "ART Grand Prix",
                 "DNF",
@@ -6145,42 +6166,42 @@
                 "0"
               ],
               [
-                "25",
+                "NC",
                 "Tuukka Taponen",
                 "MP Motorsport",
                 "DNF",
                 "0"
               ],
               [
-                "26",
+                "NC",
                 "Pedro Clerot",
                 "Rodin Motorsport",
                 "DNF",
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Woohyun Shin",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Gerrard Xie",
                 "DAMS Lucas Oil",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Maciej Gladysz",
                 "ART Grand Prix",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
@@ -6379,35 +6400,35 @@
                 "0"
               ],
               [
-                "26",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Freddie Slater",
                 "TRIDENT",
                 "DNF",
                 "2"
               ],
               [
-                "28",
+                "NC",
                 "Ernesto Rivera",
                 "Campos Racing",
                 "DNF",
                 "0"
               ],
               [
-                "29",
+                "NC",
                 "Fionn Mclaughlin",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "30",
+                "NC",
                 "Gerrard Xie",
                 "DAMS Lucas Oil",
                 "DNF",
@@ -7201,56 +7222,56 @@
                 "0"
               ],
               [
-                "21",
+                "NC",
                 "Freddie Slater",
                 "TRIDENT",
                 "DNF",
                 "0"
               ],
               [
-                "22",
+                "NC",
                 "Fionn Mclaughlin",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "23",
+                "NC",
                 "Enzo Deligny",
                 "Van Amersfoort Racing",
                 "DNF",
                 "0"
               ],
               [
-                "24",
+                "NC",
                 "Bruno Del Pino",
                 "Van Amersfoort Racing",
                 "DNF",
                 "0"
               ],
               [
-                "25",
+                "NC",
                 "Maciej Gladysz",
                 "ART Grand Prix",
                 "DNF",
                 "0"
               ],
               [
-                "26",
+                "NC",
                 "Jose Garfias",
                 "PREMA Racing",
                 "DNF",
                 "0"
               ],
               [
-                "27",
+                "NC",
                 "Woohyun Shin",
                 "Hitech",
                 "DNF",
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Fernando Barrichello",
                 "AIX Racing",
                 "DNF",
@@ -7463,7 +7484,7 @@
                 "0"
               ],
               [
-                "28",
+                "NC",
                 "Hiyu Yamakoshi",
                 "Van Amersfoort Racing",
                 "DNF",
