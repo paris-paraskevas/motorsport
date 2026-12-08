@@ -4,9 +4,17 @@
 // each disqualified car under it and why). Pure, as render.ts: the curated file in, the stored shapes out. The publisher
 // reads it in place of a fetch (scripts/wp-publish.mts).
 //
-// A driver is kept as the PDF prints him, "Surname, First" ("van der Linde, Sheldon"), a pseudonym as one word; an
-// entrant (the PDF's B: or E:) and a sponsor (its S:) as printed, in the team's own spelling where the PDF uses capitals
-// the team does not ("BLACK FALCON" → "Black Falcon"). A gap is kept without its plus ("1.168", "1 lap").
+// How a name is curated, so each race is curated the same way. A driver is "Surname, First" ("van der Linde, Sheldon"),
+// a pseudonym as one word, and reads the same on every page: as the organisers' sheets print the driver in full, where
+// they differ the fullest spelling any sheet prints (Kevin Küpper, Anton Abée, Frédéric Vervisch; a misprint such as
+// "Bejamin", "Guliano", "Philpp" or "FielenbachAlexander" read as the other sheets give it), else the spelling Paddock
+// already prints (Felipe Fernández Laser, the 24 Hours' winner of 2023 in its champions.json); a driver no sheet prints
+// otherwise stays as printed (Bernd Kuepper), and a name the sheet quotes is the one the driver races under ('Benjamin
+// Hites'). An entrant (the PDF's B: or E:) and a sponsor (its S:) follow the same rule (KKrämer Racing), without a
+// company's legal form (GmbH, GmbH & Co. KG, SRL: drawing O's "PROsport racing"), a club's registered name whole
+// ("MSC Sinzig e.V. im ADAC"), in the team's own spelling where the PDF uses capitals the team does not ("BLACK FALCON"
+// → "Black Falcon"). A class reads as the class result names it ("VT2-RWD" in the German sheets, "VT2 Hecka" in the
+// English). A gap is kept without its plus ("1.168", "1 lap").
 
 import type { SeriesRoundEntry } from '@/lib/types';
 import type { ResultRound, ResultSession } from './render';
@@ -234,16 +242,32 @@ function raceOf(at: string, v: unknown): NordRace {
   const overall = listOf(where, o, 'overall', finisherOf, true) ?? [];
   const misplaced = overall.findIndex((x, i) => x.pos !== i + 1);
   if (misplaced >= 0) fail(where, `overall ${misplaced + 1} holds place ${overall[misplaced].pos}`);
+  const started = count(where, o, 'started', 1);
+  const classified = count(where, o, 'classified', 1);
+  if (classified > started) fail(where, `classified ${classified} is more than started ${started}`);
+  // The class result and the overall result must agree, or the race stops for a look: each class's winner is the top
+  // ten's first car of its class, or a car behind the top ten when its class has none there.
+  const winners = listOf(where, o, 'winners', winnerOf, true) ?? [];
+  const twice = winners.find((w, i) => winners.findIndex(x => x.class === w.class) !== i);
+  if (twice) fail(where, `${twice.class} has two winners`);
+  for (const w of winners) {
+    const first = overall.find(x => x.class === w.class);
+    if (first ? first.pos !== w.pos || first.car !== w.car : w.pos <= overall.length) {
+      fail(where, `${w.class}'s winner, #${w.car} in ${w.pos}, is not the first car of its class overall`);
+    }
+  }
+  const cars = winners.reduce((n, w) => n + w.cars, 0);
+  if (cars > started) fail(where, `the classes hold ${cars} cars, more than the ${started} that started`);
   const disqualified = listOf(where, o, 'disqualified', disqualifiedOf, false);
   const poles = listOf(where, o, 'poles', poleOf, false);
   const top = listOf(where, o, 'top', topOf, false);
   return {
     round,
     sources: sourcesOf(where, o.sources),
-    started: count(where, o, 'started', 1),
-    classified: count(where, o, 'classified', 1),
+    started,
+    classified,
     overall,
-    winners: listOf(where, o, 'winners', winnerOf, true) ?? [],
+    winners,
     ...(disqualified ? { disqualified } : {}),
     ...(poles ? { poles } : {}),
     ...(top ? { top } : {}),
@@ -251,7 +275,8 @@ function raceOf(at: string, v: unknown): NordRace {
 }
 
 /** race-results.json, checked: each season's races in the file's order. A wrong value throws, naming the file, the race
- *  and the field, so a hand edit stops the run before anything is published. */
+ *  and the field; the publisher then keeps the stored results (STALE, the message on /status/), so a hand edit it
+ *  cannot read never reaches a page. */
 export function raceResultsOf(slug: string, raw: unknown): Map<number, NordRace[]> {
   const file = `content/series/${slug}/race-results.json`;
   if (!isObj(raw)) return fail(file, 'must hold each season\'s races under its year, such as { "2026": [ … ] }');

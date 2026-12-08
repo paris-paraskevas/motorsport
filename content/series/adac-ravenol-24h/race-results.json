@@ -39,7 +39,7 @@
         {"class": "V5", "cars": 5, "pos": 65, "car": "444", "model": "Porsche Cayman CM12", "entrant": "Adrenalin Motorsport Team Mainhattan Wheels", "crew": ["Korn, Ulrich", "Korn, Tobias", "Korn, Daniel", "Levlev, Serghei"]},
         {"class": "V6", "cars": 5, "pos": 59, "car": "448", "model": "Porsche Cayman S", "crew": ["Weber, Christian", "Knötschke, Christian", "Müller, Alexander", "Krey, Dr. Torsten"]},
         {"class": "VT2 Front", "cars": 5, "pos": 61, "car": "474", "model": "VW Golf GTI", "crew": ["Hrubesch, Boris", "Hebig, Fritz", "Tillmann, Fabian", "Wolpertinger, Michael"]},
-        {"class": "VT2 Hecka", "cars": 9, "pos": 49, "car": "500", "model": "BMW 330i", "crew": ["Stahlschmidt, Philipp", "Leisen, Philipp", "Zils, Daniel", "Sub7BTG"]}
+        {"class": "VT2 Hecka", "cars": 9, "pos": 49, "car": "500", "model": "BMW 330i", "entrant": "Adrenalin Motorsport Team Mainhattan Wheels", "crew": ["Stahlschmidt, Philipp", "Leisen, Philipp", "Zils, Daniel", "Sub7BTG"]}
       ],
       "disqualified": [
         {"car": "84", "class": "SP 9", "model": "Lamborghini Huracan GT3 EVO2", "entrant": "Red Bull Team ABT", "crew": ["Engstler, Luca", "Bortolotti, Mirko", "Niederhauser, Patric"], "laps": 156, "across": 2, "why": "The stewards disqualified the car on 12 June: a post-race inspection found excessive power output, outside the Balance of Performance's tolerance.", "source": "https://www.24h-rennen.de/en/2026/06/12/abt-lambo-disqualified/"}

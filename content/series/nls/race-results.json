@@ -29,7 +29,7 @@
         {"class": "SP10", "cars": 9, "pos": 36, "car": "176", "model": "Mercedes-AMG GT4", "entrant": "PROsport racing", "crew": ["Abée, Anton", "Himmels, Yannik", "Viebahn, Jörg"]},
         {"class": "SP2T", "cars": 3, "pos": 58, "car": "109", "model": "Toyota GR Yaris", "entrant": "TOYOTA GAZOO ROOKIE Racing", "crew": ["Toyoda, Daisuke", "Ishiura, Hiroaki", "Oshima, Kazuya"]},
         {"class": "SP3T", "cars": 4, "pos": 63, "car": "321", "model": "Audi RS3 TCR", "crew": ["Ebrahim, Pedro Carvalho", "Berthon, Nathanael", "Rosenbach, Moritz", "Bückle, Markus"]},
-        {"class": "SP4", "cars": 2, "pos": 96, "car": "250", "model": "BMW 325i", "crew": ["Küpper, Bernd", "Mönch, Michael", "Küpper, Kevin"]},
+        {"class": "SP4", "cars": 2, "pos": 96, "car": "250", "model": "BMW 325i", "crew": ["Kuepper, Bernd", "Mönch, Michael", "Küpper, Kevin"]},
         {"class": "SP7", "cars": 2, "pos": 57, "car": "69", "model": "Porsche 718 Cayman GT4 CS", "entrant": "APEXWERK RACING", "crew": ["Lempart, Damian", "Pydys, Jacek"]},
         {"class": "SP9 Am", "cars": 4, "pos": 16, "car": "5", "model": "Porsche 911 GT3 R", "entrant": "Black Falcon Team EAE", "crew": ["Kaya, Mustafa Mehmet", "Piana, Gabriele", "Stursberg, Mike"]},
         {"class": "SP9 Pro", "cars": 15, "pos": 1, "car": "99", "model": "BMW M4 GT3 EVO", "entrant": "ROWE RACING", "crew": ["Harper, Dan", "Pepper, Jordan"]},
@@ -64,7 +64,7 @@
         {"car": "321", "class": "SP3T", "model": "Audi RS3 TCR", "crew": ["Ebrahim, Pedro Carvalho", "Berthon, Nathanael", "Rosenbach, Moritz", "Bückle, Markus"], "time": "9:30.938"},
         {"car": "444", "class": "V5", "model": "Porsche Cayman", "entrant": "Adrenalin Motorsport Team Mainhattan Wheels", "crew": ["Korn, Ulrich", "Korn, Tobias", "Korn, Daniel"], "time": "9:35.958"},
         {"car": "111", "class": "BMW 325i", "model": "BMW 325i", "sponsor": "Team JSCompetition", "crew": ["Becker, Eugen", "Spölgen, Jonas"], "time": "9:54.991"},
-        {"car": "250", "class": "SP4", "model": "BMW 325i", "crew": ["Küpper, Bernd", "Mönch, Michael", "Küpper, Kevin"], "time": "10:25.226"}
+        {"car": "250", "class": "SP4", "model": "BMW 325i", "crew": ["Kuepper, Bernd", "Mönch, Michael", "Küpper, Kevin"], "time": "10:25.226"}
       ]
     },
     {
@@ -136,7 +136,7 @@
         {"car": "145", "class": "SP8T", "model": "BMW M2 CS Racing", "entrant": "Schubert Motorsport", "crew": ["Holzem, Juliano", "Nilsson, Alfred", "Holzem, Sandro"], "time": "9:19.695"},
         {"car": "447", "class": "V5", "model": "Porsche Cayman", "crew": ["Klinkmüller, Philip", "Beckwermert, Matthias"], "time": "9:34.728"},
         {"car": "111", "class": "BMW 325i", "model": "BMW 325i", "sponsor": "Team JSCompetition", "crew": ["Becker, Eugen", "Spölgen, Jonas"], "time": "9:51.805"},
-        {"car": "250", "class": "SP4", "model": "BMW 325i", "crew": ["Küpper, Bernd", "Küpper, Kevin", "Mönch, Michael", "Welschar, Carsten"], "time": "10:25.644"},
+        {"car": "250", "class": "SP4", "model": "BMW 325i", "crew": ["Kuepper, Bernd", "Küpper, Kevin", "Mönch, Michael", "Welschar, Carsten"], "time": "10:25.644"},
         {"car": "380", "class": "SP2T", "model": "BITTER Corsa", "crew": ["Schäffer, Christian", "Morhin, Björn", "Lippka, Katharina", "Soumagne, Jan"], "time": "10:38.837"},
         {"car": "529", "class": "V3", "model": "BMW 318is", "crew": ["Thomas, Reiner", "Schmitz, Manfred", "Thomas, Katja"], "time": "11:40.301"}
       ]
@@ -227,7 +227,7 @@
         {"class": "Cup 3", "cars": 17, "pos": 22, "car": "962", "model": "Porsche 718 Cayman GT4 CS", "entrant": "W&S Motorsport", "crew": ["Stegmann, Lorenz", "Oberheim, Moritz"]},
         {"class": "SP10", "cars": 6, "pos": 19, "car": "176", "model": "Mercedes-AMG GT4", "entrant": "PROsport racing", "crew": ["Abée, Anton", "Himmels, Yannik", "Viebahn, Jörg"]},
         {"class": "SP3T", "cars": 6, "pos": 38, "car": "312", "model": "Porsche 982 Turbo", "entrant": "Schmickler Performance powered by Ravenol", "crew": ["Wawer, Achim", "Karch, Claudius"], "marked": {"Wawer, Achim": "DSQ"}},
-        {"class": "SP4", "cars": 1, "pos": 71, "car": "250", "model": "BMW 325i", "crew": ["Küpper, Bernd", "Küpper, Kevin"]},
+        {"class": "SP4", "cars": 1, "pos": 71, "car": "250", "model": "BMW 325i", "crew": ["Kuepper, Bernd", "Küpper, Kevin"]},
         {"class": "SP9 Am", "cars": 6, "pos": 10, "car": "786", "model": "Lamborghini Huracan GT3 EVO II", "entrant": "Renazzo Motorsport", "crew": ["Nana, Sak", "Breuer, Christoph", "Schmidtmann, Dieter"]},
         {"class": "SP9 Pro", "cars": 6, "pos": 1, "car": "17", "model": "Porsche 911 GT3 R", "entrant": "Dunlop Motorsport", "crew": ["Menzel, Nico", "Müller, Sven"]},
         {"class": "SP9 Pro-Am", "cars": 5, "pos": 3, "car": "48", "model": "Porsche 911 GT3 R EVO", "entrant": "48 LOSCH Motorsport by Black Falcon", "crew": ["Assenheimer, Patrick", "Müller, Tobias", "Pereira, Dylan"]},
@@ -256,7 +256,7 @@
         {"car": "524", "class": "VT2-RWD", "model": "Toyota Supra", "entrant": "SRS Team Sorg Rennsport", "crew": ["Ooms, Piet-Jan", "Timis, Ionuc Catalin", "Fagg, Charlie"], "time": "9:23.703"},
         {"car": "447", "class": "V5", "model": "Porsche Cayman", "crew": ["Klinkmüller, Philip", "Beckwermert, Matthias"], "time": "9:40.842"},
         {"car": "100", "class": "BMW 325i", "model": "BMW 325i", "crew": ["Frisse, Oliver", "Hausmeier, Henning"], "time": "9:58.424"},
-        {"car": "250", "class": "SP4", "model": "BMW 325i", "crew": ["Küpper, Bernd", "Küpper, Kevin"], "time": "10:09.750"},
+        {"car": "250", "class": "SP4", "model": "BMW 325i", "crew": ["Kuepper, Bernd", "Küpper, Kevin"], "time": "10:09.750"},
         {"car": "529", "class": "V3", "model": "BMW 318i", "crew": ["Thomas, Reiner", "Schmitz, Manfred", "Thomas, Katja"], "time": "11:04.210"}
       ]
     },

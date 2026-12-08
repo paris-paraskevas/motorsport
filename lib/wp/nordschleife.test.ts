@@ -99,6 +99,32 @@ describe('raceResultsOf', () => {
     expect(read(order)).toThrow('overall 3 holds place 4');
     expect(() => raceResultsOf('nls', { '2026': [race(), race()] })).toThrow('2026 holds round 2 twice');
   });
+
+  it('stops a race whose class result and overall result disagree', () => {
+    const winnerOf = (r: Record<string, unknown>, cls: string) => (r.winners as Record<string, unknown>[]).find(w => w.class === cls) as Record<string, unknown>;
+    const counts = race();
+    counts.classified = 130;
+    expect(read(counts)).toThrow('classified 130 is more than started 129');
+    const car = race();
+    winnerOf(car, 'SP9 Pro').car = '44';
+    expect(read(car)).toThrow("SP9 Pro's winner, #44 in 1, is not the first car of its class overall");
+    const place = race();
+    winnerOf(place, 'SP9 Pro').pos = 2;
+    expect(read(place)).toThrow("SP9 Pro's winner, #99 in 2, is not the first car of its class overall");
+    const twice = race();
+    (twice.winners as Record<string, unknown>[])[1].class = 'SP9 Pro';
+    expect(read(twice)).toThrow('SP9 Pro has two winners');
+    const cars = race();
+    winnerOf(cars, 'SP9 Pro').cars = 120;
+    expect(read(cars)).toThrow('more than the 129 that started');
+  });
+
+  it("keeps NLS5's poles from Top Qualifying and its provisional print", () => {
+    const races = racesOf('nls');
+    expect(races.filter(r => r.sources.provisional).map(r => r.round)).toEqual([5]);
+    const poles = races.flatMap(r => (r.poles ?? []).filter(p => p.from === 'topQualifying').map(p => [r.round, p.class, p.car, p.time]));
+    expect(poles).toEqual([[5, 'SP 9', '45', '8:10.275'], [5, 'SP-X', '81', '8:16.166']]);
+  });
 });
 
 describe('nordschleifeRounds', () => {

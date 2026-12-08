@@ -6,7 +6,7 @@ Paddock is out of early access. Fifteen championships in one place, every sessio
 
 ## 1.0.330 — 2026-12-08
 
-The NLS and the 24 Hours Nürburgring now take their results from the organisers' official result sheets. Each NLS race of 2026 that reached the flag lists its first ten cars overall, with their crews, teams, classes, laps and gaps, where it used to name only the winning crew; and the 24 Hours has its result for the first time, as classified after the stewards disqualified the Lamborghini that crossed the line second. The 24 Hours' weekend in May now has its place on the calendar beside the other series, and its history and its list of winners name the 2026 podium and the winning team as the official result does.
+The 24 Hours Nürburgring's May weekend now goes by its name, the 54th ADAC RAVENOL 24h Nürburgring, where it read "Nordschleife". Its history and its list of winners name the 2026 podium as the official result does: Mercedes-AMG Team RAVENOL ahead of the Walkenhorst Aston Martin and the Rowe BMW, after the stewards disqualified the Lamborghini that crossed the line second. Behind the scenes: the NLS and the 24 Hours now take their results from the organisers' official result sheets, each NLS race of 2026 that reached the flag with its first ten cars overall, every class's winner and each disqualified car, and the 24 Hours with its result and its pole shootout. Their new pages will show them; nothing else changes for readers yet.
 
 ## 1.0.329 — 2026-12-08
 
