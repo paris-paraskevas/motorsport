@@ -1,25 +1,35 @@
 // A season's title race (O29): each round's name, local race day and winner, and the points of the season's top three
 // after every round, from Jolpica, into content/series/<slug>/title-race-<season>.json. The file's words (the band's
-// line, the turning points, the decider) are written by hand and kept: a run replaces only `rounds` and `drivers`.
+// line, the turning points, the decider) are written by hand and kept: a run replaces only `rounds` and `drivers`, and
+// the numbers of a decider before the last round. In the series' current season (rounds.json's), the names are the
+// site's own (O30): a driver as drivers.json writes him, by Jolpica's code ("Kimi Antonelli" for its "Andrea Kimi
+// Antonelli"), and a race as rounds.json names it, a bracketed place dropped ("São Paulo Grand Prix" for its "Brazilian
+// Grand Prix"). A past season keeps Jolpica's names: drivers.json and rounds.json are the current season's.
 //
 //   npx tsx scripts/fetch-title-race.mts 2025
 //   npx tsx scripts/fetch-title-race.mts 2026 --slug f1
 //
 // By hand, after a season's last race (rules.md § 12):
-//   1. Run it for the season. It writes the numbers and prints each round's day, winner and the three totals.
+//   1. Run it for the season. It writes the numbers and prints each round's day, winner and the three totals, and the
+//      names it took from the site's files.
 //   2. Check the totals against formula1.com's season results for each of the three (/en/results/<season>/drivers/…),
 //      and the days and winners against /en/results/<season>/races.
 //   3. Write the band's line (`intro`), the turning points (`turns`) and the decider in the same file, every claim with
-//      its sources, checked against formula1.com or the FIA.
+//      its sources, checked against formula1.com or the FIA. A title settled before the last round: give the decider
+//      its `round` and the three it was between as `drivers` ([{ "name": … }], the names as step 1 printed them), then
+//      run it again. It writes each one's team, points before and after the round and place in its race, and prints
+//      them for the same checks as step 2.
 //   4. npx tsx scripts/bundle-content.mts, then the publish run --only /series/<slug>/.
 //
-// Jolpica allows four calls a second and 500 an hour, so the calls go 650 ms apart: 28 for a 24-round season.
+// Jolpica allows four calls a second and 500 an hour, so the calls go 650 ms apart: 28 for a 24-round season, one more
+// for a decider before the last round.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchCircuit } from '../lib/circuits';
 import { JOLPICA_USER_AGENT } from '../lib/fetch-upstream';
-import { loadTeamNames, officialTeamName, type TitleRaceFile } from '../lib/series-content';
+import { loadRounds } from '../lib/rounds-loader';
+import { loadCuratedDrivers, loadTeamNames, officialTeamName, type TitleRaceFile } from '../lib/series-content';
 
 const argv = process.argv.slice(2);
 const season = Number(argv[0]);
@@ -65,6 +75,22 @@ async function raceDay(race: JRace): Promise<{ day: string; local: boolean }> {
 
 const fullName = (d: JDriver) => `${d.givenName} ${d.familyName}`;
 
+const dir = join(process.cwd(), 'content', 'series', slug);
+const curated = await loadRounds(dir);
+const current = curated?.season === season;
+const roster = new Map<string, string>();
+for (const t of current ? ((await loadCuratedDrivers(slug))?.teams ?? []) : []) for (const x of t.drivers) if (x.code) roster.set(x.code, x.name);
+const raceNames = new Map<number, string>(current ? (curated?.rounds ?? []).map(r => [r.round, r.name.replace(/\s*\([^)]*\)\s*$/, '')]) : []);
+/** A driver by the site's name in the current season, matched by code; else Jolpica's. */
+const siteName = (d: JDriver): string => (d.code ? roster.get(d.code) : undefined) ?? fullName(d);
+const renamed = new Set<string>();
+/** siteName for a name the file writes, each change kept for the print. */
+function nameOf(d: JDriver): string {
+  const name = siteName(d);
+  if (name !== fullName(d)) renamed.add(`${fullName(d)} → ${name}`);
+  return name;
+}
+
 const races = (await get<{ MRData: { RaceTable: { Races: JRace[] } } }>('races/?limit=100')).MRData.RaceTable.Races;
 if (races.length === 0) throw new Error(`no ${season} calendar`);
 const winners = new Map(
@@ -101,18 +127,20 @@ for (const race of races) {
   const { day, local } = await raceDay(race);
   if (!local) unmatched.push(`${n} ${race.raceName}`);
   const top = tables[n - 1]?.[0];
+  const name = raceNames.get(n) ?? race.raceName;
+  if (name !== race.raceName) renamed.add(`R${n} ${race.raceName} → ${name}`);
   rounds.push({
     round: n,
-    name: race.raceName,
+    name,
     date: day,
-    winner: w ? fullName(w.Driver) : '',
+    winner: w ? nameOf(w.Driver) : '',
     team: w ? team(w.Constructor.name) : '',
-    leader: top ? fullName(top.Driver) : '',
+    leader: top ? nameOf(top.Driver) : '',
     lead: Number(top?.points ?? 0),
   });
 }
 const drivers: TitleRaceFile['drivers'] = three.map(s => ({
-  name: fullName(s.Driver),
+  name: nameOf(s.Driver),
   code: s.Driver.code ?? s.Driver.familyName.slice(0, 3).toUpperCase(),
   team: team(s.Constructors[s.Constructors.length - 1]?.name ?? ''),
   last: Number(lastRace?.Results?.find(x => x.Driver.driverId === s.Driver.driverId)?.position) || null,
@@ -123,6 +151,28 @@ const drivers: TitleRaceFile['drivers'] = three.map(s => ({
 const file = join(process.cwd(), 'content', 'series', slug, `title-race-${season}.json`);
 const kept: Record<string, unknown> = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
 for (const k of ['season', 'sprints', 'rounds', 'drivers']) delete kept[k];
+
+// A decider before the last round (O30): the file names its round and the three it was between; the run writes each
+// one's team, points before and after the round and place in its race.
+const decider = kept.decider as { round?: unknown; drivers?: { name?: unknown }[] } | undefined;
+let decided = '';
+if (decider?.round !== undefined) {
+  const at = Number(decider.round);
+  if (!Number.isInteger(at) || at < 2 || at > last) throw new Error(`decider.round ${JSON.stringify(decider.round)}: not a round from 2 to ${last}`);
+  const named = Array.isArray(decider.drivers) ? decider.drivers.map(x => x?.name) : [];
+  if (named.length !== 3 || !named.every((x): x is string => typeof x === 'string')) throw new Error('decider.drivers: name the three it was between, each as { "name": … }');
+  const race = (await get<{ MRData: { RaceTable: { Races: JRace[] } } }>(`${at}/results/?limit=100`)).MRData.RaceTable.Races[0];
+  const filled = named.map(name => {
+    const res = race?.Results?.find(x => siteName(x.Driver) === name);
+    const id = res?.Driver.driverId;
+    const before = tables[at - 2].find(x => x.Driver.driverId === id);
+    const after = tables[at - 1].find(x => x.Driver.driverId === id);
+    if (!res || !before || !after) throw new Error(`decider: no ${name} in round ${at}'s result and the standings either side of it`);
+    return { name, team: team(res.Constructor.name), before: Number(before.points), position: Number(res.position) || null, after: Number(after.points) };
+  });
+  decider.drivers = filled;
+  decided = `decider, round ${at} (${rounds[at - 1].name}): ${filled.map(x => `${x.name} (${x.team}) ${x.before} → P${x.position ?? '–'} → ${x.after}`).join('; ')}`;
+}
 const words = Object.entries(kept).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v, null, 2).replace(/\n/g, '\n  ')}`);
 const line = (x: object) => `    ${JSON.stringify(x).replace(/":/g, '": ').replace(/,"/g, ', "')}`;
 writeFileSync(
@@ -135,5 +185,7 @@ for (const r of rounds) {
   console.log(`${String(r.round).padStart(2)}  ${r.date}  ${r.name.padEnd(26)} ${r.winner.padEnd(18)} ${totals}  led by ${r.leader} ${r.lead}`);
 }
 console.log(`teams: ${[...new Set([...drivers.map(d => d.team), ...rounds.map(r => r.team)])].join(', ')}`);
+if (renamed.size) console.log(`the site's names: ${[...renamed].join('; ')}`);
+if (decided) console.log(decided);
 if (unmatched.length) console.log(`UTC days, no circuit time zone matched: ${unmatched.join('; ')}`);
 console.log(`${calls} calls; wrote ${file}`);

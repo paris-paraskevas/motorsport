@@ -887,10 +887,10 @@ describe('seriesTitleRace', () => {
     expect(b).toContain('<a class="pd-ch-door" href="/series/f1/2026/"><small>/series/f1/2026/</small><b>The 2026 season</b>');
   });
 
-  it('turns the reigning card’s button to the title race, and leaves the current season’s page alone', () => {
-    expect(seriesChampions(td).body).toContain('<a href="/series/f1/2025/">2025 title race →</a>');
+  it('turns the reigning card’s button to the title race, and gives the current season’s address to its own once its file exists (O30)', () => {
+    expect(seriesChampions(td).body).toContain('<div class="pd-ch-acts"><a href="/series/f1/2025/">2025 title race →</a></div>');
     const now = { ...race, season: 2026 };
-    expect(seriesFamily({ ...td, titleRaces: [now] }).map(p => p.path)).not.toContain('/series/f1/2026/');
+    expect(seriesFamily({ ...td, titleRaces: [race, now] }).filter(p => p.path === '/series/f1/2026/').map(p => p.title)).toEqual(['Formula 1 2026 title race']);
   });
 
   it('escapes every word from the file, and keeps names out of the chart’s separators', () => {
@@ -960,6 +960,181 @@ describe('title-race-2025.json', () => {
     const champs = JSON.parse(readFileSync(path.join(process.cwd(), 'content/series/f1/champions.json'), 'utf8')) as { year: number; points: number; runnerUpPoints: number }[];
     const c = champs.find(s => s.year === 2025);
     expect([race.drivers[0].points[23], race.drivers[1].points[23]]).toEqual([c?.points, c?.runnerUpPoints]);
+  });
+});
+
+describe('seriesTitleRace, a title settled before the last round (O30)', () => {
+  const file = (name: string) => JSON.parse(readFileSync(path.join(process.cwd(), 'content/series/f1', name), 'utf8'));
+  const roster = file('drivers.json') as { teams: { name: string; color: string; drivers: { name: string; code?: string }[] }[] };
+  const before = file('title-race-2025.json') as TitleRaceFile;
+  const race = file('title-race-2026.json') as TitleRaceFile;
+  const rounds = (file('rounds.json').rounds as { round: number; name: string; startDate: string; endDate: string }[]).map(r => ({ round: r.round, name: r.name, startDate: r.startDate, endDate: r.endDate, venue: null }));
+  const td: SeriesData = {
+    slug: 'f1',
+    name: 'Formula 1',
+    short: 'F1',
+    season: 2026,
+    sites: SITES,
+    standings: [{ title: 'Drivers', columns: ['Pos', 'Driver', 'Team', 'Pts'], rows: [['1', 'Kimi Antonelli', 'Mercedes', '442'], ['2', 'Max Verstappen', 'Red Bull Racing', '341']] }],
+    results: null,
+    calendar: null,
+    rounds,
+    teams: roster.teams.map(t => ({ name: t.name, colour: t.color, drivers: t.drivers })),
+    champions: {
+      seasons: file('champions.json'),
+      notes: file('champion-notes.json'),
+      records: file('record-notes.json'),
+      historic: file('historic-team-colors.json').teams,
+      names: file('team-names.json'),
+    },
+    titleRaces: [before, race],
+  };
+  const page = seriesTitleRace(td, race);
+  const b = page.body;
+
+  it('takes the current season’s address, the only page there', () => {
+    expect(page).toMatchObject({ path: '/series/f1/2026/', title: 'Formula 1 2026 title race', template: 'page-wide' });
+    const paths = seriesFamily(td).map(p => p.path);
+    expect(paths.filter(p => p === '/series/f1/2026/')).toHaveLength(1);
+    expect(paths).toContain('/series/f1/2025/');
+  });
+
+  it('names the champion in the band, by the site’s name, with the margin and the band’s line', () => {
+    expect(b).toContain('<section class="pd-tr-band" style="--t:#27F4D2">');
+    expect(b).toContain(
+      '<p class="pd-tr-kick">Formula 1 · 2026 season</p><h1>The 2026 title race</h1><p class="pd-tr-intro">Settled with four rounds to spare, by the youngest champion in Formula 1&#39;s history.',
+    );
+    expect(b).toContain('<p class="name">Kimi Antonelli</p><p class="team">Mercedes · his first title</p><p class="by">by <b>101 points</b></p><p class="who">442 to Max Verstappen&#39;s 341</p>');
+    expect(b).not.toContain('Andrea');
+  });
+
+  it('ranks the final three with the gap, the wins and the rounds each led', () => {
+    expect(b).toContain(
+      '<li class="lead" style="--t:#27F4D2"><span class="p">1</span><span class="nm"><b>Kimi Antonelli</b><small>Mercedes</small></span>' +
+        '<span class="pts"><b>442</b><small>points</small></span><span class="ex"><b>10 wins</b> · led after 21 rounds</span></li>',
+    );
+    expect(b).toContain('<span class="pts"><b>341</b><small class="gap">101 points behind</small></span><span class="ex"><b>5 wins</b> · never led</span>');
+    expect(b).toContain('<span class="pts"><b>294</b><small class="gap">148 points behind</small></span><span class="ex"><b>3 wins</b> · led after 2 rounds</span>');
+  });
+
+  it('draws the chart from the file, the races by the site’s names, and opens each weekend from the table', () => {
+    expect(b).toContain('<p>After each of the 23 rounds, sprints included</p>');
+    expect(b).toContain('data-pd-race="23|3 5 9 13 16 19|ANT~Antonelli~#27F4D2~0~18,47,72,');
+    expect(b).toContain(';RUS~Russell~#27F4D2~1~25,51,63,');
+    expect(b).toContain('|Australian GP~8 Mar~Russell~2~25;Chinese GP~15 Mar~Antonelli~2~51;Japanese GP~29 Mar~Antonelli~0~72;');
+    expect(b).toContain(';Barcelona-Catalunya GP~14 Jun~Hamilton~0~156;');
+    expect(b).toContain(';Bahrain GP~4 Oct~Verstappen~0~320;');
+    expect(b).toContain(';São Paulo GP~8 Nov~Norris~0~390;');
+    expect(b.match(/<td class="gp"><a href="\/series\/f1\/2026\/round-\d+\/">/g)).toHaveLength(23);
+    expect(b).toContain(
+      '<tr><td class="n">7</td><td class="gp"><a href="/series/f1/2026/round-7/">Barcelona-Catalunya Grand Prix</a></td><td class="dt">14 Jun</td>' +
+        '<td class="wn"><i class="pd-tc" style="--t:#DC0000"></i>Hamilton</td><td class="on">156</td><td>55</td><td>106</td><td class="ld">Antonelli</td></tr>',
+    );
+    // 2025's races have no weekend pages here.
+    expect(seriesTitleRace(td, before).body).not.toContain('<td class="gp"><a');
+  });
+
+  it('tells the six turning points, each with the three after it', () => {
+    expect(b).toContain('<div class="pd-sh"><h2>Six turning points</h2><p>Numbered as on the chart</p></div>');
+    expect(b.match(/<li class="pd-tr-turn">/g)).toHaveLength(6);
+    expect(b).toContain(
+      '<li class="pd-tr-turn"><header><span class="n">1</span><div><b>Japanese Grand Prix</b><small>Round 3 · 29 Mar</small></div></header>' +
+        '<p>Antonelli wins again and takes the lead from Russell by 9 points, the youngest driver ever to lead the standings. He leads after every round from here.</p>' +
+        '<p class="pd-tr-after"><span class="lab">After it</span><span><i class="pd-tc" style="--t:#27F4D2"></i>Antonelli <b>72</b></span>' +
+        '<span><i class="pd-tc" style="--t:#27F4D2"></i>Russell <b>63</b></span><span><i class="pd-tc" style="--t:#1E3A8A"></i>Verstappen <b>12</b></span></p></li>',
+    );
+    expect(b).toContain('<span class="n">5</span><div><b>Bahrain Grand Prix</b><small>Round 16 · 4 Oct</small></div>');
+    expect(b).toContain('<span class="n">6</span><div><b>Mexico City Grand Prix</b><small>Round 19 · 1 Nov</small></div>');
+  });
+
+  it('sets out the decider at its own round: Hamilton beside the two Mercedes, in Ferrari’s red, and the points after it', () => {
+    expect(b).toContain('<div class="pd-sh"><h2>The decider</h2><p>Mexico City Grand Prix · 1 November</p></div>');
+    expect(b.match(/<h3>Going in<\/h3><ol>(.*?)<\/ol>/)?.[1]).toBe(
+      '<li style="--t:#27F4D2"><span class="k">1</span><i></i><b>Antonelli</b><span class="v">365</span></li>' +
+        '<li style="--t:#27F4D2"><span class="k">2</span><i></i><b>Russell</b><span class="v">242 <small>123 behind</small></span></li>' +
+        '<li style="--t:#DC0000"><span class="k">3</span><i></i><b>Hamilton</b><span class="v">241 <small>124 behind</small></span></li>',
+    );
+    expect(b).toContain('<div style="--t:#DC0000"><dt>Hamilton</dt><dd>To win, with Antonelli out of the points.</dd></div>');
+    const happened = b.match(/<h3>What happened<\/h3><ol>(.*?)<\/ol><p>(.*?)<\/p>/);
+    expect(happened?.[1]).toBe(
+      '<li style="--t:#DC0000"><span class="k">2</span><i></i><b>Hamilton</b><span class="v">259 <small>after it</small></span></li>' +
+        '<li class="champ" style="--t:#27F4D2"><span class="k">3</span><i></i><b>Antonelli</b><span class="v">380 <small>champion</small></span></li>' +
+        '<li style="--t:#27F4D2"><span class="k">6</span><i></i><b>Russell</b><span class="v">250 <small>after it</small></span></li>',
+    );
+    expect(happened?.[2]).toBe(
+      'The three in the race&#39;s order, with each one&#39;s points after it. Verstappen won from fifth on the grid, and Mercedes took the teams&#39; title a week later in São Paulo.',
+    );
+  });
+
+  it('opens the final standings and 2025’s race, and 2025’s page opens 2026’s', () => {
+    expect(b).toContain('<a class="pd-ch-door" href="/series/f1/standings/"><small>/series/f1/standings/</small><b>Formula 1 standings</b><span>Both 2026 tables, as they finished.</span><em>Open →</em></a>');
+    expect(b).toContain('<a class="pd-ch-door" href="/series/f1/2025/"><small>/series/f1/2025/</small><b>The 2025 title race</b><span>Lando Norris by 2 points.</span><em>Open →</em></a>');
+    expect(b).not.toContain('The 2026 season');
+    const older = seriesTitleRace(td, before).body;
+    expect(older).toContain('<a class="pd-ch-door" href="/series/f1/2026/"><small>/series/f1/2026/</small><b>The 2026 title race</b><span>Kimi Antonelli by 101 points.</span><em>Open →</em></a>');
+    expect(older).toContain('<span>Both 2026 tables, as they finished.</span>');
+    expect(older).not.toContain('The 2026 season');
+  });
+
+  it('moves the reigning card’s button to 2026’s race with 2025’s under it, and names the Overview’s and Results’ link for it', () => {
+    expect(seriesChampions(td).body).toContain('<div class="pd-ch-acts"><a href="/series/f1/2026/">2026 title race →</a><a class="sm" href="/series/f1/2025/">2025 title race →</a></div>');
+    expect(seriesOverview(td).body).toContain('<a href="/series/f1/2026/">The 2026 title race →</a>');
+    expect(seriesResults(td).body).toContain('<a href="/series/f1/2026/">The 2026 title race →</a>');
+  });
+
+  it('escapes the decider’s names, and draws a team it does not know in grey', () => {
+    const odd = seriesTitleRace(td, {
+      ...race,
+      decider: { ...race.decider!, needed: [], drivers: race.decider!.drivers!.map((x, k) => (k === 2 ? { ...x, name: 'Lewis <i>Hamilton</i>', team: 'No "Such" Team' } : x)) },
+    }).body;
+    expect(odd).toContain('<li style="--t:#9aa3b2"><span class="k">3</span><i></i><b>&lt;i&gt;Hamilton&lt;/i&gt;</b>');
+    expect(odd).not.toContain('<i>Hamilton</i>');
+    expect(odd).not.toContain('What each needed');
+  });
+});
+
+describe('title-race-2026.json', () => {
+  const read = (name: string) => JSON.parse(readFileSync(path.join(process.cwd(), 'content/series/f1', name), 'utf8'));
+  const race = read('title-race-2026.json') as TitleRaceFile;
+  const https = (s: string) => /^https:\/\/(www\.)?(formula1\.com|fia\.com)\//.test(s);
+
+  it('holds every round by rounds.json’s name, the three with a total each round, and each turning point on a round with its sources', () => {
+    expect(race.rounds).toHaveLength(23);
+    expect(race.rounds.map(r => r.round)).toEqual(Array.from({ length: 23 }, (_, i) => i + 1));
+    for (const r of race.rounds) expect(r.date).toMatch(/^2026-\d{2}-\d{2}$/);
+    const site = read('rounds.json').rounds as { round: number; name: string }[];
+    expect(race.rounds.map(r => `${r.round} ${r.name}`)).toEqual(site.map(r => `${r.round} ${r.name.replace(/\s*\([^)]*\)\s*$/, '')}`));
+    expect(race.drivers.map(d => `${d.name} ${d.code} ${d.points[22]}`)).toEqual(['Kimi Antonelli ANT 442', 'Max Verstappen VER 341', 'George Russell RUS 294']);
+    expect(race.turns?.map(t => t.round)).toEqual([3, 5, 9, 13, 16, 19]);
+    for (const t of race.turns ?? []) {
+      expect(t.sources?.length).toBeGreaterThan(0);
+      for (const s of t.sources ?? []) expect(https(s), s).toBe(true);
+    }
+    for (const s of [...(race.sources ?? []), ...(race.decider?.sources ?? [])]) expect(https(s), s).toBe(true);
+  });
+
+  it('names the decider’s round and its three, with numbers that agree with the three’s own rows', () => {
+    expect(race.decider?.round).toBe(19);
+    expect(race.decider?.drivers?.map(x => `${x.name} ${x.team} ${x.before} P${x.position} ${x.after}`)).toEqual([
+      'Kimi Antonelli Mercedes 365 P3 380',
+      'George Russell Mercedes 242 P6 250',
+      'Lewis Hamilton Ferrari 241 P2 259',
+    ]);
+    for (const x of race.decider?.drivers ?? []) {
+      const own = race.drivers.find(d => d.name === x.name);
+      if (own) expect([x.before, x.after], x.name).toEqual([own.points[17], own.points[18]]);
+    }
+    expect(race.decider?.needed?.map(n => n.driver)).toEqual(race.decider?.drivers?.map(x => x.name));
+  });
+
+  it('names each round’s leader with his points, and ends on champions.json’s two totals', () => {
+    race.rounds.forEach((r, i) => {
+      const d = race.drivers.find(x => x.name === r.leader);
+      expect(d?.points[i], `round ${r.round}`).toBe(r.lead);
+      expect(r.lead, `round ${r.round}`).toBe(Math.max(...race.drivers.map(x => x.points[i])));
+    });
+    const c = (read('champions.json') as { year: number; driver: string; points: number; runnerUpPoints: number }[]).find(s => s.year === 2026);
+    expect([race.drivers[0].name, race.drivers[0].points[22], race.drivers[1].points[22]]).toEqual([c?.driver, c?.points, c?.runnerUpPoints]);
   });
 });
 

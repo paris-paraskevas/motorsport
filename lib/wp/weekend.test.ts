@@ -245,6 +245,12 @@ describe('weekendPages', () => {
     expect(weekendPages({ ...f1, rounds: [] })).toEqual([]);
   });
 
+  it('leaves the season’s address to its title race once it has one, every weekend still under it (O30)', () => {
+    const paths = pages.map(p => p.path);
+    expect(weekendPages({ ...f1, titleRaces: [{ season: 2026, rounds: [], drivers: [] }] }).map(p => p.path)).toEqual(paths.filter(p => p !== '/series/f1/2026/'));
+    expect(weekendPages({ ...f1, titleRaces: [{ season: 2025, rounds: [], drivers: [] }] }).map(p => p.path)).toEqual(paths);
+  });
+
   it('writes the same pages whatever the hour', () => {
     vi.useFakeTimers();
     try {

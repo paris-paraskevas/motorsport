@@ -967,6 +967,10 @@ export function siteOf(slug: string, raw: unknown): SeriesSite | null {
 /** A page built for the series, or for another series named by its slug. */
 export const built = (d: Pick<SeriesData, 'slug' | 'sites'>, page: SitePage, slug: string = d.slug): boolean => Boolean(d.sites?.[slug]?.pages.includes(page));
 
+/** Whether the season has its title race (O29), which takes the season's address: the current season's too once its
+ *  file is written after the last race, in place of its weekend tiles (O30). */
+export const hasTitleRace = (d: Pick<SeriesData, 'titleRaces'>, season: number): boolean => Boolean(d.titleRaces?.some(t => t.season === season));
+
 /** What a family draws itself (O33), registered in scripts/wp-publish.mts; Formula 1's are weekend.ts's and series.ts's. */
 export interface FamilyKit {
   /** The season page, each round's Overview and each session's page. */

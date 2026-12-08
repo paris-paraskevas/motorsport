@@ -4,7 +4,7 @@ Theme URI: https://paddock-tracker.com/
 Description: Paddock Tracker's look (round 2) on Twenty Twenty-Five: Archivo, square corners, orange only for now, next and the main action, a designed Night, and the parts the publisher's pages use.
 Author: Paris Paraskevas
 Template: twentytwentyfive
-Version: 0.1.28
+Version: 0.1.29
 Requires at least: 6.7
 Requires PHP: 7.2
 License: GNU General Public License v2 or later
@@ -764,6 +764,9 @@ a.pd-sr-tile:hover { background: color-mix(in srgb, var(--pd-ink) 4%, var(--pd-s
 .pd-ch-acts a { display: block; padding: 11px 18px; border: 1.5px solid currentColor; background: var(--t); color: inherit; font-size: .875rem; font-weight: 800; text-align: center; text-decoration: none; }
 .pd-ch-acts a:hover { background: color-mix(in srgb, currentColor 12%, var(--t)); }
 .pd-ch-acts a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* Under the button, the title race before (O30). */
+.pd-ch-acts { display: grid; gap: 6px; }
+.pd-ch-acts a.sm { padding: 8px 14px; border-width: 1px; font-size: .8125rem; font-weight: 700; }
 .pd-ch-big { position: absolute; right: 18px; bottom: -42px; font-size: 12.5rem; line-height: 1; font-style: normal; font-weight: 800; letter-spacing: -.05em; color: color-mix(in srgb, var(--t) 72%, var(--pd-on)); pointer-events: none; }
 .pd-ch-reign.is-dark .pd-ch-big { color: color-mix(in srgb, var(--t) 72%, #ffffff); }
 .pd-ch-jump { position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--pd-line); background: var(--pd-ground); }
@@ -954,6 +957,9 @@ a.pd-ch-door:focus-visible { outline: 2px solid var(--pd-accent); outline-offset
 .pd-tr-tw td { padding: 7px 10px; border-top: 1px solid var(--pd-line); text-align: right; white-space: nowrap; }
 .pd-tr-tw th.l, .pd-tr-tw td.gp, .pd-tr-tw td.dt, .pd-tr-tw td.wn, .pd-tr-tw td.ld { text-align: left; }
 .pd-tr-tw td.n { font-weight: 800; }
+.pd-tr-tw td.gp a { color: inherit; text-decoration: underline; text-decoration-color: var(--pd-line-strong); text-underline-offset: 3px; }
+.pd-tr-tw td.gp a:hover { text-decoration-color: currentColor; }
+.pd-tr-tw td.gp a:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 2px; }
 .pd-tr-tw td.on { font-weight: 800; background: color-mix(in srgb, var(--pd-accent) 12%, var(--pd-surface)); }
 .pd-tr-turns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; margin: 0; padding: 0; }
 .pd-tr-turn { display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 14px 16px; background: var(--pd-surface); border: 1px solid var(--pd-line); }
