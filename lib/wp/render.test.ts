@@ -39,6 +39,7 @@ import {
   standingsTables,
   tableBlock,
   weekendDue,
+  weekendPath,
   weekendWhole,
   whenCells,
   withMarker,
@@ -1161,6 +1162,13 @@ describe("a series' setting (O33)", () => {
     expect(built(d, 'results', 'f2')).toBe(false);
     expect(built({ ...d, slug: 'f2' }, 'weekends', 'f1')).toBe(true);
     expect(built({ slug: 'f1' }, 'results')).toBe(false);
+  });
+
+  it("gives a weekend its round's address, and the 24 Hours' its season's: one event a year has no round under it (O37)", () => {
+    expect(weekendPath('f1', 2026, 5)).toBe('/series/f1/2026/round-5/');
+    expect(weekendPath('nls', 2026, 2)).toBe('/series/nls/2026/round-2/');
+    expect(weekendPath('adac-ravenol-24h', 2026, 1)).toBe('/series/adac-ravenol-24h/2026/');
+    expect(weekendPath('adac-ravenol-24h', 2027, 1)).toBe('/series/adac-ravenol-24h/2027/');
   });
 });
 

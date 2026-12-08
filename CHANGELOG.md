@@ -4,6 +4,15 @@ All notable changes to Paddock are recorded here. Newest first. This file is the
 
 > **Cross-cutting invariant (locked-in 2026-05-20):** the season-trend chart total for every driver MUST match the standings tab's points total for that driver. This applies to every series. If a series' results parser emits incomplete classifications (winners-only, top-10-only, partial), either (a) extend the parser to emit full per-driver per-round points, or (b) drop the trend chart for that series until full data is available. Do not ship a chart whose totals disagree with the standings tab — it actively erodes trust in the data layer.
 
+## 1.0.331 — 2026-12-08
+
+### O37: the 24 Hours' event page at its season's address (Task 3.b, the shared change)
+
+The operator's D3 (25 Oct, Nordschleife Weekend Drafts) puts the 24 Hours' own event page at `/series/adac-ravenol-24h/2026/`, not under a round: the race is the season. Every link to a weekend page is built by `weekendPath` (the Calendar's weekend card, the series pages' "See weekend →", a weekend's own address, its Next and Previous, the season's tiles), so the change is that one function, in a PR of its own as the groundwork's shared-file rule asks; the family's pages build the event page at that address in the third PR.
+
+- **`lib/wp/render.ts`**. `weekendPath` gives a slug in `SINGLE_EVENT_SLUGS` (the 24 Hours, meta.json's `singleEvent`) its season's address, `/series/<slug>/<season>/`, in place of `round-<n>/` under it. No page links a 24 Hours weekend yet (it has the plain pages), so no page changes.
+- **`lib/wp/render.test.ts`**. 1 test: Formula 1's and the NLS's weekends keep their round's address, the 24 Hours' 2026 and 2027 take their season's; it fails without the change (`expected '/series/adac-ravenol-24h/2026/round-1/' to be '/series/adac-ravenol-24h/2026/'`).
+
 ## 1.0.330 — 2026-12-08
 
 ### O37: the NLS and the 24 Hours Nürburgring from the organisers' official results (Task 3.b, the data)

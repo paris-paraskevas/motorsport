@@ -1024,9 +1024,12 @@ export interface ChampionsData {
 export const seriesPath = (slug: string, sub?: 'standings' | 'results' | 'calendar' | 'champions'): string =>
   `/series/${slug}/${sub ? `${sub}/` : ''}`;
 
-/** A season's page, each weekend under it at round-<n>/, and each session under its weekend ("Practice 1" → practice-1/). */
+/** A season's page, each weekend under it at round-<n>/, and each session under its weekend ("Practice 1" → practice-1/).
+ *  A series run as one event a year has no round under its season: the event's page is the season's (O37, the operator's
+ *  D3 of 25 Oct, /series/adac-ravenol-24h/2026/), so every link to its weekend lands there. */
 export const seasonPath = (slug: string, season: number): string => `/series/${slug}/${season}/`;
-export const weekendPath = (slug: string, season: number, round: number): string => `${seasonPath(slug, season)}round-${round}/`;
+export const weekendPath = (slug: string, season: number, round: number): string =>
+  SINGLE_EVENT_SLUGS.has(slug) ? seasonPath(slug, season) : `${seasonPath(slug, season)}round-${round}/`;
 export const sessionSlug = (session: string): string =>
   session
     .toLowerCase()
