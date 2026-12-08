@@ -43,7 +43,6 @@ import type { OF1RaceControl, OF1Session, OF1Stint, OF1Weather } from '../lib/op
 import { circuitMap, driverStints, finishedAt, poleLap, sessionMarks, weatherSummary, type MapsStore, type SessionExtras, type SessionsStore } from '../lib/openf1/weekend';
 import { venueForecast, type VenueForecast } from '../lib/met-norway';
 import { fetchDTMSeasonResults } from '../lib/results/dtm';
-import { fetchNlsSeasonResults } from '../lib/results/nls';
 import { buildEventResultsUrl, discoverGtWorldEventListings, roundForGtWorldEvent } from '../lib/results/gt-world';
 import { extractLiveProps, parseSelectOptions } from '../lib/results/wec';
 import { loadCircuits, matchCircuitEntry, normalise, venueCandidates } from '../lib/circuits';
@@ -162,6 +161,7 @@ import {
 } from '../lib/wp/multi-race';
 import { calledOffOf } from '../lib/wp/render';
 import * as familyB from '../lib/wp/family-b';
+import { nordschleifeRounds, raceResultsOf } from '../lib/wp/nordschleife';
 
 const argv = process.argv.slice(2);
 // An unknown argument, or a flag missing its value, stops the run: "--only" with nothing after it would publish every page.
@@ -1644,8 +1644,19 @@ async function fetchEverything(slugs: string[], now: Date): Promise<Fetched> {
   setResults('dtm', dtm.value, dtm.error);
   // Family A (O33): every session beside the races (familyA above).
   await familyA(out, now, roundsOf, seasonOf);
-  const nls = await extra('nls', () => fetchNlsSeasonResults(seasonOf('nls')));
-  setResults('nls', nls.value, nls.error);
+  // Family D (O37): the NLS and the 24 Hours from their curated results (content/series/<slug>/race-results.json, from
+  // the organisers' official PDFs), never fetched; a file the reader refuses keeps the stored results, STALE.
+  for (const slug of ['nls', 'adac-ravenol-24h']) {
+    try {
+      const raw: unknown = JSON.parse(contentFs.readFileSync(join(process.cwd(), 'content', 'series', slug, 'race-results.json')));
+      const rounds = nordschleifeRounds(slug, raceResultsOf(slug, raw).get(seasonOf(slug)) ?? [], roundsOf(slug));
+      out.results.set(slug, { data: rounds.length ? rounds : null, error: rounds.length ? undefined : 'no curated race' });
+      log('F', `results ${slug} CURATED ${rounds.length} races`);
+    } catch (err) {
+      out.results.set(slug, { data: null, error: errorText(err) });
+      log('F', `results ${slug} ERROR ${errorText(err)}`);
+    }
+  }
   // Family C (O34): IMSA, GT World and WEC, every session and each race's crews (familyC above).
   await familyC(out, now, roundsOf, seasonOf);
 
