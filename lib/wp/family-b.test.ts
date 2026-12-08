@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  familyBData,
+  familyBFold,
   feRounds,
   feSeason,
   feSessions,
@@ -12,20 +14,26 @@ import {
   indycarLabel,
   indycarRound,
   indycarSession,
+  joinUnits,
+  kit,
+  kindOf,
   lacking,
   matchByName,
+  marksIn,
   mergeRounds,
   nameKey,
   nameSpeller,
   nascarRaces,
   nascarRoundRaces,
   nascarWeekend,
+  pageName,
   respell,
   roundsDue,
   teamSpeller,
   tidyCaps,
 } from './family-b';
-import type { ResultRound } from './render';
+import { siteOf, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type ResultSession, type SeriesData, type SeriesTeam, type Table } from './render';
+import { codeOf, madeCode, seriesFamily } from './series';
 
 // The saved answers of 12 Nov 2026 (tests/fixtures): IndyCar's season list and Nashville's race and qualifying (the race
 // run on Monday 20 July), NASCAR's Phoenix weekend (18 Oct), Formula E's Shanghai race (round 12, 3 July).
@@ -52,6 +60,15 @@ describe('names', () => {
 
   it('spells neither of two names with the same words', () => {
     expect(nameSpeller(['Jo Smith', 'Smith Jo'])('jo smith')).toBeNull();
+  });
+
+  it('spells a name drivers.json lists under `also` as the driver’s own', () => {
+    const spell = nameSpeller([{ name: 'John Hunter Nemechek', also: ['John H. Nemechek'] }, { name: 'Pepe Martí', also: ['Josep Maria Martí'] }, 'Ty Gibbs']);
+    expect(spell('John H. Nemechek')).toBe('John Hunter Nemechek');
+    expect(spell('Josep Maria Marti')).toBe('Pepe Martí');
+    expect(spell('John Hunter Nemechek')).toBe('John Hunter Nemechek');
+    expect(spell('Ty Gibbs')).toBe('Ty Gibbs');
+    expect(spell('Joe Gibbs')).toBeNull();
   });
 
   it("spells Formula E's capitals as drivers.json spells the team, else in ordinary case; mixed case as written", () => {
@@ -429,5 +446,269 @@ describe('what a run fetches, and what it keeps', () => {
   it('spells every kept round’s drivers again as drivers.json does', () => {
     const [r] = respell([old(1, '2026-03-01')], icSpell);
     expect(r.sessions[0].tables[0].rows[0][1]).toBe('Álex Palou');
+  });
+
+  it('spells every kept round’s teams again as team-names.json does, a team it does not list as stored', () => {
+    const kept: ResultRound = {
+      round: 12,
+      name: 'Nashville',
+      date: '2026-07-20',
+      sessions: [{ label: 'Race', tables: [{ title: 'Race', columns: ['Pos', 'Driver', 'Team'], rows: [['1', 'Alex Palou', 'Chip Ganassi Racing'], ['2', 'Marcus Ericsson', 'Andretti Global w/ Curb-Agajanian'], ['3', 'Nobody', '']] }] }],
+    };
+    const lines: Record<string, string> = { 'Andretti Global w/ Curb-Agajanian': 'Andretti Global' };
+    const [r] = respell([kept], icSpell, name => lines[name] ?? name);
+    expect(r.sessions[0].tables[0].rows).toEqual([
+      ['1', 'Álex Palou', 'Chip Ganassi Racing'],
+      ['2', 'Marcus Ericsson', 'Andretti Global'],
+      ['3', 'Nobody', ''],
+    ]);
+    expect(respell([kept], icSpell)[0].sessions[0].tables[0].rows[1][2]).toBe('Andretti Global w/ Curb-Agajanian');
+  });
+});
+
+// The operator's "Initial where two clash" (26 Nov, family A's codesOf), on family B's pages through its pageData.
+describe('a driver’s code', () => {
+  const race = (rows: string[][]): ResultRound => ({ round: 1, name: 'Daytona 500', date: '2026-02-15', sessions: [{ label: 'Race', tables: [{ title: 'Race', columns: ['Pos', 'Driver', 'Team'], rows }] }] });
+
+  it('is the surname’s three letters, a suffix dropped and an apostrophe left out', () => {
+    expect(madeCode('Ricky Stenhouse Jr.')).toBe('STE');
+    expect(madeCode("Pato O'Ward")).toBe('OWA');
+    expect(madeCode('Emerson Fittipaldi Jr.')).toBe('FIT');
+    expect(madeCode('Shane van Gisbergen')).toBe('GIS');
+    expect(madeCode('Christian Ho')).toBe('HO');
+    expect(madeCode('Ty Dillon', true)).toBe('TDI');
+  });
+
+  it('takes the initial where two of the season would take the same three, and drivers.json’s own', () => {
+    const d = familyBData({
+      slug: 'nascar-cup',
+      name: 'NASCAR Cup',
+      season: 2026,
+      standings: null,
+      calendar: null,
+      results: [race([['1', 'Austin Dillon', 'Richard Childress Racing'], ['2', 'Ty Dillon', 'Kaulig Racing'], ['3', 'Ricky Stenhouse Jr.', 'Hyak Motorsports'], ['4', 'Tyler Reddick', '23XI Racing']])],
+      teams: [{ name: '23XI Racing', drivers: [{ name: 'Tyler Reddick', code: 'TRE' }] }],
+    });
+    expect(['Austin Dillon', 'Ty Dillon', 'Ricky Stenhouse Jr.', 'Tyler Reddick'].map(n => codeOf(d, n))).toEqual(['ADI', 'TDI', 'STE', 'TRE']);
+  });
+});
+
+// O35 PR 6: each round's timetable joined to its stored sessions; the cases are the 2026 rounds whose counts of a kind
+// differ (paddock-data e844bde5's calendar against its results, 7 Dec).
+describe('a weekend’s sessions', () => {
+  const at = (session: string, round = 1): CalendarEntry => ({ start: '2026-05-24T16:45:00Z', end: '2026-05-24T16:45:00Z', dateOnly: false, event: 'x', session, round });
+  const got = (label: string): ResultSession => ({ label, tables: [{ title: label, columns: ['Pos', 'Driver'], rows: [['1', 'A']] }] });
+  const shape = (units: ReturnType<typeof joinUnits>) => units.map(u => `${u.name}${u.e ? '' : '·untimed'}${u.item ? '·item' : ''}${u.off ? '·off' : ''}=${u.stored?.label ?? '-'}`);
+
+  it('names a session as the pages do, the event’s words dropped', () => {
+    expect(pageName('Indianapolis 500 Practice 1')).toBe('Practice 1');
+    expect(pageName('Indianapolis 500 Fast Friday Practice')).toBe('Fast Friday');
+    expect(pageName('Indianapolis 500 Carb Day Practice')).toBe('Carb Day');
+    expect(pageName('Indianapolis 500 Top 12 Qualifying')).toBe('Top 12 Qualifying');
+    expect(pageName('FP1 (Jeddah R4)')).toBe('FP1');
+    expect(pageName('Race (Madrid R6)')).toBe('Race');
+    expect(pageName('America 250 Florida Duel 1 at Daytona')).toBe('Duel 1');
+    expect(pageName('Borchetta Bourbon Music City Grand Prix')).toBe('Race');
+    expect(pageName('110th Indianapolis 500')).toBe('Race');
+    expect(pageName('Oscar Mayer Indy 500 Pit Stop Challenge')).toBeNull();
+    expect([kindOf('Final Practice (Carb Day)'), kindOf('Firestone Fast 6'), kindOf('Duel 2'), kindOf('Shakedown')]).toEqual(['practice', 'qualifying', 'race', 'practice']);
+  });
+
+  it('joins by kind and order where the counts agree: the Daytona 500, the timetable’s Practice to the store’s Final Practice', () => {
+    const daytona = joinUnits(
+      ['Practice 1', 'Qualifying', 'America 250 Florida Duel 1 at Daytona', 'America 250 Florida Duel 2 at Daytona', 'Practice 2', 'Practice 3', '68th Daytona 500'].map(s => at(s)),
+      ['Practice 1', 'Qualifying', 'Practice 2', 'Final Practice', 'Duel 1', 'Duel 2', 'Race'].map(got),
+      [],
+    );
+    expect(shape(daytona)).toEqual(['Practice 1=Practice 1', 'Qualifying=Qualifying', 'Duel 1=Duel 1', 'Duel 2=Duel 2', 'Practice 2=Practice 2', 'Practice 3=Final Practice', 'Race=Race']);
+  });
+
+  it('joins only equal names where the counts differ (FPn is Practice n), and skips a called-off session', () => {
+    const madrid = joinUnits(['Shakedown (Madrid R6)', 'FP1 (Madrid R6)', 'FP2 (Madrid R6)', 'Qualifying (Madrid R6)', 'Race (Madrid R6)'].map(s => at(s)), ['Practice 1', 'Practice 2', 'Qualifying', 'Race'].map(got), []);
+    expect(shape(madrid)).toEqual(['Shakedown=-', 'FP1=Practice 1', 'FP2=Practice 2', 'Qualifying=Qualifying', 'Race=Race']);
+    const atlanta = joinUnits([at('Qualifying'), at('Autotrader 400')], [got('Race')], [{ session: 'Qualifying', note: 'Qualifying was cancelled by rain.', source: 'https://www.nascar.com/x' }]);
+    expect(shape(atlanta)).toEqual(['Qualifying·off=-', 'Race=Race']);
+  });
+
+  it('makes one Qualifying of the Indianapolis 500’s days, keeps its pit stop contest as an item, and places a stored session the timetable lacks', () => {
+    const indy = joinUnits(
+      ['Indianapolis 500 Practice 1', 'Indianapolis 500 Qualifying Day 1', 'Indianapolis 500 Top 12 Qualifying', 'Indianapolis 500 Firestone Fast Six', 'Indianapolis 500 Carb Day Practice', 'Oscar Mayer Indy 500 Pit Stop Challenge', '110th Indianapolis 500'].map(s => at(s, 7)),
+      ['Practice 1', 'Practice 6', 'Qualifying', 'Final Practice (Carb Day)', 'Race'].map(got),
+      [],
+    );
+    expect(shape(indy)).toEqual(['Practice 1=Practice 1', 'Practice 6·untimed=Practice 6', 'Qualifying=Qualifying', 'Carb Day=Final Practice (Carb Day)', 'Oscar Mayer Indy 500 Pit Stop Challenge·item=-', 'Race=Race']);
+    // Milwaukee Race 2: its qualifying shares Race 1's row of the timetable. Formula E's round 1: no timetable at all.
+    expect(shape(joinUnits([at('Snap-on Milwaukee Mile 250', 17)], ['Qualifying', 'Race'].map(got), []))).toEqual(['Qualifying·untimed=Qualifying', 'Race=Race']);
+    expect(shape(joinUnits([], ['Qualifying', 'Race'].map(got), []))).toEqual(['Qualifying·untimed=Qualifying', 'Race·untimed=Race']);
+  });
+});
+
+// ── Family B's pages (O35, PR 6), from the saved document ────────────────────
+//
+// tests/fixtures/family-b-weekends.json: paddock-data e844bde5 as the publisher keeps it (its `about` says what and from
+// where), through each series' own setting in content/series/<slug>/meta.json and the kit as KITS.B registers it.
+
+type SlugB = 'indycar' | 'formula-e' | 'nascar-cup';
+interface SavedB {
+  name: string;
+  rounds: CalendarRound[];
+  calendar: CalendarEntry[];
+  results: ResultRound[];
+  standings: Table[];
+  teams: SeriesTeam[];
+  marks: Record<string, unknown>;
+  track: Record<string, string>;
+}
+const savedB = (JSON.parse(fixture('family-b-weekends.json')) as { series: Record<SlugB, SavedB> }).series;
+const SLUGS_B: SlugB[] = ['indycar', 'formula-e', 'nascar-cup'];
+const SITES_B = Object.fromEntries(
+  SLUGS_B.flatMap(slug => {
+    const site = siteOf(slug, (JSON.parse(readFileSync(path.join(process.cwd(), 'content', 'series', slug, 'meta.json'), 'utf8')) as { site?: unknown }).site);
+    return site ? [[slug, site]] : [];
+  }),
+);
+const kitB = kit({ marks: (slug, round) => marksIn(savedB[slug as SlugB]?.marks[round]), track: (slug, round) => savedB[slug as SlugB]?.track[round] });
+
+/** A series as the publisher hands it to the kit, then the kit's view of it, as wp-publish.mts applies pageData. */
+function pagesB(slug: SlugB, extra: Partial<SeriesData> = {}): Map<string, Page> {
+  const s = savedB[slug];
+  const d: SeriesData = { slug, name: s.name, season: 2026, sites: SITES_B, standings: s.standings, results: s.results, calendar: s.calendar, rounds: s.rounds, teams: s.teams, ...extra };
+  const view = kitB.pageData?.(d) ?? d;
+  return new Map([...seriesFamily(view, kitB), ...kitB.weekendPages(view)].map(p => [p.path, p]));
+}
+const IC = pagesB('indycar');
+const FE = pagesB('formula-e');
+const NC = pagesB('nascar-cup');
+const bodyB = (pages: Map<string, Page>, p: string): string => pages.get(p)?.body ?? '';
+const RB = (slug: SlugB, n: number, page = ''): string => `/series/${slug}/2026/round-${n}/${page ? `${page}/` : ''}`;
+/** The bar as "label | note", a divider as "— its name", the note's markup dropped. */
+const barB = (html: string): string[] =>
+  [...(/<nav class="pd-wb".*?<\/nav>/.exec(html)?.[0] ?? '').matchAll(/<span class="pd-wb-div">([^<]+)<\/span>|<(?:a|span)[^>]*>([^<]+)<small>(.*?)<\/small>/g)].map(m =>
+    m[1] ? `— ${m[1]}` : `${m[2]} | ${m[3].replace(/<[^>]+>/g, '')}`,
+  );
+const tagsB = (html: string): string[] => [...html.matchAll(/<em class="pd-wk-tag">([^<]+)<\/em>/g)].map(m => m[1]);
+const tabsB = (html: string): string[] => [...html.matchAll(/data-pd-tab="([^"]+)"/g)].map(m => m[1]);
+
+describe('family B: turned on and registered (O35)', () => {
+  it('has each series draw Results and its weekends as family B, and the publisher register the kit', () => {
+    for (const slug of SLUGS_B) expect(SITES_B[slug]).toMatchObject({ family: 'B' });
+    for (const slug of SLUGS_B) expect(SITES_B[slug]?.pages).toEqual(expect.arrayContaining(['results', 'weekends']));
+    expect(readFileSync(path.join(process.cwd(), 'scripts', 'wp-publish.mts'), 'utf8')).toContain('B: familyB.kit({');
+    expect(kitB.overviewStandings?.({} as SeriesData)).toBe('');
+    expect(kitB.resultsFold).toBe(familyBFold);
+  });
+
+  it('gives each round an Overview and each session run a page', () => {
+    expect(IC.has(RB('indycar', 12))).toBe(true);
+    expect(IC.has(RB('indycar', 12, 'race'))).toBe(true);
+    expect(IC.has(RB('indycar', 7, 'qualifying'))).toBe(true);
+    expect(FE.has(RB('formula-e', 15, 'race'))).toBe(true);
+    expect(NC.has(RB('nascar-cup', 1, 'duel-1'))).toBe(true);
+    expect(FE.has(RB('formula-e', 15, 'fp3'))).toBe(false);
+  });
+
+  it("names Formula E's season as the series does on its Overview and Results (B2), and leaves the others' year", () => {
+    expect(bodyB(FE, '/series/formula-e/results/')).toContain(
+      '<span>Season 12 · 2025–26 · 17 of 17 rounds run · the latest first</span><a href="/series/formula-e/2026/">Season 12 · 2025–26 →</a>',
+    );
+    expect(bodyB(FE, '/series/formula-e/')).toContain('<a href="/series/formula-e/2026/">Season 12 · 2025–26 →</a>');
+    expect(bodyB(IC, '/series/indycar/results/')).toContain('<span>2026 · 18 of 18 rounds run · the latest first</span><a href="/series/indycar/2026/">The 2026 season →</a>');
+  });
+});
+
+describe("family B: a round's Overview after its race (O, D, S)", () => {
+  it('says who won, on the Monday at Nashville, and puts the race on the Monday in the bar', () => {
+    const o = bodyB(IC, RB('indycar', 12));
+    expect(o).toContain('<b>Álex Palou</b> won, on the Monday');
+    expect(barB(o)).toContain('Race | Mon · PAL');
+    expect(barB(o)[0]).toBe('Overview | the weekend');
+  });
+
+  it("draws a double-header's two rounds on one bar, its tag, which race, and the other round's card (D)", () => {
+    const d14 = bodyB(FE, RB('formula-e', 14));
+    expect(tagsB(d14)).toEqual(['Double-header: round 15 on Sunday']);
+    expect(d14).toContain('<b>Dan Ticktum</b> won race 1');
+    expect(d14).toContain('The double-header’s other round · 15</small><b>Tokyo E-Prix, race 2</b><span>Sunday 26 July · Nyck de Vries won</span>');
+    const bar14 = barB(d14);
+    expect(bar14[0]).toBe('Overview | round 14');
+    expect(bar14.filter(x => x.startsWith('—'))).toEqual(['— Round 15']);
+    expect(bar14.indexOf('— Round 15')).toBeGreaterThan(bar14.indexOf('Race | Sat · TIC'));
+    expect(barB(bodyB(FE, RB('formula-e', 15))).filter(x => x.startsWith('—'))).toEqual(['— Round 14', '— Round 15']);
+    // Milwaukee: two names, one track, touching days.
+    expect(tagsB(bodyB(IC, RB('indycar', 16)))).toEqual(['Double-header: round 17 on Sunday']);
+  });
+
+  it("draws the Indianapolis 500's sessions by week, and its qualifying as one page of tabs (B3)", () => {
+    expect(barB(bodyB(IC, RB('indycar', 7))).filter(x => x.startsWith('—'))).toEqual(['— Week 1', '— Week 2']);
+    expect(tabsB(bodyB(IC, RB('indycar', 7, 'qualifying')))).toEqual(['Grid', 'All Cars', 'Top 12', 'Firestone Fast 6']);
+    expect(barB(bodyB(IC, RB('indycar', 12))).some(x => x.startsWith('—'))).toBe(false);
+  });
+
+  it("marks NASCAR's Chase: its tag, its column, its stages, and its table after the latest race alone (S)", () => {
+    const s33 = bodyB(NC, RB('nascar-cup', 33));
+    expect(tagsB(s33)).toEqual(['The Chase · race 7 of 10']);
+    expect(s33).toContain('Race 33 of 36');
+    expect(s33).toContain('<th class="t">Chase</th>');
+    expect(s33).toContain('Stage 1 and Stage 2 winners and their points');
+    expect(s33).toContain(`href="${RB('nascar-cup', 33, 'race')}#stage-1"`);
+    expect(s33).not.toContain('The Chase after race');
+    expect(bodyB(NC, RB('nascar-cup', 36))).toContain('The Chase after race 36');
+    expect(tabsB(bodyB(NC, RB('nascar-cup', 33, 'race')))).toEqual(['Result', 'Stage 1', 'Stage 2']);
+    expect(tagsB(bodyB(NC, RB('nascar-cup', 26)))).toEqual([]);
+  });
+
+  it('adds the Daytona Duels to the Results fold (Duel, Race, Total)', () => {
+    const nc = savedB['nascar-cup'];
+    const fold = familyBFold({ slug: 'nascar-cup', name: nc.name, standings: null, results: nc.results, calendar: null, teams: nc.teams }, nc.results[0]);
+    expect(fold).toContain('<th class="n">Duel</th><th class="n">Race</th><th class="n tot">Total</th>');
+    expect(fold).toMatch(/Every driver who scored this weekend \(\d+\)/);
+    expect(familyBFold({ slug: 'indycar', name: 'IndyCar', standings: null, results: null, calendar: null }, savedB.indycar.results[11])).not.toContain('Duel');
+  });
+
+  it("says under the Daytona 500's result that its points are the race's alone, and nowhere else", () => {
+    const note = '<p class="pd-wk-note">Points for the race alone; Results adds the Duels’.</p>';
+    const r1 = bodyB(NC, RB('nascar-cup', 1, 'race'));
+    expect(r1.split(note)).toHaveLength(2);
+    // Inside the Result tab, under its table, before the Stage 1 tab.
+    expect(r1).toContain(`</tbody></table></div>${note}</section><section class="pd-rt-p" data-pd-tab="Stage 1">`);
+    expect(r1.indexOf('data-pd-tab="Result"')).toBeLessThan(r1.indexOf(note));
+    for (const p of [RB('nascar-cup', 1, 'duel-1'), RB('nascar-cup', 2, 'race'), RB('nascar-cup', 33, 'race'), RB('indycar', 12, 'race')]) expect(bodyB(p.includes('indycar') ? IC : NC, p)).not.toContain(note);
+  });
+});
+
+describe('family B: a session called off, and a round still to come', () => {
+  it('strikes a called-off session through and gives it no page', () => {
+    const note = { session: 'Practice', note: 'Practice was cancelled by rain.', source: 'https://www.nascar.com/' };
+    const pages = pagesB('nascar-cup', { rounds: savedB['nascar-cup'].rounds.map(r => (r.round === 33 ? { ...r, calledOff: [note] } : r)) });
+    expect(barB(bodyB(pages, RB('nascar-cup', 33))).find(x => x.startsWith('Practice |'))).toMatch(/called off$/);
+    expect(pages.has(RB('nascar-cup', 33, 'practice'))).toBe(false);
+  });
+
+  it("draws a round with nothing stored as Formula 1's before its weekend, its sessions' pages waiting", () => {
+    // Round 15 without its results and without FP3's call-off (rounds.json), so that nothing of it is stored.
+    const fe = savedB['formula-e'];
+    const pages = pagesB('formula-e', { results: fe.results.filter(r => r.round !== 15), rounds: fe.rounds.map(r => (r.round === 15 ? { ...r, calledOff: [] } : r)) });
+    const o = bodyB(pages, RB('formula-e', 15));
+    expect(o).not.toContain('Race result');
+    expect(o).toContain('<h2>The weekend</h2>');
+    expect(bodyB(pages, RB('formula-e', 15, 'race'))).toContain('Not run yet.');
+    expect(bodyB(pages, RB('formula-e', 14))).toContain('<span>Sunday 26 July</span>');
+  });
+
+  it('draws round 15 under way from its stored call-off alone: FP3 done and called off, qualifying and the race to come', () => {
+    const o = bodyB(pagesB('formula-e', { results: savedB['formula-e'].results.filter(r => r.round !== 15) }), RB('formula-e', 15));
+    expect(o).toMatch(/<h2>Done so far<\/h2>[\s\S]*<h3>FP3<\/h3>[\s\S]*<p class="pd-sc-empty">Cancelled for heavy rain\.<\/p>[\s\S]*<h2>Still to come<\/h2>/);
+    expect([...o.slice(o.indexOf('<h2>Still to come</h2>')).matchAll(/<span class="pd-wk-name">([^<]+)<\/span>/g)].map(m => m[1])).toEqual(['Qualifying', 'Race']);
+    expect(barB(o)).toContain('FP3 | Sun · called off');
+  });
+
+  it("shows rounds.json's lines from the saved document: a race's marks, IndyCar's track, the next round's place, NASCAR's call-offs", () => {
+    const o = bodyB(IC, RB('indycar', 12));
+    expect(o).toContain('<span class="pd-wk-marks"><em class="pd-wk-mark">Moved to Monday 20 July by rain</em><em class="pd-wk-mark">Shortened to 225 of 300 laps for the heat</em></span>');
+    expect(o).toContain('<dt>Track</dt><dd>1.33-mile, D-shaped concrete oval</dd>');
+    expect(o).toContain('<dt>Format</dt><dd>Oval: one practice, qualifying, final practice</dd>');
+    expect(o).toContain('<small>Next round · 13</small><b>OnlyBulls Grand Prix of Portland</b><span>Portland · 7–9 August</span>');
+    expect(bodyB(NC, RB('nascar-cup', 33))).toContain('<small>Next race · 34</small><b>YellaWood 500</b><span>Talladega · 25 October</span>');
+    expect(barB(bodyB(NC, RB('nascar-cup', 27))).filter(x => x.endsWith('called off'))).toEqual(['Practice | Sat · called off', 'Qualifying | Sat · called off']);
   });
 });

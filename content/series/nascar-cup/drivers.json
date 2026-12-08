@@ -69,7 +69,7 @@
       "name": "Legacy Motor Club",
       "color": "#B79257",
       "drivers": [
-        { "name": "John Hunter Nemechek", "number": 42 },
+        { "name": "John Hunter Nemechek", "number": 42, "also": ["John H. Nemechek"] },
         { "name": "Erik Jones", "number": 43 }
       ]
     },

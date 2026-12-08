@@ -45,7 +45,8 @@ const weekendOf = (d: SeriesData, round: number): string | null => (built(d, 'we
 
 /** The door to the season's page from the Overview and Results, where its weekends have pages (the operator's "A link
  *  now, chooser later", 17 Nov); '' for the others. */
-const seasonLink = (d: SeriesData): string => (built(d, 'weekends') && d.season ? `<a href="${seasonPath(d.slug, d.season)}">The ${d.season} season →</a>` : '');
+const seasonLink = (d: SeriesData): string =>
+  built(d, 'weekends') && d.season ? `<a href="${seasonPath(d.slug, d.season)}">${d.seasonLabel !== undefined ? `${escapeHtml(d.seasonLabel)} →` : `The ${d.season} season →`}</a>` : '';
 
 /** "23–25 Oct", "30 Oct–1 Nov" across two months, or "25 Oct" for a one-day round. */
 export function dates(from: string, to: string): string {
@@ -81,10 +82,14 @@ export function colourOf(d: SeriesData, team: string): string {
 }
 
 /** A code made from a name: the surname's first three letters; with `initial`, the given name's first letter and the
- *  surname's first two (family A where two people of a series would share three: Álex Márquez AMA, Marc Márquez MMA). */
+ *  surname's first two (family A where two people of a series would share three: Álex Márquez AMA, Marc Márquez MMA).
+ *  The surname is the last word that is no suffix, without its apostrophe: "Ricky Stenhouse Jr." STE, "Pato O'Ward" OWA. */
 export function madeCode(name: string, initial = false): string {
+  const words = name.trim().split(/\s+/);
+  const last = words.length > 2 && /^(?:jr|sr|ii|iii|iv)\.?$/i.test(words[words.length - 1]) ? words[words.length - 2] : words[words.length - 1];
+  const surname = bare(last ?? '').replace(/['’]/g, '');
   const given = (name.trim().split(/\s+/)[0] ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return (initial ? `${given.slice(0, 1)}${bare(name).slice(0, 2)}` : bare(name).slice(0, 3)).toUpperCase();
+  return (initial ? `${given.slice(0, 1)}${surname.slice(0, 2)}` : surname.slice(0, 3)).toUpperCase();
 }
 
 /** A driver's three-letter code: the series' own for the name (family A's, SeriesData.codes); else drivers.json's,
@@ -485,7 +490,7 @@ export function seriesResults(d: SeriesData, fold?: FamilyKit['resultsFold'], ra
       return r.round !== null && race ? [{ r: r as ResultRound & { round: number }, race }] : [];
     })
     .sort((a, b) => b.r.round - a.r.round);
-  const line = [d.season ? String(d.season) : '', `${wins.size} of ${(d.rounds ?? []).length || wins.size} rounds run`, 'the latest first'].filter(Boolean).join(' · ');
+  const line = [d.seasonLabel ?? (d.season ? String(d.season) : ''), `${wins.size} of ${(d.rounds ?? []).length || wins.size} rounds run`, 'the latest first'].filter(Boolean).join(' · ');
   const list = raced.length
     ? `<div class="pd-rs">${raced.map(({ r, race }, i) => resultRow(d, r, race, wins.get(r.round), i === 0, fold, raceName)).join('')}</div>`
     : '<p class="pd-mut">No results yet this season.</p>';

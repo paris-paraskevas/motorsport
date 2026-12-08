@@ -60,7 +60,7 @@
       "name": "Cupra Kiro",
       "color": "#AB6B45",
       "drivers": [
-        { "name": "Pepe Martí", "code": "MAR", "number": 3 },
+        { "name": "Pepe Martí", "code": "MAR", "number": 3, "also": ["Josep Maria Martí"] },
         { "name": "Dan Ticktum", "code": "TIC", "number": 33 }
       ]
     },

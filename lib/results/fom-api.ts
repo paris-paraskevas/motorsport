@@ -79,7 +79,7 @@ export interface FomManifest {
 
 export interface FomResultRow {
   completionStatusCode?: string | null; // "OK" | "DNF" | "DSQ" | "DNS" | null (timed sessions)
-  positionNumber?: string; // "1".."N" for classified, "666" sentinel for unclassified
+  positionNumber?: string; // "1".."N" for classified, "666" sentinel for unclassified, "66666" for disqualified
   displayPosition?: string; // "1".. or "NC"/"DNF" for non-finishers
   racePoints?: number;
   driverReference?: string;
@@ -185,9 +185,10 @@ function driverName(r: { driverFirstName?: string; driverLastName?: string; driv
 }
 
 function isClassified(r: FomResultRow): boolean {
-  // Classified rows carry a numeric finishing position; unclassified rows use
-  // the "666" sentinel (displayPosition then reads "NC"/"DNF"/…).
-  return /^\d+$/.test(r.positionNumber ?? '') && r.positionNumber !== '666';
+  // A place is a whole number from 1 to 99, as `placed` in lib/wp/multi-race.ts reads FOM's timed sessions: FOM writes
+  // "666" for a driver without one (displayPosition "NC") and "66666" for a disqualified one ("DQ").
+  const p = r.positionNumber ?? '';
+  return /^\d+$/.test(p) && Number(p) >= 1 && Number(p) <= 99;
 }
 
 /**
@@ -222,10 +223,17 @@ export function mapRaceResult(
   const raceName = `${country} ${session?.name ?? (kind === 'feature' ? 'Feature Race' : 'Sprint Race')}`;
   const sessionIdx: SessionIndex = session?.index ?? (kind === 'feature' ? 1 : 0);
 
-  const classified = rows
+  // A row with no driver repeats a car's place (Silverstone 2026 sent two a race): it goes before anything is counted.
+  const named = rows.filter(r => (driverName(r) ?? '').trim() !== '');
+  const classified = named
     .filter(isClassified)
     .sort((a, b) => Number(a.positionNumber) - Number(b.positionNumber));
-  const unclassified = rows.filter(r => !isClassified(r));
+  // The drivers without a place in FOM's order, a disqualified one last, as the series prints them.
+  const disqualified = (r: FomResultRow) => r.displayPosition === 'DQ' || r.completionStatusCode === 'DSQ';
+  const unclassified = [
+    ...named.filter(r => !isClassified(r) && !disqualified(r)),
+    ...named.filter(r => !isClassified(r) && disqualified(r)),
+  ];
 
   const entries: RaceResultEntry[] = [];
   const toEntry = (r: FomResultRow, position: number): RaceResultEntry | null => {
@@ -249,12 +257,14 @@ export function mapRaceResult(
     const e = toEntry(r, Number(r.positionNumber));
     if (e) entries.push(e);
   }
-  // Unclassified rows get synthetic positions after the last classified one, in
-  // source order, so table sorting stays well-defined.
-  let next = classified.length + 1;
+  // Unclassified rows get synthetic positions after the last classified place (a
+  // place may be missing), so table sorting stays well-defined, and carry the word
+  // the series prints for them instead ("NC", "DQ").
+  let next = (classified.length > 0 ? Number(classified[classified.length - 1].positionNumber) : 0) + 1;
   for (const r of unclassified) {
     const e = toEntry(r, next++);
-    if (e) entries.push(e);
+    const shown = (r.displayPosition ?? '').trim();
+    if (e) entries.push({ ...e, place: shown !== '' ? shown : disqualified(r) ? 'DQ' : 'NC' });
   }
 
   if (entries.length === 0) return null;

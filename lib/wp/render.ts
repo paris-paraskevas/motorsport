@@ -209,12 +209,13 @@ export const padHour = (time: string): string => time.replace(/^(\d+):(\d):(\d\d
 /** A single-class race's classified finishers, every one (the pages cut to ten when they draw). Position 0
  *  (IndyCar's non-finishers) and 90+ (DTM's synthetic DNF slots) are not classified places. A lapped car reads
  *  Lapped: jolpi.ca gives it a time behind the winner over a lap fewer ("+2.171" for Singapore 2026's eleventh,
- *  a lap down), which reads as a gap it never had. */
+ *  a lap down), which reads as a gap it never had. A driver with a `place` (Formula 2's and 3's NC and DQ,
+ *  lib/results/fom-api.ts) shows that word under Pos; its number only orders it. */
 function raceTable(title: string, entries: unknown, person: string): Table | null {
   if (!Array.isArray(entries)) return null;
   const lines = entries
     .filter(isObj)
-    .map(e => ({ pos: num(e.position), name: str(e.driverName), team: str(e.team), time: /^lapped$/i.test(str(e.status)) ? 'Lapped' : padHour(str(e.time)) || str(e.status), points: num(e.points) }))
+    .map(e => ({ pos: num(e.position), place: str(e.place), name: str(e.driverName), team: str(e.team), time: /^lapped$/i.test(str(e.status)) ? 'Lapped' : padHour(str(e.time)) || str(e.status), points: num(e.points) }))
     .filter((l): l is typeof l & { pos: number } => l.pos !== null && l.pos >= 1 && l.pos < 90 && l.name !== '')
     .sort((a, b) => a.pos - b.pos);
   if (lines.length === 0) return null;
@@ -225,7 +226,7 @@ function raceTable(title: string, entries: unknown, person: string): Table | nul
     title,
     columns: ['Pos', person, ...(withTeam ? ['Team'] : []), ...(withTime ? ['Time'] : []), ...(withPts ? ['Pts'] : [])],
     rows: lines.map(l => [
-      String(l.pos),
+      l.place !== '' ? l.place : String(l.pos),
       l.name,
       ...(withTeam ? [l.team] : []),
       ...(withTime ? [l.time] : []),

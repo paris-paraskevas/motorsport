@@ -227,6 +227,33 @@ describe('resultRounds', () => {
     expect(round.sessions.map(s => s.label)).toEqual(['Sprint', 'Feature 1', 'Feature 2']);
   });
 
+  it("prints F2's word for a driver without a place: NC, and a disqualified driver's DQ, last", () => {
+    // As fiaformula2.com prints Abu Dhabi's 2026 Feature Race: the placed drivers, then NC, then DQ (lib/results/fom-api.ts).
+    const [round] = resultRounds('f2', {
+      feature: [
+        {
+          round: 14,
+          raceName: 'Abu Dhabi Feature Race',
+          date: new Date('2026-12-06T00:00:00Z'),
+          circuit: '',
+          results: [
+            entry(1, 'Winner', { time: '1:02:03.456' }),
+            entry(2, 'Second', { time: '+1.234s' }),
+            entry(4, 'Disqualified', { place: 'DQ', status: 'DSQ', time: 'DSQ', points: 0 }),
+            entry(3, 'Retired', { place: 'NC', status: 'DNF', time: 'DNF', points: 0 }),
+          ],
+        },
+      ],
+      sprint: [],
+    });
+    expect(round.sessions[0].tables[0].rows.map(r => [r[0], r[1], r[3]])).toEqual([
+      ['1', 'Winner', '1:02:03.456'],
+      ['2', 'Second', '+1.234s'],
+      ['NC', 'Retired', 'DNF'],
+      ['DQ', 'Disqualified', 'DSQ'],
+    ]);
+  });
+
   it("keys IndyCar's races by date, not by the feed's column number", () => {
     const rounds = resultRounds(
       'indycar',

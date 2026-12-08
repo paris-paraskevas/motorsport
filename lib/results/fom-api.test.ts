@@ -115,6 +115,49 @@ describe('mapRaceResult', () => {
     expect(dnf.position).toBe(3); // after the two classified finishers
   });
 
+  it('lists the drivers without a place as NC and a disqualified driver last as DQ, with no gap and no driverless row', () => {
+    // FOM marks a disqualified driver "66666" and the rest without a place "666" (Abu Dhabi's 2026 Feature Race), and
+    // at Silverstone sent rows with no driver that repeat a car's place.
+    const rows = [
+      FEATURE_ROWS[0],
+      FEATURE_ROWS[1],
+      { positionNumber: '3', completionStatusCode: 'OK', driverReference: 'ROMBIL01', driverFirstName: 'Roman', driverLastName: 'Bilinski', driverTLA: 'BIL', teamName: 'Team', displayTime: '+4.120s' },
+      { positionNumber: '3', completionStatusCode: 'OK', teamName: 'Team', displayTime: '+4.120s' },
+      { positionNumber: '66666', completionStatusCode: 'DSQ', displayPosition: 'DQ', driverReference: 'UGOUGO01', driverFirstName: 'Ugo', driverLastName: 'Ugochukwu', driverTLA: 'UGO', teamName: 'Team', displayTime: 'DSQ' },
+      FEATURE_ROWS[2],
+      { positionNumber: '666', completionStatusCode: 'DNF', displayPosition: 'NC', driverReference: 'TUUTAP01', driverFirstName: 'Tuukka', driverLastName: 'Taponen', driverTLA: 'TAP', teamName: 'Team', displayTime: 'DNF' },
+    ];
+    const rr = mapRaceResult(sessionResponse(rows), 1, 'feature', MELBOURNE, points)!;
+    expect(rr.results.map(e => [e.position, e.place ?? String(e.position), e.driverName])).toEqual([
+      [1, '1', 'Nikola Tsolov'],
+      [2, '2', 'Gabriele Mini'],
+      [3, '3', 'Roman Bilinski'],
+      [4, 'NC', 'Dino Beganovic'],
+      [5, 'NC', 'Tuukka Taponen'],
+      [6, 'DQ', 'Ugo Ugochukwu'],
+    ]);
+    expect(rr.results[5]).toMatchObject({ status: 'DSQ', time: 'DSQ', points: 0 });
+  });
+
+  it('numbers the drivers without a place on from the last place, and reads DQ for a disqualified driver FOM sends no word for', () => {
+    // Place 3 missing, as when a placed row comes without a driver; the disqualified row has status DSQ and no displayPosition.
+    const rows = [
+      FEATURE_ROWS[0],
+      FEATURE_ROWS[1],
+      { positionNumber: '4', completionStatusCode: 'OK', driverReference: 'ROMBIL01', driverFirstName: 'Roman', driverLastName: 'Bilinski', driverTLA: 'BIL', teamName: 'Team', displayTime: '+4.120s' },
+      { positionNumber: '66666', completionStatusCode: 'DSQ', driverReference: 'UGOUGO01', driverFirstName: 'Ugo', driverLastName: 'Ugochukwu', driverTLA: 'UGO', teamName: 'Team', displayTime: 'DSQ' },
+      FEATURE_ROWS[2],
+    ];
+    const rr = mapRaceResult(sessionResponse(rows), 1, 'feature', MELBOURNE, points)!;
+    expect(rr.results.map(e => [e.position, e.place ?? String(e.position), e.driverName])).toEqual([
+      [1, '1', 'Nikola Tsolov'],
+      [2, '2', 'Gabriele Mini'],
+      [4, '4', 'Roman Bilinski'],
+      [5, 'NC', 'Dino Beganovic'],
+      [6, 'DQ', 'Ugo Ugochukwu'],
+    ]);
+  });
+
   it('returns null for empty / missing results', () => {
     expect(mapRaceResult(null, 1, 'feature', MELBOURNE, points)).toBeNull();
     expect(mapRaceResult(sessionResponse([]), 1, 'feature', MELBOURNE, points)).toBeNull();

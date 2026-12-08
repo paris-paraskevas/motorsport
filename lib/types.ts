@@ -71,6 +71,9 @@ export interface RaceResultEntry {
   status: string;
   time?: string;
   points: number;
+  /** What the series prints instead of a number for a driver without a place: FOM's "NC" and "DQ" for Formula 2 and 3
+   *  (lib/results/fom-api.ts). `position` still orders the driver, after the placed ones. */
+  place?: string;
 }
 
 export interface RaceResult {
