@@ -4,6 +4,84 @@ All notable changes to Paddock are recorded here. Newest first. This file is the
 
 > **Cross-cutting invariant (locked-in 2026-05-20):** the season-trend chart total for every driver MUST match the standings tab's points total for that driver. This applies to every series. If a series' results parser emits incomplete classifications (winners-only, top-10-only, partial), either (a) extend the parser to emit full per-driver per-round points, or (b) drop the trend chart for that series until full data is available. Do not ship a chart whose totals disagree with the standings tab — it actively erodes trust in the data layer.
 
+## 1.0.329 — 2026-12-08
+
+### O30: Formula 1's 2026 title race
+
+Formula 1's 2026 season ended on 6 December, so its title race gets the page O29 built for 2025. Behind it are the desk's brief of 7 Dec (slot O30), a private draft with checked data, and the operator's answer to its seven questions, "Defaults" (7 Dec). The plan was approved in plan mode.
+
+- **The address** (`/series/f1/2026/`, question 1). `titleRacesOf` (lib/wp/series.ts) takes the current season's file too; a title race file exists only after a season's last race, because the fetch script refuses earlier. `hasTitleRace` (lib/wp/render.ts) is read by both builders, so neither imports the other. `weekendPages` (lib/wp/weekend.ts) builds no tiles page for a season with its title race. The round and session pages stay, and their "2026 season" crumb leads to the race. The Overview's and Results' link reads "The 2026 title race →".
+- **The page** (`seriesTitleRace`, O29's shape):
+  - The band names Kimi Antonelli, Mercedes, "by 101 points", "442 to Max Verstappen's 341".
+  - The final three, with Verstappen second and George Russell third.
+  - The chart over 23 rounds.
+  - The round-by-round table, whose race names now open their weekend pages. Only the current season's rounds with a weekend page are linked: 23 links on 2026's page, none on 2025's.
+  - The six turning points (Japan R3, Canada R5, Britain R9, Italy R13, Bahrain at Sepang R16, Mexico City R19).
+  - The decider, then the doors.
+- **The decider at its own round** (question 5). The file's `decider.round` (19, the Mexico City Grand Prix on 1 November) and `decider.drivers` name the three still in it: Antonelli, Russell and Lewis Hamilton, who is not on the chart. The drivers are:
+  - ranked going in by points before the race, then by wins;
+  - ordered under "What happened" by race position, a null position last;
+  - each coloured by his own team (Hamilton in Ferrari's red).
+
+  A round that is not the last reads "after it" and "points after it". 2025's file names neither, and its page renders as before.
+- **The Champions card** (question 7). Before this, no page linked to `/series/f1/2025/`: 0 of 145 pages in a render of `next`, after #1216 moved the reigning card's button to 2026. The card's button now opens "2026 title race →". Under it a smaller "2025 title race →" (`a.sm`) opens the newest earlier title race.
+- **The doors.**
+  - On the current season's page: the Standings door reads "Both 2026 tables, as they finished.", and the third door opens the 2025 race ("Lando Norris by 2 points.").
+  - On 2025's page: the third door opens 2026's ("Kimi Antonelli by 101 points.").
+  - While a season runs, the doors are as before.
+- **`content/series/f1/title-race-2026.json`** (new, question 2): 2025's shape.
+  - The words are as drafted and approved (questions 3 to 5): the intro, six turns and the decider, each with its formula1.com or fia.com sources.
+  - The numbers are written by the script: 23 rounds, the three's totals after each, the winners, the leaders and local race days.
+- **`scripts/fetch-title-race.mts`.**
+  - **Names** as the site prints them, in the series' current season only: drivers by code from `drivers.json` ("Kimi Antonelli" for Jolpica's "Andrea Kimi Antonelli"); races from `rounds.json` with a bracketed place dropped ("Barcelona-Catalunya Grand Prix", "Bahrain Grand Prix", "São Paulo Grand Prix"). A past season keeps Jolpica's names.
+  - **The decider.** A file whose decider names a round before the last and three drivers is filled from that round's result: each driver's team, points before and after, and race position. That costs one call more.
+  - **The header** gains the by-hand step, and says to run it while the season is still the series' current one: after that the names are Jolpica's, a decider's three no longer match, and the run stops without writing.
+- **`lib/series-content.ts`.** `TitleRaceFile.decider` gains `round` and `drivers`. The loader leaves out a file whose decider names a round it does not hold after the first, or lacks its three whole, as it already does for rounds and drivers.
+- **The theme, 0.1.29** (question 6).
+  - `lineColour` (paddock.js) darkens a line under 3:1 against its box in Day, a tenth at a time, as Night already lightened one. Mercedes' teal #27F4D2 becomes #1aa08a (3.26:1); 2025's McLaren #FF8000 becomes #e67300 (3.08:1).
+  - The phone chart's right margin goes from 76 to 84 px, so "101 behind" is no longer cut off (it ended 4 px past the drawing).
+  - style.css: the card's second link (`.pd-ch-acts`, `a.sm`); the table's links underlined, with hover and a focus ring.
+- **The theme preview.** `wp-theme/preview/f1-2026.html` is new: the 2026 page's body from the render, built by `blueprint.json`. `f1-2025.html` and `f1-champions.html` are regenerated. `f1-season.html` is left in place but unused.
+- **Tests** (14 new):
+  - lib/wp/series.test.ts, 12: every part of the 2026 page from the saved files, the decider in exact HTML, both pages' doors, the card and the links, escaping; the file's integrity against `rounds.json` and `champions.json`.
+  - lib/wp/weekend.test.ts, 1: no tiles page once the file exists.
+  - lib/series-content.test.ts, 1: malformed deciders are left out; Hamilton's row is read.
+  - One test changed on purpose: the current season's page is no longer left alone (question 1).
+- **Found on the way** (not changed here):
+  - jolpi.ca's front answered 429 at `18/driverstandings` in two of the four fetch runs, beyond the script's 50 s of retries. The script's `get` could go through `sendWithRetry`, as `f1Laps` does since 1.0.323.
+  - formula1.com disagrees with itself twice: Antonelli's British Grand Prix place (P16 in the report, P15 on the results page) and his lead after Belgium (45 in the season story, 50 by the results). The page uses the results.
+- **Checked** (8 Dec):
+  - **The gates**, after the last edit, with `next` at 7bf079b9 (#1217) merged in:
+    - `npx tsc --noEmit` exit 0;
+    - `npm run lint` 0 errors, the 2 known `_encoding` warnings;
+    - `npm test` 285 of 285 files and 3,301 of 3,301 tests: the 14 new here, and the 21 #1217 added (3,280 before it came in).
+  - **The Worker's size.** `DATA_SOURCE=db npm run cf:build`, then `npx wrangler deploy --dry-run`: Total Upload 41,025.61 KiB (62.6 % of 64 MiB; gzip 8,996.50 KiB) with `next` at 7bf079b9 merged in; 41,005.68 KiB before it.
+  - **The publisher's dry run** from stored data (paddock-data 6ab128ef, `--only /series/f1/`), of `next` at a287eef5 and of the branch: 145 pages each, the same paths.
+    - Six files changed: `/series/f1/2026/`, `/series/f1/2025/` (the doors), `/series/f1/champions/` (the buttons), `/series/f1/` and `/series/f1/results/` (the link), and the manifest.
+    - Again after `next` at eab005cc was merged in and the review folded: the same 145 pages, byte for byte.
+    - After `next` at 7bf079b9 (#1217) was merged in: the same 145 paths, 144 pages byte for byte as before it; `/series/` changed by #1217's own cards (Formula E, IndyCar and NASCAR Cup now link to their pages), and the manifest with it.
+  - The fetch script for 2026: 28 calls; its file against formula1.com's results ("checked 69 totals, 23 days and winners; mismatches: 0"). For 2025, after the code change: the same text as stored (`git diff --numstat` empty), 28 calls. That run went through a scratchpad fetch wrapper that waits out a 429 as its Retry-After says; it met none.
+  - In a browser (the theme in WordPress Playground, before the merge, which touched no theme file) at 1,440, 1,024, 768, 390 and 320 px, Day and Night:
+    - no sideways scroll, and every end label inside the drawing ("101 behind" ends at 266 of 270 at 320 px);
+    - Day's teal #1aa08a, and Night's Red Bull #5b70aa;
+    - the switch, hover, tap, arrow keys and Escape;
+    - real clicks on the table's Singapore Grand Prix (round 17), both Champions buttons and both doors;
+    - no console errors.
+- **Reviewed** (8 Dec, before the PR opened): one fresh-context Sonnet reader, 178,520 tokens, 151 tool calls, about 27 minutes. Its report, `o30-title-race-2026-review.md`, is in the session notes. Verdict: mergeable after fixes, with 0 blockers, 2 should-fix and 5 nits.
+  - **It found right:**
+    - 14 sources, fetched fresh and each dated 2026; the 23 dates and winners, the 442, 341 and 294, and the 69 per-round totals summed on its own, 0 mismatches; the decider's numbers and permutations and the six turns against their sources.
+    - 145 pages before and after with no repeated path; the five pages changed only as planned; 2025's decider byte-identical.
+    - `lineColour` reaching 3:1 for every colour of a 17³ grid; hostile text escaped once everywhere; the preview files equal to the render.
+  - **Folded:**
+    - The test "takes the current season's address, the only page there" read the family's pages alone, so it could not see a second page. It now reads the weekends' pages too, and fails with the weekend guard taken out ("expected [ '/series/f1/2026/', …(1) ] to have a length of 1 but got 2") (N2).
+    - The script's header said nothing of the season rolling over (N4).
+  - **Left:**
+    - **S1:** on a phone, the leader strip's "RUS" overhangs Russell's two-round box by a few pixels. It stays legible in Day and Night, because a dashed run's label takes the page's ink (`.run-t`), not the dark ink a solid run gets. The review's Night case needs a solid run that narrow, and none is that narrow in 2025 or 2026.
+    - **S2:** the other families' builders (`lib/wp/multi-race.ts`, `lib/wp/endurance.ts`) still build a season page where a current-season title race would sit. The plan left those builders alone, and only Formula 1 has title race files. Proposed for the desk: a guard against a repeated path in `planSync`, or the same `hasTitleRace` check in those builders, before any other series gets one.
+    - **N1:** the table links' underline is a quiet line by design (1.65:1 in Day, as the review measured it); every race name in the column is a link.
+    - **N3:** the loader does not type-check the words; this predates O30.
+    - **N5:** the weekend crumb leads to the title race, as planned.
+
 ## 1.0.328 — 2026-12-08
 
 ### O35 (Task 2.d): family B's weekend pages, an Overview a round and a page a session for IndyCar, Formula E and the NASCAR Cup Series

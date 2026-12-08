@@ -13,6 +13,7 @@ import {
   built,
   calendarMonthPath,
   escapeHtml,
+  hasTitleRace,
   seasonPath,
   seriesPath,
   sessionKind,
@@ -44,9 +45,16 @@ export const col = (columns: string[], ...names: string[]): number => columns.fi
 const weekendOf = (d: SeriesData, round: number): string | null => (built(d, 'weekends') && d.season ? weekendPath(d.slug, d.season, round) : null);
 
 /** The door to the season's page from the Overview and Results, where its weekends have pages (the operator's "A link
- *  now, chooser later", 17 Nov); '' for the others. */
+ *  now, chooser later", 17 Nov), named for its title race once that has the address (O30), else as the series names
+ *  its season (seasonLabel); '' for the others. */
 const seasonLink = (d: SeriesData): string =>
-  built(d, 'weekends') && d.season ? `<a href="${seasonPath(d.slug, d.season)}">${d.seasonLabel !== undefined ? `${escapeHtml(d.seasonLabel)} →` : `The ${d.season} season →`}</a>` : '';
+  !d.season
+    ? ''
+    : hasTitleRace(d, d.season)
+      ? `<a href="${seasonPath(d.slug, d.season)}">The ${d.season} title race →</a>`
+      : built(d, 'weekends')
+        ? `<a href="${seasonPath(d.slug, d.season)}">${d.seasonLabel !== undefined ? `${escapeHtml(d.seasonLabel)} →` : `The ${d.season} season →`}</a>`
+        : '';
 
 /** "23–25 Oct", "30 Oct–1 Nov" across two months, or "25 Oct" for a one-day round. */
 export function dates(from: string, to: string): string {
@@ -1118,12 +1126,17 @@ function reigningCard(d: SeriesData, s: Champion, marks: Map<number, TitleMarks>
   const note = d.champions?.notes?.[String(s.year)]?.note;
   const txt = [teams, note ? escapeHtml(firstSentence(note)) : ''].filter(Boolean).join(' ');
   const season = d.season;
-  // The champion's own season's title race once it has a page (O29); until then this season's Standings.
-  const button = titleRacesOf(d).some(t => t.season === s.year)
-    ? `<div class="pd-ch-acts"><a href="${seasonPath(d.slug, s.year)}">${s.year} title race →</a></div>`
+  // The champion's own season's title race once it has a page (O29); until then this season's Standings. Under it, the
+  // newest title race before his, so the last one keeps a way in once the button has moved on (O30).
+  const races = titleRacesOf(d);
+  const before = races.filter(t => t.season < s.year).pop();
+  const own = races.some(t => t.season === s.year)
+    ? `<a href="${seasonPath(d.slug, s.year)}">${s.year} title race →</a>`
     : typeof season === 'number' && built(d, 'standings')
-      ? `<div class="pd-ch-acts"><a href="${seriesPath(d.slug, 'standings')}">${season} ${s.year >= season ? 'final standings' : 'title race'} →</a></div>`
+      ? `<a href="${seriesPath(d.slug, 'standings')}">${season} ${s.year >= season ? 'final standings' : 'title race'} →</a>`
       : '';
+  const acts = own + (before ? `<a class="sm" href="${seasonPath(d.slug, before.season)}">${before.season} title race →</a>` : '');
+  const button = acts ? `<div class="pd-ch-acts">${acts}</div>` : '';
   return (
     `<section class="pd-ch-reign${darkColour(colour) ? ' is-dark' : ''}" style="--t:${colour}"><div class="pd-ch-rin">` +
     `<p class="pd-ch-lab"><span>Reigning champion</span> ${s.year} season</p><h3>${escapeHtml(s.driver)}</h3><p class="pd-ch-sub">${chips}</p>` +
@@ -1317,9 +1330,9 @@ export function championsFoot(d: SeriesData, standLine: string, o: { blog?: bool
 // by round, drawn by the theme's script from data-pd-race, the same numbers as a table without it; the turning points;
 // the decider; More Formula 1. Only the words are the file's own; every figure is its rounds' or champions.json's.
 
-/** The title races with a page here: every finished season's but the current one, whose address is its weekends'
- *  season page (O19). */
-const titleRacesOf = (d: SeriesData): TitleRaceFile[] => (d.titleRaces ?? []).filter(t => t.season !== d.season);
+/** The title races with a page here, oldest first: every finished season's, the current one's too once its file is
+ *  written after the last race, at the address its weekend tiles had (O30). */
+const titleRacesOf = (d: SeriesData): TitleRaceFile[] => d.titleRaces ?? [];
 
 /** A name in data-pd-race, without its separators. */
 const raceText = (s: string): string => s.replace(/[|;~]/g, ' ').trim();
@@ -1391,14 +1404,18 @@ export function seriesTitleRace(d: SeriesData, t: TitleRaceFile): Page {
     three.map((x, k) => `<span><i class="kl${dashed(k) ? ' is-dashed' : ''}" style="--t:${colour(x.team)}"></i>${escapeHtml(surname(x.name))}, ${escapeHtml(x.team)}</span>`).join('') +
     (turns.length ? '<span><i class="km">1</i>A turning point, told below</span>' : '') +
     '<span class="credit">Points: Jolpica F1, checked against formula1.com</span>';
+  // The current season's races open their weekend pages, where it has them (O30).
+  const page = (round: number): string | null => (t.season === d.season && d.rounds?.some(x => x.round === round) ? weekendOf(d, round) : null);
   const table =
     `<details class="pd-tr-table" open><summary>Round by round, as a table</summary><div class="pd-tr-tw"><table><thead><tr><th>Round</th><th class="l">Grand Prix</th><th class="l">Date</th><th class="l">Winner</th>` +
     `${three.map(x => `<th>${escapeHtml(surname(x.name))}</th>`).join('')}<th class="l">Leader</th></tr></thead><tbody>${t.rounds
-      .map(
-        (r, i) =>
-          `<tr><td class="n">${r.round}</td><td class="gp">${escapeHtml(r.name)}</td><td class="dt">${dayLabel(r.date)}</td><td class="wn">${r.winner ? `${tick(r.team)}${escapeHtml(surname(r.winner))}` : ''}</td>` +
-          `${three.map(x => `<td${x.name === r.leader ? ' class="on"' : ''}>${x.points[i]}</td>`).join('')}<td class="ld">${escapeHtml(surname(r.leader))}</td></tr>`,
-      )
+      .map((r, i) => {
+        const href = page(r.round);
+        return (
+          `<tr><td class="n">${r.round}</td><td class="gp">${href ? `<a href="${href}">${escapeHtml(r.name)}</a>` : escapeHtml(r.name)}</td><td class="dt">${dayLabel(r.date)}</td><td class="wn">${r.winner ? `${tick(r.team)}${escapeHtml(surname(r.winner))}` : ''}</td>` +
+          `${three.map(x => `<td${x.name === r.leader ? ' class="on"' : ''}>${x.points[i]}</td>`).join('')}<td class="ld">${escapeHtml(surname(r.leader))}</td></tr>`
+        );
+      })
       .join('')}</tbody></table></div></details>`;
   // The theme's script shows the switch, the drawing, the readout and the key, and folds the table away.
   const chart =
@@ -1420,41 +1437,72 @@ export function seriesTitleRace(d: SeriesData, t: TitleRaceFile): Page {
         .join('')}</ol></section>`
     : '';
 
-  // Only a season decided at its last round has a decider in its file.
+  // The decider: the last round, between the season's three; or the round the file names, between the three it gives
+  // with their points before and after it and their places in its race (O30), who need not be the season's three
+  // (2026's Hamilton). After a round that is not the last, the points are those after it, not the season's.
   let decider = '';
-  if (n > 1 && t.decider) {
-    const lead = t.rounds[n - 2].lead;
-    const going = ranked(n - 2)
-      .map(({ x, pts: p }, j) => `<li style="--t:${colour(x.team)}"><span class="k">${j + 1}</span><i></i><b>${escapeHtml(surname(x.name))}</b><span class="v">${p}${lead - p > 0 ? ` <small>${lead - p} behind</small>` : ''}</span></li>`)
+  const dec = t.decider;
+  const at = dec?.round === undefined ? n - 1 : t.rounds.findIndex(r => r.round === dec.round);
+  if (dec && at > 0) {
+    const r = t.rounds[at];
+    const lastRound = at === n - 1;
+    const lead = t.rounds[at - 1].lead;
+    const who = (
+      dec.drivers ?? three.map(x => ({ name: x.name, team: x.team, before: x.points[at - 1], position: x.last, after: x.points[at] }))
+    ).map((x, k) => ({ ...x, k, wins: winsTo(x.name, t.rounds[at - 1].round) }));
+    const going = [...who]
+      .sort((a, b) => b.before - a.before || b.wins - a.wins || a.k - b.k)
+      .map((x, j) => `<li style="--t:${colour(x.team)}"><span class="k">${j + 1}</span><i></i><b>${escapeHtml(surname(x.name))}</b><span class="v">${x.before}${lead - x.before > 0 ? ` <small>${lead - x.before} behind</small>` : ''}</span></li>`)
       .join('');
-    const needed = (t.decider?.needed ?? [])
+    const needed = (dec.needed ?? [])
       .map(x => {
-        const y = three.find(z => z.name === x.driver);
+        const y = who.find(z => z.name === x.driver);
         return `<div style="--t:${y ? colour(y.team) : NEUTRAL}"><dt>${escapeHtml(surname(x.driver))}</dt><dd>${escapeHtml(x.text)}</dd></div>`;
       })
       .join('');
-    const happened = three
-      .map((x, k) => ({ x, k }))
-      .sort((a, b) => (a.x.last ?? 99) - (b.x.last ?? 99))
-      .map(({ x }) => {
+    const happened = [...who]
+      .sort((a, b) => (a.position ?? 99) - (b.position ?? 99) || a.k - b.k)
+      .map(x => {
         const champion = x.name === winner;
-        return `<li${champion ? ' class="champ"' : ''} style="--t:${colour(x.team)}"><span class="k">${x.last ?? '–'}</span><i></i><b>${escapeHtml(surname(x.name))}</b><span class="v">${x.points[n - 1]} <small>${champion ? 'champion' : 'in all'}</small></span></li>`;
+        return `<li${champion ? ' class="champ"' : ''} style="--t:${colour(x.team)}"><span class="k">${x.position ?? '–'}</span><i></i><b>${escapeHtml(surname(x.name))}</b><span class="v">${x.after} <small>${champion ? 'champion' : lastRound ? 'in all' : 'after it'}</small></span></li>`;
       })
       .join('');
     decider =
-      `<section class="pd-tr-final"><div class="pd-sh"><h2>The decider</h2><p>${escapeHtml(last.name)} · ${longDay(last.date)}</p></div><div class="pd-tr-fin">` +
-      `<div class="pd-tr-box"><h3>Going in</h3><ol>${going}</ol>${t.decider?.going ? `<p>${escapeHtml(t.decider.going)}</p>` : ''}</div>` +
+      `<section class="pd-tr-final"><div class="pd-sh"><h2>The decider</h2><p>${escapeHtml(r.name)} · ${longDay(r.date)}</p></div><div class="pd-tr-fin">` +
+      `<div class="pd-tr-box"><h3>Going in</h3><ol>${going}</ol>${dec.going ? `<p>${escapeHtml(dec.going)}</p>` : ''}</div>` +
       (needed
-        ? `<div class="pd-tr-box"><h3>What each needed</h3><dl class="pd-tr-need">${needed}</dl>${t.decider?.neededNote ? `<p class="pd-tr-src">${escapeHtml(t.decider.neededNote)}</p>` : ''}</div>`
+        ? `<div class="pd-tr-box"><h3>What each needed</h3><dl class="pd-tr-need">${needed}</dl>${dec.neededNote ? `<p class="pd-tr-src">${escapeHtml(dec.neededNote)}</p>` : ''}</div>`
         : '') +
-      `<div class="pd-tr-box"><h3>What happened</h3><ol>${happened}</ol><p>The three in the race&#39;s order, with each one&#39;s points for the season.${t.decider?.after ? ` ${escapeHtml(t.decider.after)}` : ''}</p></div></div></section>`;
+      `<div class="pd-tr-box"><h3>What happened</h3><ol>${happened}</ol><p>The three in the race&#39;s order, with each one&#39;s points ${lastRound ? 'for the season' : 'after it'}.${dec.after ? ` ${escapeHtml(dec.after)}` : ''}</p></div></div></section>`;
   }
 
   const season = d.season;
+  // Once the current season has its title race (O30), its Standings are final, and each title race opens the other:
+  // the current season's the newest before it, an older one the current season's. Until then, the season's weekends.
+  const done = typeof season === 'number' && hasTitleRace(d, season);
+  const other = t.season === season ? titleRacesOf(d).filter(x => x.season < t.season).pop() : done ? titleRacesOf(d).find(x => x.season === season) : undefined;
+  const otherChamp = other && seasons.find(s => s.year === other.season);
+  const otherBy = otherChamp ? marginOf(otherChamp) : null;
   const more = [
     door(seriesPath(d.slug, 'champions'), seriesPath(d.slug, 'champions'), `${d.name} champions`, 'Every champion, year by year.', built(d, 'champions')),
-    door(seriesPath(d.slug, 'standings'), seriesPath(d.slug, 'standings'), `${d.name} standings`, typeof season === 'number' ? `The ${season} title race, as it stands.` : 'Both tables, and who can still win it.', built(d, 'standings')),
-    typeof season === 'number' && built(d, 'weekends') ? door(seasonPath(d.slug, season), seasonPath(d.slug, season), `The ${season} season`, `Every ${season} weekend, round by round.`, true) : '',
+    door(
+      seriesPath(d.slug, 'standings'),
+      seriesPath(d.slug, 'standings'),
+      `${d.name} standings`,
+      done ? `Both ${season} tables, as they finished.` : typeof season === 'number' ? `The ${season} title race, as it stands.` : 'Both tables, and who can still win it.',
+      built(d, 'standings'),
+    ),
+    other
+      ? door(
+          seasonPath(d.slug, other.season),
+          seasonPath(d.slug, other.season),
+          `The ${other.season} title race`,
+          otherChamp ? `${escapeHtml(otherChamp.driver)}${otherBy !== null ? ` by ${pointsText(otherBy)}` : ''}.` : '',
+          true,
+        )
+      : !done && typeof season === 'number' && built(d, 'weekends')
+        ? door(seasonPath(d.slug, season), seasonPath(d.slug, season), `The ${season} season`, `Every ${season} weekend, round by round.`, true)
+        : '',
   ].join('');
   const doors = `<section class="pd-ch-more"><h2>More ${name}</h2><div class="pd-ch-doors">${more}</div></section>`;
 
