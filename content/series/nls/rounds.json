@@ -1,10 +1,39 @@
 {
   "season": 2026,
   "rounds": [
-    { "round": 1, "startDate": "2026-03-14", "endDate": "2026-03-14", "name": "71st ADAC Westfalenfahrt" },
+    {
+      "round": 1,
+      "startDate": "2026-03-14",
+      "endDate": "2026-03-14",
+      "name": "71st ADAC Westfalenfahrt",
+      "calledOff": [
+        {
+          "session": "Qualifying (NLS1 71st ADAC Westfalenfahrt)",
+          "note": "Low temperatures and snowfall delayed the start of qualifying, and the day was then called off.",
+          "source": "https://www.nuerburgring-langstrecken-serie.de/language/en/2026/03/14/opening-race-cancelled-for-safety-reasons/"
+        },
+        {
+          "session": "Race 4h (NLS1 71st ADAC Westfalenfahrt)",
+          "note": "The race was called off: the tyre manufacturers advised against holding it in the low temperatures, and race control followed their advice.",
+          "source": "https://www.nuerburgring-langstrecken-serie.de/language/en/2026/03/14/opening-race-cancelled-for-safety-reasons/"
+        }
+      ]
+    },
     { "round": 2, "startDate": "2026-03-21", "endDate": "2026-03-21", "name": "58th ADAC Barbarossapreis" },
     { "round": 3, "startDate": "2026-04-11", "endDate": "2026-04-11", "name": "57th Adenauer ADAC Rundstrecken-Trophy" },
-    { "round": 4, "startDate": "2026-04-18", "endDate": "2026-04-18", "name": "ADAC 24h Qualifiers — Saturday" },
+    {
+      "round": 4,
+      "startDate": "2026-04-18",
+      "endDate": "2026-04-18",
+      "name": "ADAC 24h Qualifiers — Saturday",
+      "noResults": [
+        {
+          "session": "Race 4h (NLS4 ADAC 24h Qualifiers — Saturday evening)",
+          "note": "Race control halted the race after a serious accident involving seven cars in its early stages, in which Juha Miettinen died, and it did not resume",
+          "source": "https://www.nuerburgring-langstrecken-serie.de/language/en/2026/04/18/race-control-bulletin/"
+        }
+      ]
+    },
     { "round": 5, "startDate": "2026-04-19", "endDate": "2026-04-19", "name": "ADAC 24h Qualifiers — Sunday" },
     { "round": 6, "startDate": "2026-06-20", "endDate": "2026-06-20", "name": "1st ADAC Eifel Trophy" },
     { "round": 7, "startDate": "2026-08-01", "endDate": "2026-08-01", "name": "6h ADAC Ruhr-Pokal-Rennen" },

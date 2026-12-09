@@ -4,6 +4,10 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.330 — 2026-12-08
+
+The 24 Hours Nürburgring's May weekend now goes by its name, the 54th ADAC RAVENOL 24h Nürburgring, where it read "Nordschleife". Its history and its list of winners name the 2026 podium as the official result does: Mercedes-AMG Team RAVENOL ahead of the Walkenhorst Aston Martin and the Rowe BMW, after the stewards disqualified the Lamborghini that crossed the line second. Behind the scenes: the NLS and the 24 Hours now take their results from the organisers' official result sheets, each NLS race of 2026 that reached the flag with its first ten cars overall, every class's winner and each disqualified car, and the 24 Hours with its result and its pole shootout. Their new pages will show them; nothing else changes for readers yet.
+
 ## 1.0.329 — 2026-12-08
 
 Behind the scenes: Formula 1's 2026 title race gets its own page, at the 2026 season's address: how Kimi Antonelli won it by 101 points with four rounds to spare, the gap round by round, the six races that turned it, and what each of the three still in it needed at the Mexico City Grand Prix, where he clinched it. The Champions page's card now opens it, with a smaller link under it back to the 2025 title race, and each race in the round-by-round table opens its weekend. Nothing changes for readers yet.

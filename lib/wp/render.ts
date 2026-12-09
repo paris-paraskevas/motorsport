@@ -965,6 +965,10 @@ export function siteOf(slug: string, raw: unknown): SeriesSite | null {
   return { family: family as Family, pages: [...new Set(raw.pages as SitePage[])], ...(champions ? { champions } : {}) };
 }
 
+/** The series run as one event a year, not a season of rounds: meta.json's `singleEvent`, which a test keeps this equal
+ *  to. The series list reads such a series as one race a year, its round or not (O37). */
+export const SINGLE_EVENT_SLUGS: ReadonlySet<string> = new Set(['adac-ravenol-24h']);
+
 /** A page built for the series, or for another series named by its slug. */
 export const built = (d: Pick<SeriesData, 'slug' | 'sites'>, page: SitePage, slug: string = d.slug): boolean => Boolean(d.sites?.[slug]?.pages.includes(page));
 

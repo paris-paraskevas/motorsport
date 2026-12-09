@@ -1,0 +1,63 @@
+{
+  "2026": [
+    {
+      "round": 1,
+      "sources": {"result": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/39_24h_Race_Result_Final.pdf", "classes": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/40_24h_Race_Result_Class_Final.pdf", "topQualifying": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/09_24h_TopQ3_Result_Final.pdf", "printed": "2026-06-12"},
+      "started": 159,
+      "classified": 110,
+      "overall": [
+        {"pos": 1, "car": "80", "class": "SP 9", "model": "Mercedes-AMG GT3", "entrant": "Winward Racing", "sponsor": "Mercedes-AMG Team RAVENOL", "crew": ["Engel, Maro", "Stolz, Luca", "Schiller, Fabian", "Martin, Maxime"], "laps": 156, "time": "24:05:27.664"},
+        {"pos": 2, "car": "34", "class": "SP 9", "model": "Aston Martin Vantage AMR GT3 EVO", "entrant": "Walkenhorst Motorsport", "sponsor": "natural elements by Walkenhorst Motorsport", "crew": ["Krognes, Christian", "Drudi, Mattia", "Thiim, Nicki"], "gap": "2:28.750"},
+        {"pos": 3, "car": "99", "class": "SP 9", "model": "BMW M4 GT3 EVO", "entrant": "ROWE RACING", "crew": ["Harper, Daniel", "Hesse, Max", "van der Linde, Sheldon", "Vanthoor, Dries"], "gap": "2:46.074"},
+        {"pos": 4, "car": "81", "class": "SP-X", "model": "BMW M3 Touring 24h", "entrant": "BMW M Motorsport", "crew": ["Klingmann, Jens", "de Wilde, Ugo", "De Phillippi, Connor", "Verhagen, Neil"], "gap": "4:43.814"},
+        {"pos": 5, "car": "24", "class": "SP 9", "model": "Porsche 911 GT3 R (992) Evo26", "entrant": "Lionspeed GP", "crew": ["Heinrich, Laurin", "Vanthoor, Laurens", "Feller, Ricardo"], "gap": "7:50.506"},
+        {"pos": 6, "car": "54", "class": "SP 9", "model": "Porsche 911 GT3 R (992) Evo26", "entrant": "Dinamic GT", "crew": ["Buus, Bastian", "Christensen, Michael Klitgaard", "Sturm, Joel", "Hartog, Loek"], "marked": {"Hartog, Loek": "DNC"}, "gap": "1 lap"},
+        {"pos": 7, "car": "67", "class": "SP 9", "model": "Ford Mustang GT3 EVO (2026)", "entrant": "HRT Ford Racing", "crew": ["Olsen, Dennis", "Mies, Christopher", "Vervisch, Frédéric", "Stippler, Frank"], "gap": "1 lap"},
+        {"pos": 8, "car": "77", "class": "SP 9", "model": "BMW M4 GT3 EVO", "entrant": "Schubert Motorsport", "crew": ["Wittmann, Marco", "Eng, Philipp", "Weerts, Charles", "Frijns, Robin"], "gap": "2 laps"},
+        {"pos": 9, "car": "48", "class": "SP 9", "model": "Porsche 911 GT3 R (992) Evo26", "entrant": "48 LOSCH Motorsport by Black Falcon", "crew": ["Arrow, Daan", "Assenheimer, Patrick", "Müller, Tobias", "Pereira, Dylan"], "gap": "2 laps"},
+        {"pos": 10, "car": "18", "class": "SP 9", "model": "Porsche 911 GT3 R (992) Evo26", "entrant": "Lionspeed GP", "crew": ["Tilley, Kyle", "Hill, Jake", "Kolb, Patrick", "Hofer, Max"], "gap": "3 laps"}
+      ],
+      "winners": [
+        {"class": "AT1", "cars": 2, "pos": 64, "car": "19", "model": "Audi R8 LMS GT3 evo II", "entrant": "Max Kruse Racing", "crew": ["van Roon, Jan Jaap", "Coronel, Tom", "Kohlhaas, Christian", "Huisman, Duncan"]},
+        {"class": "AT2", "cars": 2, "pos": 39, "car": "320", "model": "Porsche 911 GT3 Cup (992.1)", "entrant": "Four Motors", "crew": ["Smudo", "Bollerslev, Henrik", "van Ramshorst, Marco", "López Cesaratto, Nazareno"]},
+        {"class": "BMW", "cars": 3, "pos": 44, "car": "878", "model": "BMW M2 Racing (G87)", "entrant": "SRS Team Sorg Rennsport", "crew": ["Hill, Maximilian", "Peeters, Tim", "Schlichenmeier, Max", "Donkel, Darian"]},
+        {"class": "BMW 325i", "cars": 4, "pos": 72, "car": "100", "model": "BMW 325i", "crew": ["Fischer, Markus", "Frisse, Oliver", "Gruber, Christopher", "Hausmeier, Henning"]},
+        {"class": "BMW M240i", "cars": 11, "pos": 50, "car": "650", "model": "BMW M240i Racing Cup", "entrant": "Adrenalin Motorsport Team Mainhattan Wheels", "crew": ["Markert, Sven", "Albers, Benjamin", "Baztarrica, Santiago", "Fübrich, Yannick"]},
+        {"class": "Cup 2", "cars": 11, "pos": 17, "car": "900", "model": "Porsche 911 GT3 Cup (992)", "entrant": "Black Falcon Team ZIMMERMANN", "crew": ["Hardt, Alexander", "Hites, Benjamin", "Koslowski, Benjamin", "Meijer, Paul"]},
+        {"class": "Cup 3", "cars": 17, "pos": 24, "car": "962", "model": "Porsche 718 Cayman GT4 Clubsport (Typ 982)", "entrant": "W&S Motorsport", "crew": ["Oberheim, Moritz", "Miemois, Philip", "Stegmann, Lorenz", "Wiedmann, Niclas"]},
+        {"class": "SP 10", "cars": 13, "pos": 23, "car": "145", "model": "BMW M4 GT4 EVO (G82)", "entrant": "Riller & Schnauck powered by Cerny Motorsport", "crew": ["Cate, Peter", "Bednarski, Joshua", "Schütze, Tom", "Bleekemolen, Jeroen"]},
+        {"class": "SP 2T", "cars": 3, "pos": 99, "car": "380", "model": "Opel Corsa GS Line 130", "sponsor": "Scuderia Avus e.V. (ADAC)", "crew": ["Strycek, Volker", "Schäffer, Christian", "Morhin, Björn", "Soumagne, Jan"]},
+        {"class": "SP 3T", "cars": 7, "pos": 58, "car": "317", "model": "Audi TTs", "sponsor": "MSC Sinzig e.V. im ADAC", "crew": ["Haugg, Wolfgang", "Waschkau, Roland", "Jung, Thorsten", "Vleugels, Dirk"]},
+        {"class": "SP 4", "cars": 1, "pos": 96, "car": "152", "model": "BMW 325CI", "crew": ["Oepen, Ingo", "Koger, Christian", "Launhardt, Henrik"]},
+        {"class": "SP 4T", "cars": 5, "pos": 30, "car": "88", "model": "Subaru WRX", "entrant": "SUBARU TECNICA INTERNATIONAL", "crew": ["van Dam, Carlo", "Sasaki, Kota", "Iguchi, Takuto", "Kubo, Rintaro"]},
+        {"class": "SP 7", "cars": 3, "pos": 43, "car": "91", "model": "Porsche 911 GT3 Cup (991)", "entrant": "Reiter Engineering", "crew": ["Ertl, Lukas", "Ertl, Maximilian", "Ertl, Stefan", "Benndorf, Matthias"]},
+        {"class": "SP 8T", "cars": 1, "pos": 110, "car": "59", "model": "McLaren Artura Trophy Evo", "entrant": "Doerr Motorsport", "crew": ["Schädler, Sven", "Weishar, Frank", "Naumann, Guido", "Dörr, Phil"]},
+        {"class": "SP 9", "cars": 41, "pos": 1, "car": "80", "model": "Mercedes-AMG GT3", "entrant": "Winward Racing", "sponsor": "Mercedes-AMG Team RAVENOL", "crew": ["Engel, Maro", "Stolz, Luca", "Schiller, Fabian", "Martin, Maxime"]},
+        {"class": "SP-PRO", "cars": 1, "pos": 55, "car": "992", "model": "Porsche 911 GT3 Cup MR", "entrant": "Manthey", "crew": ["Griesemann, Björn", "Griesemann, Georg", "Adorf, Dirk", "Holzer, Marco"], "marked": {"Adorf, Dirk": "DNC"}},
+        {"class": "SP-X", "cars": 5, "pos": 4, "car": "81", "model": "BMW M3 Touring 24h", "entrant": "BMW M Motorsport", "crew": ["Klingmann, Jens", "de Wilde, Ugo", "De Phillippi, Connor", "Verhagen, Neil"]},
+        {"class": "TCR", "cars": 4, "pos": 68, "car": "830", "model": "Hyundai Elantra N TCR", "entrant": "Hyundai Motorsport N", "crew": ["Basseng, Marc", "Lauck, Manuel", "Bastian, Nico", "Azcona, Mikel"]},
+        {"class": "V5", "cars": 5, "pos": 65, "car": "444", "model": "Porsche Cayman CM12", "entrant": "Adrenalin Motorsport Team Mainhattan Wheels", "crew": ["Korn, Ulrich", "Korn, Tobias", "Korn, Daniel", "Levlev, Serghei"]},
+        {"class": "V6", "cars": 5, "pos": 59, "car": "448", "model": "Porsche Cayman S", "crew": ["Weber, Christian", "Knötschke, Christian", "Müller, Alexander", "Krey, Dr. Torsten"]},
+        {"class": "VT2 Front", "cars": 5, "pos": 61, "car": "474", "model": "VW Golf GTI", "crew": ["Hrubesch, Boris", "Hebig, Fritz", "Tillmann, Fabian", "Wolpertinger, Michael"]},
+        {"class": "VT2 Hecka", "cars": 9, "pos": 49, "car": "500", "model": "BMW 330i", "entrant": "Adrenalin Motorsport Team Mainhattan Wheels", "crew": ["Stahlschmidt, Philipp", "Leisen, Philipp", "Zils, Daniel", "Sub7BTG"]}
+      ],
+      "disqualified": [
+        {"car": "84", "class": "SP 9", "model": "Lamborghini Huracan GT3 EVO2", "entrant": "Red Bull Team ABT", "crew": ["Engstler, Luca", "Bortolotti, Mirko", "Niederhauser, Patric"], "laps": 156, "across": 2, "why": "The stewards disqualified the car on 12 June: a post-race inspection found excessive power output, outside the Balance of Performance's tolerance.", "source": "https://www.24h-rennen.de/en/2026/06/12/abt-lambo-disqualified/"}
+      ],
+      "top": [
+        {"pos": 1, "car": "84", "class": "SP 9", "model": "Lamborghini Huracan GT3 EVO2", "entrant": "Red Bull Team ABT", "crew": ["Engstler, Luca", "Bortolotti, Mirko", "Niederhauser, Patric"], "time": "8:11.123"},
+        {"pos": 2, "car": "130", "class": "SP 9", "model": "Lamborghini Huracan GT3 EVO2", "entrant": "Red Bull Team ABT", "crew": ["Mapelli, Marco", "Catsburg, Nicky", "Yelloly, Nicholas"], "time": "8:11.468"},
+        {"pos": 3, "car": "16", "class": "SP 9", "model": "Audi R8 LMS GT3 evo II", "entrant": "Scherer Sport PHX", "crew": ["Haase, Christopher", "Sims, Alexander", "Green, Ben"], "time": "8:11.984"},
+        {"pos": 4, "car": "3", "class": "SP 9", "model": "Mercedes-AMG GT3", "entrant": "Winward Racing", "sponsor": "Mercedes-AMG Team Verstappen Racing", "crew": ["Verstappen, Max", "Auer, Lucas", "Gounon, Jules", "Juncadella, Daniel"], "time": "8:12.005"},
+        {"pos": 5, "car": "45", "class": "SP 9", "model": "Ferrari 296 GT3 Evo26", "entrant": "Realize Kondo Racing with Rinaldi", "crew": ["Perel, David", "Marschall, Dennis", "Vermeulen, Thierry", "Neubauer, Thomas"], "time": "8:12.221"},
+        {"pos": 6, "car": "7", "class": "SP 9", "model": "Lamborghini Huracan GT3 EVO2", "entrant": "Franz Konrad", "crew": ["Stalidzane, Patricija", "Paul, Maximilian", "Engelhart, Christian", "Lefterov, Pavel"], "time": "8:12.256"},
+        {"pos": 7, "car": "64", "class": "SP 9", "model": "Ford Mustang GT3 EVO (2026)", "entrant": "HRT Ford Racing", "crew": ["Maini, Arjun", "Scherer, Fabio", "Schumacher, David", "Stippler, Frank"], "time": "8:13.676"},
+        {"pos": 8, "car": "911", "class": "SP 9", "model": "Porsche 911 GT3 R (992) Evo26", "entrant": "Manthey Racing", "crew": ["Estre, Kevin", "Güven, Ayhancan", "Preining, Thomas", "Campbell, Matt"], "time": "8:13.939"},
+        {"pos": 9, "car": "1", "class": "SP 9", "model": "BMW M4 GT3 EVO", "entrant": "ROWE RACING", "crew": ["Farfus, Augusto", "Marciello, Raffaele", "Pepper, Jordan", "van der Linde, Kelvin"], "time": "8:14.256"},
+        {"pos": 10, "car": "47", "class": "SP 9", "model": "Mercedes-AMG GT3", "entrant": "KCMG", "crew": ["Fukuzumi, Nirei", "Gamou, Naoya", "Krohn, Jesse", "Pittard, David"], "time": "8:14.627"},
+        {"pos": 11, "car": "34", "class": "SP 9", "model": "Aston Martin Vantage AMR GT3 EVO", "entrant": "Walkenhorst Motorsport", "sponsor": "natural elements by Walkenhorst Motorsport", "crew": ["Krognes, Christian", "Drudi, Mattia", "Thiim, Nicki", "Fernández Laser, Felipe"], "time": "8:15.250"},
+        {"pos": 12, "car": "67", "class": "SP 9", "model": "Ford Mustang GT3 EVO (2026)", "entrant": "HRT Ford Racing", "crew": ["Olsen, Dennis", "Mies, Christopher", "Vervisch, Frédéric", "Stippler, Frank"], "time": "8:16.144"}
+      ]
+    }
+  ]
+}

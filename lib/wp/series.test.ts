@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { TitleRaceFile } from '../series-content';
-import { siteOf, type ResultRound, type SeriesData, type SeriesSite } from './render';
+import { siteOf, SINGLE_EVENT_SLUGS, type ResultRound, type SeriesData, type SeriesSite } from './render';
 import {
   categorySlug,
   championColour,
@@ -1203,6 +1203,17 @@ describe('seriesList', () => {
     expect(card('wrc')).toContain('<span>1 of 2 rounds run</span>');
     expect(card('adac-ravenol-24h')).toContain('<em class="pd-sx-tag">One race a year · May</em></p><p class="pd-sx-ev"><b>2026 winners: Maro Engel, Maxime Martin</b>');
     expect(b).toContain('<article class="pd-sx-card" data-type="rally" data-s="wrc"');
+  });
+
+  it('reads a series run as one event a year as one race, its round or not, as meta.json flags it (O37)', () => {
+    const content = path.join(process.cwd(), 'content', 'series');
+    const flagged = readdirSync(content).filter(slug => (JSON.parse(readFileSync(path.join(content, slug, 'meta.json'), 'utf8')) as { singleEvent?: boolean }).singleEvent === true);
+    expect([...SINGLE_EVENT_SLUGS].sort()).toEqual(flagged.sort());
+    // The 24 Hours with its round from rounds.json, nine days before it starts: no bar, no Next, no weekend card.
+    const h24 = all.find(d => d.slug === 'adac-ravenol-24h') as SeriesData;
+    const one = seriesList([{ ...h24, rounds: [{ round: 1, name: '54th ADAC RAVENOL 24h Nürburgring', startDate: '2026-05-14', endDate: '2026-05-17', venue: null }] }], now).body;
+    expect(one).toContain('<em class="pd-sx-tag">One race a year · May</em></p><p class="pd-sx-ev"><b>2026 winners: Maro Engel, Maxime Martin</b>');
+    expect(one).not.toMatch(/pd-sx-bar|rounds run|pd-sx-pill|pd-sx-wk/);
   });
 
   it('links what exists: Formula 1 its Overview, Standings and Results, every card the Calendar showing only that series', () => {
