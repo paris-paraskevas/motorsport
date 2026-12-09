@@ -2,7 +2,8 @@
   "2026": [
     {
       "round": 1,
-      "sources": {"result": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/39_24h_Race_Result_Final.pdf", "classes": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/40_24h_Race_Result_Class_Final.pdf", "topQualifying": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/09_24h_TopQ3_Result_Final.pdf", "printed": "2026-06-12"},
+      "sources": {"result": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/39_24h_Race_Result_Final.pdf", "classes": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/40_24h_Race_Result_Class_Final.pdf", "topQualifying": "https://www.24h-rennen.de/wp-content/uploads/ergebnisse/2026-ADAC-RAVENOL-24h-Nuerburgring/09_24h_TopQ3_Result_Final.pdf", "printed": "2026-06-12", "sessions": "https://www.24h-rennen.de/en/results/"},
+      "headline": {"words": "Mercedes-AMG’s first since 2016", "source": "https://www.24h-rennen.de/en/2026/05/17/final-report/"},
       "started": 159,
       "classified": 110,
       "overall": [
