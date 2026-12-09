@@ -966,7 +966,8 @@ export function siteOf(slug: string, raw: unknown): SeriesSite | null {
 }
 
 /** The series run as one event a year, not a season of rounds: meta.json's `singleEvent`, which a test keeps this equal
- *  to. The series list reads such a series as one race a year, its round or not (O37). */
+ *  to. The series list, the series' band, tabs and cards, and its Calendar card read such a series as one race a year,
+ *  its round or not, and weekendPath gives its event the season's address (O37). */
 export const SINGLE_EVENT_SLUGS: ReadonlySet<string> = new Set(['adac-ravenol-24h']);
 
 /** A page built for the series, or for another series named by its slug. */
@@ -983,6 +984,10 @@ export interface FamilyKit {
   /** The fold under a round's row on the Results page: the weekend's points as the family counts them, '' for none;
    *  without it, Formula 1's sprint and race points. */
   resultsFold?(d: SeriesData, r: ResultRound): string;
+  /** The fold's way on to the round's weekend page, after the fold (markup, its text escaped by the kit; '' for none):
+   *  without it, "All N and every session on the weekend page →". Family D stores a race as its top ten of a field of
+   *  over a hundred, so its fold ends with the official result instead (O37). */
+  resultsMore?(d: SeriesData, r: ResultRound, page: string): string;
   /** The Standings page, where the series' setting lists it; without it, Formula 1's (series.ts seriesStandings), which
    *  reads the first two stored tables as the drivers and the constructors. A family whose tables are kept otherwise (a
    *  class at a time, family C, O34) draws its own; one whose tables are Formula 1's shape may pass Formula 1's page its
@@ -1026,7 +1031,11 @@ export const seriesPath = (slug: string, sub?: 'standings' | 'results' | 'calend
 
 /** A season's page, each weekend under it at round-<n>/, and each session under its weekend ("Practice 1" → practice-1/). */
 export const seasonPath = (slug: string, season: number): string => `/series/${slug}/${season}/`;
-export const weekendPath = (slug: string, season: number, round: number): string => `${seasonPath(slug, season)}round-${round}/`;
+/** A series run as one event a year (SINGLE_EVENT_SLUGS) has no round under its season: `round` is not read, and the
+ *  event's page is the season's (O37, the operator's D3 of 25 Oct, /series/adac-ravenol-24h/2026/), so every link to its
+ *  weekend lands there. Its kit draws no season page of tiles, which would take the same address. */
+export const weekendPath = (slug: string, season: number, round: number): string =>
+  SINGLE_EVENT_SLUGS.has(slug) ? seasonPath(slug, season) : `${seasonPath(slug, season)}round-${round}/`;
 export const sessionSlug = (session: string): string =>
   session
     .toLowerCase()
@@ -1320,6 +1329,8 @@ function monthGrid(ym: string, start: string, end: string, placed: Placed[], hel
 /** One round as a card: its series band, then its sessions by UTC day (the script regroups them by the reader's day). */
 function weekendCard({ d, r }: Held): string {
   const list = (d.calendar ?? []).filter(e => e.round === r.round && !e.dateOnly);
+  // One race a year (O37): the series' name and its badge, no round (its only one).
+  const one = SINGLE_EVENT_SLUGS.has(d.slug);
   const byDay = new Map<string, CalendarEntry[]>();
   for (const e of list) byDay.set(e.start.slice(0, 10), [...(byDay.get(e.start.slice(0, 10)) ?? []), e]);
   const host = [r.venue, d.slug === 'f1' && list.some(e => /^sprint$/i.test(e.session)) ? 'sprint weekend' : null].filter(Boolean).join(' · ');
@@ -1330,8 +1341,8 @@ function weekendCard({ d, r }: Held): string {
       '</div></div>',
   );
   return (
-    `<article class="pd-wc pd-s-${slugAttr(d)}" data-s="${slugAttr(d)}"><header class="pd-wc-band"><small>${escapeHtml(d.name)} · Round ${r.round}</small>` +
-    `<b>${escapeHtml(r.name.replace(/\s*\([^)]*\)\s*$/, ''))}</b>${host ? `<span>${escapeHtml(host)}</span>` : ''}<i class="pd-wc-num" aria-hidden="true"><b class="pd-wc-series">${escapeHtml(chipLabel(d))}</b>${r.round}</i></header>` +
+    `<article class="pd-wc pd-s-${slugAttr(d)}" data-s="${slugAttr(d)}"><header class="pd-wc-band"><small>${escapeHtml(d.name)}${one ? '' : ` · Round ${r.round}`}</small>` +
+    `<b>${escapeHtml(r.name.replace(/\s*\([^)]*\)\s*$/, ''))}</b>${host ? `<span>${escapeHtml(host)}</span>` : ''}<i class="pd-wc-num" aria-hidden="true"><b class="pd-wc-series">${escapeHtml(chipLabel(d))}</b>${one ? '' : r.round}</i></header>` +
     (list.length ? `<div class="pd-wc-days">${days.join('')}</div>` : '<p class="pd-wc-none">Times not published yet.</p>') +
     `<footer class="pd-wc-foot"><span>${list.length} session${list.length === 1 ? '' : 's'} · <span data-pd-zonename>UTC</span></span>` +
     (built(d, 'weekends') && d.season ? `<a href="${weekendPath(d.slug, d.season, r.round)}">Weekend page →</a>` : '') +
