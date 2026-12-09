@@ -122,12 +122,24 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 const HTTPS = /^https:\/\/\S+$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-/** A race's total time: "4:05:52.852", "24:05:27.664". */
-const TOTAL = /^\d+:\d{2}:\d{2}\.\d{3}$/;
-/** A lap: "8:11.123". */
-const LAP = /^\d+:\d{2}\.\d{3}$/;
-/** A gap: "1.168", "1:05.210", "1 lap", "3 laps". */
-const GAP = /^(?:(?:\d+:){0,2}\d{1,2}\.\d{3}|1 lap|(?:[2-9]|\d{2,}) laps)$/;
+/** A race's total time: "4:05:52.852", "24:05:27.664"; its minutes and seconds below 60. */
+const TOTAL = /^\d+:[0-5]\d:[0-5]\d\.\d{3}$/;
+/** A lap: "8:11.123"; its seconds below 60. */
+const LAP = /^\d+:[0-5]\d\.\d{3}$/;
+/** A gap: "1.168", "1:05.210", "1:02:03.456", "1 lap", "3 laps"; its minutes and seconds below 60. */
+const GAP = /^(?:\d+:[0-5]\d:[0-5]\d\.\d{3}|[0-5]?\d:[0-5]\d\.\d{3}|[0-5]?\d\.\d{3}|1 lap|(?:[2-9]|\d{2,}) laps)$/;
+/** A gap or a lap as laps down, then milliseconds: "1:05.210" → [0, 65210], "2 laps" → [2, 0]. */
+const behind = (clock: string): [number, number] => {
+  const laps = /^(\d+) laps?$/.exec(clock);
+  if (laps) return [Number(laps[1]), 0];
+  const [whole, ms] = clock.split('.');
+  return [0, whole.split(':').reduce((n, part) => n * 60 + Number(part), 0) * 1000 + Number(ms)];
+};
+/** Is `b` no closer than `a` (a car behind, or a slower lap)? */
+const notAhead = (a: string, b: string): boolean => {
+  const [x, y] = [behind(a), behind(b)];
+  return y[0] - x[0] > 0 || (y[0] === x[0] && y[1] >= x[1]);
+};
 /** "Surname, First", or a pseudonym as one word. */
 const NAME = /^(?:[^,\s][^,]*, [^,\s][^,]*|[^,\s]+)$/;
 const MARKS: readonly string[] = ['DSQ', 'DNC', 'DNS'];
@@ -259,32 +271,57 @@ function sourcesOf(where: string, v: unknown): NordSources {
   };
 }
 
-function raceOf(at: string, v: unknown): NordRace {
+function raceOf(at: string, v: unknown, event: boolean): NordRace {
   const o = obj(at, v, KEYS.race);
   const round = count(at, o, 'round', 1);
   const where = `${at} (round ${round})`;
+  const sources = sourcesOf(where, o.sources);
+  // The 24 Hours' bar greys every session Paddock does not store, linked to the organiser's page of their PDFs.
+  if (event && sources.sessions === undefined) fail(`${where}, sources`, "sessions must link the organiser's page of every session's PDF");
   const overall = listOf(where, o, 'overall', finisherOf, true) ?? [];
   const misplaced = overall.findIndex((x, i) => x.pos !== i + 1);
   if (misplaced >= 0) fail(where, `overall ${misplaced + 1} holds place ${overall[misplaced].pos}`);
   const started = count(where, o, 'started', 1);
   const classified = count(where, o, 'classified', 1);
   if (classified > started) fail(where, `classified ${classified} is more than started ${started}`);
+  // The pages show the first ten classified, or every car where fewer were.
+  if (overall.length !== Math.min(10, classified)) fail(where, `overall lists ${overall.length} cars, not the first ${Math.min(10, classified)} of the ${classified} classified`);
+  const closer = overall.findIndex((x, i) => i > 1 && !notAhead(overall[i - 1].gap ?? '', x.gap ?? ''));
+  if (closer >= 0) fail(where, `overall ${closer + 1}'s gap, ${overall[closer].gap}, is less than the car ahead's`);
   // The class result and the overall result must agree, or the race stops for a look: each class's winner is the top
   // ten's first car of its class, or a car behind the top ten when its class has none there.
   const winners = listOf(where, o, 'winners', winnerOf, true) ?? [];
   const twice = winners.find((w, i) => winners.findIndex(x => x.class === w.class) !== i);
   if (twice) fail(where, `${twice.class} has two winners`);
+  const shared = winners.find((w, i) => winners.findIndex(x => x.car === w.car || x.pos === w.pos) !== i);
+  if (shared) fail(where, `${shared.class}'s winner, #${shared.car} in ${shared.pos}, shares its car or its place with another class's`);
   for (const w of winners) {
     const first = overall.find(x => x.class === w.class);
     if (first ? first.pos !== w.pos || first.car !== w.car : w.pos <= overall.length) {
       fail(where, `${w.class}'s winner, #${w.car} in ${w.pos}, is not the first car of its class overall`);
     }
+    if (w.pos > classified) fail(where, `${w.class}'s winner, #${w.car} in ${w.pos}, is placed beyond the ${classified} classified`);
   }
+  const unwon = overall.find(x => !winners.some(w => w.class === x.class));
+  if (unwon) fail(where, `${unwon.class} has a car in the first ten, #${unwon.car}, and no winner`);
   const cars = winners.reduce((n, w) => n + w.cars, 0);
   if (cars > started) fail(where, `the classes hold ${cars} cars, more than the ${started} that started`);
   const disqualified = listOf(where, o, 'disqualified', disqualifiedOf, false);
+  for (const [i, x] of (disqualified ?? []).entries()) {
+    if (disqualified?.findIndex(y => y.car === x.car) !== i) fail(where, `#${x.car} is disqualified twice`);
+    const placed = overall.find(y => y.car === x.car) ?? winners.find(y => y.car === x.car);
+    if (placed) fail(where, `#${x.car} is both placed ${placed.pos} and disqualified`);
+    if (x.across !== undefined && x.across > started) fail(where, `#${x.car} crossed the line ${x.across}, beyond the ${started} that started`);
+  }
   const poles = listOf(where, o, 'poles', poleOf, false);
+  const poled = (poles ?? []).find((p, i) => poles?.findIndex(x => x.class === p.class) !== i);
+  if (poled) fail(where, `${poled.class} has two poles`);
+  const unlinked = (poles ?? []).find(p => (p.from ? sources.topQualifying : sources.qualifying) === undefined);
+  if (unlinked) fail(where, `${unlinked.class}'s pole needs its PDF in sources.${unlinked.from ?? 'qualifying'}`);
   const top = listOf(where, o, 'top', topOf, false);
+  const off = (top ?? []).findIndex((t, i) => t.pos !== i + 1 || (i > 0 && !notAhead(top?.[i - 1].time ?? '', t.time)));
+  if (top && off >= 0) fail(where, `top ${off + 1}, #${top[off].car} in ${top[off].pos} with ${top[off].time}, is out of the shootout's order`);
+  if (top && sources.topQualifying === undefined) fail(where, 'top needs its PDF in sources.topQualifying');
   let headline: NordRace['headline'];
   if (o.headline !== undefined) {
     const at = `${where}, headline`;
@@ -293,7 +330,7 @@ function raceOf(at: string, v: unknown): NordRace {
   }
   return {
     round,
-    sources: sourcesOf(where, o.sources),
+    sources,
     started,
     classified,
     overall,
@@ -306,15 +343,15 @@ function raceOf(at: string, v: unknown): NordRace {
 }
 
 /** race-results.json, checked: each season's races in the file's order. A wrong value throws, naming the file, the race
- *  and the field; the publisher then keeps the stored results (STALE, the message on /status/), so a hand edit it
- *  cannot read never reaches a page. */
+ *  and the field: the publisher's results keep the stored ones (STALE, the message on /status/) and its pages stop the
+ *  run before anything is published, so a hand edit it cannot read never reaches a page. */
 export function raceResultsOf(slug: string, raw: unknown): Map<number, NordRace[]> {
   const file = `content/series/${slug}/race-results.json`;
   if (!isObj(raw)) return fail(file, 'must hold each season\'s races under its year, such as { "2026": [ … ] }');
   const out = new Map<number, NordRace[]>();
   for (const [season, races] of Object.entries(raw)) {
     if (!/^\d{4}$/.test(season) || !Array.isArray(races)) fail(file, `"${season}" must be a year holding a list of races`);
-    const list = (races as unknown[]).map((r, i) => raceOf(`${file}, ${season} race ${i + 1}`, r));
+    const list = (races as unknown[]).map((r, i) => raceOf(`${file}, ${season} race ${i + 1}`, r, SINGLE_EVENT_SLUGS.has(slug)));
     const twice = list.find((r, i) => list.findIndex(x => x.round === r.round) !== i);
     if (twice) fail(file, `${season} holds round ${twice.round} twice`);
     out.set(Number(season), list);
@@ -331,7 +368,8 @@ export function fullName(name: string): string {
 /** The name a car races under: its sponsor's where the PDF prints one, else its entrant's; '' for neither. */
 export const teamOf = (c: NordCar): string => c.sponsor ?? c.entrant ?? '';
 
-const crewLine = (c: NordCar): string => c.crew.map(fullName).join(', ');
+/** A crew first names first, a driver the result marks with its mark as the PDF prints it ("Loek Hartog (DNC)"). */
+const crewLine = (c: NordCar): string => c.crew.map(n => `${fullName(n)}${c.marked?.[n] ? ` (${c.marked[n]})` : ''}`).join(', ');
 
 /** A season's curated races as the shared pages read results: each round's race its overall top ten (the winner's
  *  total time, then each car's gap, as Formula 1's), `others` its qualifying (each class's pole, the pole first) and the
@@ -441,7 +479,7 @@ function carTable(rows: readonly { pos: number; c: NordCar; figure: string }[], 
         `<td class="tm">${esc(teamOf(c))}</td><td class="cup mv">${classTag(c.class)}</td><td class="t">${esc(f)}</td></tr>`,
     )
     .join('');
-  return `<div class="pd-wk-scroll"><table class="pd-wk-tbl pd-ec-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="pd-wk-scroll"><table class="pd-wk-tbl pd-ec-tbl pd-nd-tbl"><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
 }
 
 /** The overall order (drawings O and E): the winner's laps and time, every other car its gap. */
@@ -555,7 +593,16 @@ function aheadSection(w: Weekend, list: readonly CalendarEntry[], used: Used): s
 const stripAhead = (w: Weekend, list: readonly CalendarEntry[]): string => strip({ ...w, sessions: list.map(e => ({ ...e, session: plainName(e.session) })) }, null);
 
 /** An NLS race that is one of a season's 24h Qualifiers (rounds.json's), for the 24 Hours' side column. */
-type Qualifier = Pick<CalendarRound, 'round' | 'startDate' | 'endDate'>;
+export type Qualifier = Pick<CalendarRound, 'round' | 'startDate' | 'endDate'>;
+
+/** The NLS races the NLS's rounds.json names a season's 24h Qualifiers (D3), in its order. */
+export function qualifiersIn(rounds: readonly Partial<SeriesRoundEntry>[], season: number): Qualifier[] {
+  return rounds.flatMap(r =>
+    typeof r.round === 'number' && typeof r.name === 'string' && /24h Qualifiers/i.test(r.name) && typeof r.startDate === 'string' && typeof r.endDate === 'string' && r.startDate.startsWith(`${season}-`)
+      ? [{ round: r.round, startDate: r.startDate, endDate: r.endDate }]
+      : [],
+  );
+}
 
 // ── An NLS race day (D2, drawing O) ──────────────────────────────────────────
 
@@ -749,10 +796,10 @@ function nordschleifeChampions(d: SeriesData): Page {
 
 /** What family D's kit needs from the publisher beyond SeriesData. */
 export interface NordschleifeOptions {
-  /** race-results.json's races for a season, checked (raceResultsOf); [] where the file holds none or the reader refused
-   *  it, and the pages then keep the stored results. */
+  /** race-results.json's races for a season, checked (raceResultsOf); [] where the file holds none for the season. A
+   *  file the reader refuses throws, and the run stops before anything is published. */
   races: (slug: string, season: number) => readonly NordRace[];
-  /** The NLS races that are a season's 24h Qualifiers, for the 24 Hours' event page (D3); rounds.json's. */
+  /** The NLS races that are a season's 24h Qualifiers, for the 24 Hours' event page (D3); rounds.json's (qualifiersIn). */
   qualifiers?: (season: number) => readonly Qualifier[];
   /** The publisher's log: a round drawn as to come although a later one has its result curated. */
   log?: (line: string) => void;

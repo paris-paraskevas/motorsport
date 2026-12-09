@@ -161,7 +161,7 @@ import {
 } from '../lib/wp/multi-race';
 import { calledOffOf } from '../lib/wp/render';
 import * as familyB from '../lib/wp/family-b';
-import { nordschleifeKit, nordschleifeRounds, raceResultsOf, type NordRace } from '../lib/wp/nordschleife';
+import { nordschleifeKit, nordschleifeRounds, qualifiersIn, raceResultsOf, type NordRace } from '../lib/wp/nordschleife';
 
 const argv = process.argv.slice(2);
 // An unknown argument, or a flag missing its value, stops the run: "--only" with nothing after it would publish every page.
@@ -1946,23 +1946,12 @@ const KITS: Partial<Record<Family, FamilyKit>> = {
     log: line => log('R', `weekend ${line}`),
   }),
   // Family D (O37): the NLS and the 24 Hours draw their pages from the curated file, so a run from stored data shows
-  // it; a file the reader refuses leaves the stored results on the pages, and the log says why. The 24 Hours' page links
-  // its Qualifiers, the NLS races its rounds.json names so (D3).
+  // it; a file the reader refuses stops the run before anything is published, its message naming the file, the race and
+  // the field, as a round rounds.json lacks does. The 24 Hours' page links its Qualifiers, the NLS races its rounds.json
+  // names so (D3).
   D: nordschleifeKit({
-    races: (slug, season) => {
-      try {
-        return curatedRaces(slug, season);
-      } catch (err) {
-        log('R', `weekend ${slug} race-results.json ${errorText(err)}: the pages keep the stored results`);
-        return [];
-      }
-    },
-    qualifiers: season =>
-      roundsFile('nls').rounds.flatMap(r =>
-        typeof r.round === 'number' && typeof r.name === 'string' && /24h Qualifiers/i.test(r.name) && typeof r.startDate === 'string' && typeof r.endDate === 'string' && r.startDate.startsWith(`${season}-`)
-          ? [{ round: r.round, startDate: r.startDate, endDate: r.endDate }]
-          : [],
-      ),
+    races: curatedRaces,
+    qualifiers: season => qualifiersIn(roundsFile('nls').rounds, season),
     log: line => log('R', `weekend ${line}`),
   }),
 };

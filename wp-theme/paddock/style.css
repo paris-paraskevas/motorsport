@@ -1656,3 +1656,7 @@ a.pd-sn-t:hover { border-color: var(--pd-ink); border-top-color: var(--t, var(--
 .pd-nd-cw b { font-weight: 800; }
 .pd-nd-cw small { color: var(--pd-muted); font-size: .74rem; }
 .pd-nd-dsq { margin: 10px 0 0; padding: 9px 12px; border: 1.5px solid var(--pd-ink); border-left: 6px solid var(--pd-live); background: var(--pd-surface); font-size: .86rem; }
+/* In a narrow box the winner's "29 laps · 4:05:52.852" takes two lines, so the crew keeps its room. */
+@container (max-width: 719px) {
+	.pd-nd-tbl td.t { white-space: normal; }
+}
