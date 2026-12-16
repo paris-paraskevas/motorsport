@@ -4,6 +4,10 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.333 — 2026-12-16
+
+The 24 Hours Nürburgring's links to the official result now open the organisers' amended final result, printed on 29 November, where they opened the first print of June. Nothing in Paddock's own tables changes: the amended result moves no car, place or time.
+
 ## 1.0.332 — 2026-12-08
 
 The NLS and the 24 Hours Nürburgring get their own pages. Every NLS race of 2026 has one: the winning car and its crew, the first ten cars overall with each car's class, every class's winner with its place overall, each class's pole, and any car disqualified after the flag, with the organiser's reason where it gave one; the first race, called off for low temperatures and snow, and the fourth, stopped after a serious accident, say so in the organiser's words. The 24 Hours has its event page, with the winning crew, the first ten, every class's winner and the pole shootout, its race on a page of its own, and a link to the organiser's results for every other session; it links its two Qualifiers in April, and they link back. The NLS lists every race on its Results page, each with its official result where there is one, and both series have their roll of honour: the NLS's champions since 2010 and the 24 Hours' winners since 1970. The Calendar's NLS and 24 Hours cards open the new pages.
