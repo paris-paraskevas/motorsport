@@ -4,7 +4,7 @@ Theme URI: https://paddock-tracker.com/
 Description: Paddock Tracker's look (round 2) on Twenty Twenty-Five: Archivo, square corners, orange only for now, next and the main action, a designed Night, and the parts the publisher's pages use.
 Author: Paris Paraskevas
 Template: twentytwentyfive
-Version: 0.1.29
+Version: 0.1.30
 Requires at least: 6.7
 Requires PHP: 7.2
 License: GNU General Public License v2 or later
@@ -1645,4 +1645,18 @@ a.pd-sn-t:hover { border-color: var(--pd-ink); border-top-color: var(--t, var(--
 	.pd-fa-pts .d b { margin-right: 0; }
 	.pd-fa-champ b { font-size: 1.15rem; }
 	.pd-fa-cm .pd-fa-ol { width: 110px; height: 110px; }
+}
+
+/* ── Task 3.b (O37): family D, the NLS and the 24 Hours Nürburgring ───────────────────────────────────────────────
+   The markup is the publisher's (lib/wp/nordschleife.ts), as drawn on Nordschleife Weekend Drafts (O and E): a class
+   as a tag in the overall table, a card a class's winner or pole, and a disqualified car's line under the order. */
+.pd-nd-cl { display: inline-block; padding: 1px 6px; border: 1.5px solid var(--pd-line-strong); font-size: .68rem; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+.pd-nd-cw { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 8px; }
+.pd-nd-cw > div { display: grid; gap: 1px; padding: 8px 10px; background: var(--pd-surface); border: 1px solid var(--pd-line); border-left: 4px solid var(--s); font-size: .84rem; }
+.pd-nd-cw b { font-weight: 800; }
+.pd-nd-cw small { color: var(--pd-muted); font-size: .74rem; }
+.pd-nd-dsq { margin: 10px 0 0; padding: 9px 12px; border: 1.5px solid var(--pd-ink); border-left: 6px solid var(--pd-live); background: var(--pd-surface); font-size: .86rem; }
+/* In a narrow box the winner's "29 laps · 4:05:52.852" takes two lines, so the crew keeps its room. */
+@container (max-width: 719px) {
+	.pd-nd-tbl td.t { white-space: normal; }
 }

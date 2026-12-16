@@ -16,7 +16,7 @@ import { stepFor, symbolLabel, type ForecastStep } from '@/lib/met-norway';
 import { isMap, trackDay as trackDate, trackTimeToUtc, type DriverStints, type SessionExtras } from '@/lib/openf1/weekend';
 import { slugify } from '@/lib/slug';
 import { built, escapeHtml, hasTitleRace, isRaceLaps, seasonPath, seriesPath, sessionKind, sessionSlug, weekendPath, type CalendarEntry, type CalendarRound, type Page, type ResultRound, type SeriesData, type Table } from './render';
-import { band, codeOf, col, colourOf, dates, htmlBlock, numberOf, outline, pointsTable, raceWins, sameDriver, scores, seatOf, sprintWeekend, tabs, teamLabel, tick, weekendPoints, winnerLine, wk, type RoundWin } from './series';
+import { band, codeOf, col, colourOf, dates, htmlBlock, numberOf, offWord, outline, pointsTable, raceOff, raceWins, roundToCome, sameDriver, scores, seatOf, sprintWeekend, tabs, teamLabel, tick, weekendPoints, winnerLine, wk, type RoundWin } from './series';
 
 /** The rows a session's card leads with (the operator, 22 Oct): three in practice, ten in qualifying and sprint
  *  qualifying, the eight who score in a sprint; the race's ten lead its own section. */
@@ -1062,12 +1062,13 @@ export interface SeasonOptions {
 }
 
 /** The season: a tile a weekend in date order, each opening its weekend page; a moved round also where it was first
- *  set, and a round called off, struck through. */
+ *  set, a round called off, struck through, and a round whose race was called off or ended with no result saying so
+ *  (raceOff). */
 export function seasonPage(d: SeriesData, season: number, o: SeasonOptions = {}): Page {
   const unit = o.unit ?? 'Round';
   const wins = raceWins(d);
   const rounds = d.rounds ?? [];
-  const current = rounds.find(r => !wins.has(r.round));
+  const current = roundToCome(d, wins);
   const tiles: { at: string; html: string }[] = [];
   const name = o.raceName;
   const line = (w: RoundWin, r: CalendarRound): string => {
@@ -1078,14 +1079,17 @@ export function seasonPage(d: SeriesData, season: number, o: SeasonOptions = {})
   for (const r of rounds) {
     const w = wins.get(r.round);
     const page = weekendPath(d.slug, season, r.round);
+    const off = w ? undefined : raceOff(r);
     const state = w
       ? `<span>${tick(d, w.team)}${esc(line(w, r))}</span>`
-      : r === current
-        ? `<span class="pd-sn-next">${wk(r, 'Next', 'This weekend')}</span>`
-        : '<span></span>';
+      : off
+        ? `<span>${offWord(off)}</span>`
+        : r === current
+          ? `<span class="pd-sn-next">${wk(r, 'Next', 'This weekend')}</span>`
+          : '<span></span>';
     tiles.push({
       at: r.startDate,
-      html: `<a class="pd-sn-t${r === current ? ' is-now' : ''}" href="${page}"${w ? ` style="--t:${colourOf(d, w.team)}"` : ''}><small>${esc(unit)} ${r.round} · ${dates(r.startDate, r.endDate)}</small><b>${esc(r.name)}</b>${state}${outline(r.outline)}</a>`,
+      html: `<a class="pd-sn-t${r === current ? ' is-now' : ''}${off?.off ? ' is-off' : ''}" href="${page}"${w ? ` style="--t:${colourOf(d, w.team)}"` : ''}><small>${esc(unit)} ${r.round} · ${dates(r.startDate, r.endDate)}</small><b>${esc(r.name)}</b>${state}${outline(r.outline)}</a>`,
     });
     if (r.moved?.from && r.moved.to) {
       tiles.push({

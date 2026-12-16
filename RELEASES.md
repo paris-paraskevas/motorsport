@@ -4,6 +4,18 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.332 — 2026-12-08
+
+The NLS and the 24 Hours Nürburgring get their own pages. Every NLS race of 2026 has one: the winning car and its crew, the first ten cars overall with each car's class, every class's winner with its place overall, each class's pole, and any car disqualified after the flag, with the organiser's reason where it gave one; the first race, called off for low temperatures and snow, and the fourth, stopped after a serious accident, say so in the organiser's words. The 24 Hours has its event page, with the winning crew, the first ten, every class's winner and the pole shootout, its race on a page of its own, and a link to the organiser's results for every other session; it links its two Qualifiers in April, and they link back. The NLS lists every race on its Results page, each with its official result where there is one, and both series have their roll of honour: the NLS's champions since 2010 and the 24 Hours' winners since 1970. The Calendar's NLS and 24 Hours cards open the new pages.
+
+## 1.0.331 — 2026-12-08
+
+The Calendar's May card for the 24 Hours Nürburgring no longer calls the race "Round 1": it is the year's only one, and on the series list its roll of honour is called "Past winners", as a race run once a year names it. Behind the scenes, the series pages get ready for the NLS and the 24 Hours: the 24 Hours' own event page will sit at its season's address, a race called off or stopped without a result will never show as the next one, and a series run once a year will read as one race a year. Nothing else changes for readers yet.
+
+## 1.0.330 — 2026-12-08
+
+The 24 Hours Nürburgring's May weekend now goes by its name, the 54th ADAC RAVENOL 24h Nürburgring, where it read "Nordschleife". Its history and its list of winners name the 2026 podium as the official result does: Mercedes-AMG Team RAVENOL ahead of the Walkenhorst Aston Martin and the Rowe BMW, after the stewards disqualified the Lamborghini that crossed the line second. Behind the scenes: the NLS and the 24 Hours now take their results from the organisers' official result sheets, each NLS race of 2026 that reached the flag with its first ten cars overall, every class's winner and each disqualified car, and the 24 Hours with its result and its pole shootout. Their new pages will show them; nothing else changes for readers yet.
+
 ## 1.0.329 — 2026-12-08
 
 Behind the scenes: Formula 1's 2026 title race gets its own page, at the 2026 season's address: how Kimi Antonelli won it by 101 points with four rounds to spare, the gap round by round, the six races that turned it, and what each of the three still in it needed at the Mexico City Grand Prix, where he clinched it. The Champions page's card now opens it, with a smaller link under it back to the 2025 title race, and each race in the round-by-round table opens its weekend. Nothing changes for readers yet.

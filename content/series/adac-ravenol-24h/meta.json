@@ -10,5 +10,6 @@
   "wikipediaPage": "24_Hours_of_Nürburgring",
   "officialSite": "https://www.24h-rennen.de/en/",
   "singleEvent": true,
-  "watch": { "service": "24h Nürburgring", "url": "https://www.24h-rennen.de/en/live-en/" }
+  "watch": { "service": "24h Nürburgring", "url": "https://www.24h-rennen.de/en/live-en/" },
+  "site": { "family": "D", "pages": ["champions", "weekends"], "champions": { "door": { "href": "/series/nls/champions/", "title": "NLS champions", "line": "Since 2010." } } }
 }

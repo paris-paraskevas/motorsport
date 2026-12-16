@@ -43,7 +43,6 @@ import type { OF1RaceControl, OF1Session, OF1Stint, OF1Weather } from '../lib/op
 import { circuitMap, driverStints, finishedAt, poleLap, sessionMarks, weatherSummary, type MapsStore, type SessionExtras, type SessionsStore } from '../lib/openf1/weekend';
 import { venueForecast, type VenueForecast } from '../lib/met-norway';
 import { fetchDTMSeasonResults } from '../lib/results/dtm';
-import { fetchNlsSeasonResults } from '../lib/results/nls';
 import { buildEventResultsUrl, discoverGtWorldEventListings, roundForGtWorldEvent } from '../lib/results/gt-world';
 import { extractLiveProps, parseSelectOptions } from '../lib/results/wec';
 import { loadCircuits, matchCircuitEntry, normalise, venueCandidates } from '../lib/circuits';
@@ -162,6 +161,7 @@ import {
 } from '../lib/wp/multi-race';
 import { calledOffOf } from '../lib/wp/render';
 import * as familyB from '../lib/wp/family-b';
+import { nordschleifeKit, nordschleifeRounds, qualifiersIn, raceResultsOf, type NordRace } from '../lib/wp/nordschleife';
 
 const argv = process.argv.slice(2);
 // An unknown argument, or a flag missing its value, stops the run: "--only" with nothing after it would publish every page.
@@ -1644,12 +1644,29 @@ async function fetchEverything(slugs: string[], now: Date): Promise<Fetched> {
   setResults('dtm', dtm.value, dtm.error);
   // Family A (O33): every session beside the races (familyA above).
   await familyA(out, now, roundsOf, seasonOf);
-  const nls = await extra('nls', () => fetchNlsSeasonResults(seasonOf('nls')));
-  setResults('nls', nls.value, nls.error);
+  // Family D (O37): the NLS and the 24 Hours from their curated results (content/series/<slug>/race-results.json, from
+  // the organisers' official PDFs), never fetched; a file the reader refuses keeps the stored results, STALE.
+  for (const slug of ['nls', 'adac-ravenol-24h']) {
+    try {
+      const rounds = nordschleifeRounds(slug, curatedRaces(slug, seasonOf(slug)), roundsOf(slug));
+      out.results.set(slug, { data: rounds.length ? rounds : null, error: rounds.length ? undefined : 'no curated race' });
+      log('F', `results ${slug} CURATED ${rounds.length} races`);
+    } catch (err) {
+      out.results.set(slug, { data: null, error: errorText(err) });
+      log('F', `results ${slug} ERROR ${errorText(err)}`);
+    }
+  }
   // Family C (O34): IMSA, GT World and WEC, every session and each race's crews (familyC above).
   await familyC(out, now, roundsOf, seasonOf);
 
   return out;
+}
+
+/** Family D's curated races for a season (O37): content/series/<slug>/race-results.json, checked (raceResultsOf). Its
+ *  results above and its pages (KITS.D) read the same file; a wrong value throws. */
+function curatedRaces(slug: string, season: number): NordRace[] {
+  const raw: unknown = JSON.parse(contentFs.readFileSync(join(process.cwd(), 'content', 'series', slug, 'race-results.json')));
+  return raceResultsOf(slug, raw).get(season) ?? [];
 }
 
 // ── Family B (O35): IndyCar, NASCAR Cup and Formula E ────────────────────────
@@ -1928,6 +1945,15 @@ const KITS: Partial<Record<Family, FamilyKit>> = {
     },
     log: line => log('R', `weekend ${line}`),
   }),
+  // Family D (O37): the NLS and the 24 Hours draw their pages from the curated file, so a run from stored data shows
+  // it; a file the reader refuses stops the run before anything is published, its message naming the file, the race and
+  // the field, as a round rounds.json lacks does. The 24 Hours' page links its Qualifiers, the NLS races its rounds.json
+  // names so (D3).
+  D: nordschleifeKit({
+    races: curatedRaces,
+    qualifiers: season => qualifiersIn(roundsFile('nls').rounds, season),
+    log: line => log('R', `weekend ${line}`),
+  }),
 };
 
 // ── Main ─────────────────────────────────────────────────────────────────────
@@ -2173,6 +2199,14 @@ async function build(now: Date): Promise<{ pages: Page[]; health: FeedHealth[] }
       return [...seriesFamily(view, kit), ...(built(view, 'weekends') ? kit.weekendPages(view) : [])];
     }),
   ];
+  // Two pages at one address would each rewrite the same WordPress page in turn, every run: a kit drawing an address
+  // another page has (a one-event series' season page, O37) stops the run before WordPress is called.
+  const paths = new Map<string, Page>();
+  for (const p of pages) {
+    const first = paths.get(p.path);
+    if (first) throw new Error(`two pages at ${p.path}: "${first.title}" and "${p.title}"`);
+    paths.set(p.path, p);
+  }
   log('R', `${pages.length} pages`);
   return { pages, health };
 }
