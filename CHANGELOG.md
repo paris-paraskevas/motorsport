@@ -4,6 +4,17 @@ All notable changes to Paddock are recorded here. Newest first. This file is the
 
 > **Cross-cutting invariant (locked-in 2026-05-20):** the season-trend chart total for every driver MUST match the standings tab's points total for that driver. This applies to every series. If a series' results parser emits incomplete classifications (winners-only, top-10-only, partial), either (a) extend the parser to emit full per-driver per-round points, or (b) drop the trend chart for that series until full data is available. Do not ship a chart whose totals disagree with the standings tab — it actively erodes trust in the data layer.
 
+## 1.0.333 — 2026-12-16
+
+### O37: the 24 Hours Nürburgring's result links open the organisers' amended final result
+
+The organisers of the 24 Hours Nürburgring printed the 2026 race's final result and its class result again on 29 November and put them online on 8 December under new names, `39_24h_Race_Result_Final_Amended.pdf` and `40_24h_Race_Result_Class_Final_Amended.pdf`; their results page (https://www.24h-rennen.de/en/results/) now links only those. The entry curated in #1220 cited the June print. Found by the desk on 16 December while writing the runbook's "After each Nordschleife race" (its step 10, a sheet printed again; the desk's `docs/RUNBOOK.md`, not yet on `next`), and done on the operator's "Yes, prepare it" the same day. Content only.
+
+- **`content/series/adac-ravenol-24h/race-results.json`**, the 2026 race's `sources`: `result` and `classes` name the amended prints, and `printed` is `2026-11-29`, the day at the two sheets' foot ("Printed: 29.11.2026 - 9:37" and "- 9:38"). `topQualifying` stays: Top Qualifying 3 has no amended print.
+- **Compared** (16 Dec), the June and the amended prints of both sheets, read with `pdftotext -raw` and diffed in their stored order. Besides the title ("Final Result Race - Amended"), the print day and the June print's "Posted at" and "Doc No." lines, two things change: one of #652's drivers (54th overall) is no longer marked DSQ, and an official's name at the class sheet's foot is respelled. No place, car, lap, time, gap or class moves, and the entry names neither the driver nor the official, so every value it holds stands.
+- **Pages** (a stored-data dry run, paddock-data 16f8bd73, `--only /series/adac-ravenol-24h/`): 5 pages, `feeds 38 OK, 4 STALE, 0 MISSING; 5 pages; exit 0`. Against the same pages drawn before the change, three links change and nothing else: "The official result (PDF), every car" and "The result by class (PDF)" on `/series/adac-ravenol-24h/2026/`, and "The official result (PDF), every car" on `/series/adac-ravenol-24h/2026/race/`.
+- **Checks** (16 Dec, after the last edit): `npx tsc --noEmit` exit 0; `npm run lint` 0 errors (the 2 known `_encoding` warnings); `npm test` 286 files, 3,361 tests passed.
+
 ## 1.0.332 — 2026-12-08
 
 ### O37: family D's pages, the NLS and the 24 Hours Nürburgring (Task 3.b, the pages)
