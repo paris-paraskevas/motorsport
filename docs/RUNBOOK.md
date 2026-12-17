@@ -208,7 +208,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
 
 **When:** a merged change brings a new theme number: the `Version:` line of `wp-theme/paddock/style.css` on `next` is higher than the site's.
 
-**Last done:** by the operator on 8 December 2026, theme 0.1.29, steps 1 and 2 run as written by the desk session: a zip of 33 files, identical to the theme folder. The first upload left 0.1.28 on the site (WordPress's list of themes through its REST API, "paddock | 0.1.28 | active"; the stylesheet still dated 2 December), so nothing was published; the second, after the desk asked for step 5's "Replace installed with uploaded", took ("paddock | 0.1.29 | active"; the stylesheet's "Version: 0.1.29"). Before that on 2 December 2026, theme 0.1.28 (`docs/HANDOFF.md`, "family A on the site"); on 24 November 2026, theme 0.1.27, and on 19 November 2026, theme 0.1.26, steps 1 and 2 run as written by the desk session both times: a zip of 33 files, identical to the theme folder. The desk read the screens of steps 3, 4 and 6 on 18, 19 and 24 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
+**Last done:** by the operator on 16 December 2026, theme 0.1.30: the desk built the zip from `next` at 451c8804 (33 files, 1,053,989 bytes), and the site's stylesheet confirmed "Version: 0.1.30", Last-Modified 08:11:46 GMT (`docs/HANDOFF.md`, "family D on the site"). Before that on 8 December 2026, theme 0.1.29, steps 1 and 2 run as written by the desk session: a zip of 33 files, identical to the theme folder. The first upload left 0.1.28 on the site (WordPress's list of themes through its REST API, "paddock | 0.1.28 | active"; the stylesheet still dated 2 December), so nothing was published; the second, after the desk asked for step 5's "Replace installed with uploaded", took ("paddock | 0.1.29 | active"; the stylesheet's "Version: 0.1.29"). Before that on 2 December 2026, theme 0.1.28 (`docs/HANDOFF.md`, "family A on the site"); on 24 November 2026, theme 0.1.27, and on 19 November 2026, theme 0.1.26, steps 1 and 2 run as written by the desk session both times: a zip of 33 files, identical to the theme folder. The desk read the screens of steps 3, 4 and 6 on 18, 19 and 24 November 2026 in the site's WordPress 7.1.4. It has not seen the screen of step 5: the button's words are from WordPress's own code.
 
 1. With this folder on `next`, up to date, read the two numbers. The repository's:
 
@@ -418,7 +418,13 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
    npx tsx scripts/bundle-content.mts
    ```
 
-4. Look at the result: the dry run of "Publish pages from this computer", step 3, with the series' path.
+4. Look at the result: the dry run of "Publish pages from this computer", step 3, with the series' path. For a timetable edit in `sessions.json`, use a fetching dry run instead: `--from-ref` reads the old stored calendar and cannot verify the changed times. For Formula 2 (replace `f2` with the series' slug):
+
+   ```bash
+   MSYS_NO_PATHCONV=1 npx tsx scripts/wp-publish.mts --dry-run --out out/wp-pages --only /calendar/,/series/f2/
+   ```
+
+   Check that the log reads `calendar f2 OK` and that the rendered Calendar and weekend pages show the edited times. A STALE calendar does not verify the edit; resolve that before proceeding.
 5. Run the checks. Lint ends with 0 errors and 2 known warnings.
 
    ```bash
@@ -433,7 +439,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
    npm test
    ```
 
-6. Add what every pull request carries: the next free version in `package.json`, an entry in `CHANGELOG.md`, words for readers in `RELEASES.md`, and the pull request's own entry in `docs/pull-requests.md`.
+6. Add what every pull request carries: the next free version in `package.json` and both version fields in `package-lock.json` (the top-level `version` and `packages[""].version`), an entry in `CHANGELOG.md`, words for readers in `RELEASES.md`, and the pull request's own entry in `docs/pull-requests.md`.
 7. Commit, push the branch and open the pull request into `next`.
 
    ```bash
@@ -445,7 +451,7 @@ Not `/series/` alone, not `all` on GitHub, and not a run from this computer with
    ```
 
 8. After its review, squash-merge it into `next`. Never into `main`.
-9. Publish the series' path.
+9. Publish the series' path. For a timetable edit in `sessions.json`, first follow "Publish pages: a run on GitHub" with `only=/calendar/,/series/<slug>/` on the merged `next`: that fetching run updates `paddock-data` and publishes the changed timetable. Check its `calendar <slug> OK` line and the edited times on the site; a STALE calendar keeps the old times. Before any later publish from stored data, run `git fetch origin paddock-data` so `--from-ref origin/paddock-data` reads that run's calendar.
 
 *From: `CLAUDE.md`, "Laws" and "Landmines"; `docs/pull-requests.md`, its opening lines.*
 
