@@ -4,6 +4,23 @@ All notable changes to Paddock are recorded here. Newest first. This file is the
 
 > **Cross-cutting invariant (locked-in 2026-05-20):** the season-trend chart total for every driver MUST match the standings tab's points total for that driver. This applies to every series. If a series' results parser emits incomplete classifications (winners-only, top-10-only, partial), either (a) extend the parser to emit full per-driver per-round points, or (b) drop the trend chart for that series until full data is available. Do not ship a chart whose totals disagree with the standings tab — it actively erodes trust in the data layer.
 
+## 1.0.334 — 2026-12-17
+
+### Records and the hand-over to Codex (session 73, the desk)
+
+The desk's records since 14 Nov, kept on the local branch desk/records-2 (71 commits, `next` merged in sixteen times, last on 16 Dec), brought up as one PR with the hand-over of the work from Claude Code to Codex, on the operator's "Stop now" and "One hand-over PR" (17 Dec). No code, no content, no page changes.
+
+- `AGENTS.md`: the rules and the laws, moved from `CLAUDE.md` below the Next.js-managed block, which stays as it was. Codex reads this file and not `CLAUDE.md`: at most one instruction file a folder, `AGENTS.override.md`, then `AGENTS.md`, then configured fallbacks, 32 KiB by default, no import syntax (OpenAI's Codex documentation, read 17 Dec). A preamble says who reads the file and that the claude.ai pages stop on 17 Dec; mechanisms only Claude Code has are tagged "[Claude Code …]" (the hooks, the subagent models). Next.js 16.2.12's bundled `ai-agents.md`: text outside the `nextjs-agent-rules` markers is never overwritten.
+- `CLAUDE.md`: one line, `@AGENTS.md`, so Claude Code reads the same text.
+- `CONTRIBUTING.md`: its third point names `AGENTS.md` as the operating manual.
+- `docs/plan/rules.md`: § 13, the operator's working rules that Claude Code kept in its own memory, which other agents cannot read (33 rules in 13.a, 15 facts in 13.b, 13 notes not carried in 13.c); and the desk's change of 18 Nov, "Runs without AI" naming the runbook.
+- `docs/HANDOFF.md`: a new LATEST section, "Codex starts here": what to read first, the operator's standing word, what no longer guards the work (Claude Code's hooks; nothing on GitHub stops an agent from merging `next` into `main`), what stays outside the repo, the site at the stop, the order; and session 73's paragraphs of 2 to 17 Dec, the family D hand-over's questions and NOTED list among them.
+- `docs/plan/ledger.json` and the generated `docs/plan/components-programme.md`: session 73's evidence and the dated line of 17 Dec for the rules' move.
+- `docs/RUNBOOK.md`: new on `next`; the steps done by hand, started on 18 Nov on the operator's word.
+- `IDEAS.md`: the findings of 14 Nov to 17 Dec.
+- `docs/pull-requests.md`: this PR's entry.
+- Version 1.0.334, the next free number, `next` being at 1.0.333.
+
 ## 1.0.333 — 2026-12-16
 
 ### O37: the 24 Hours Nürburgring's result links open the organisers' amended final result
