@@ -1114,6 +1114,11 @@
    "date": "2026-12-03",
    "change": "O28’s lap chart waits out jolpi.ca’s 429 for as long as each answer asks, inside its four minutes (#1213, 1.0.323), where the plan had it stop at the first 429 for the run; O28’s line in docs/plan/components-programme.md now says so, since the code wins.",
    "word": "the operator, 2026-12-02 (session 73): “Push and merge” in the session “F1 lap chart: keep going after jolpi.ca’s 429”, which merged #1213 into next at 21:05 UTC (d73ab157)"
+  },
+  {
+   "date": "2026-12-17",
+   "change": "The rules and the laws move from CLAUDE.md into AGENTS.md, the file Codex reads (CLAUDE.md keeps one line, @AGENTS.md, so Claude Code reads the same text); mechanisms only Claude Code has are tagged “[Claude Code …]”. The operator’s working rules that Claude Code kept in its own memory move into docs/plan/rules.md § 13, and docs/HANDOFF.md opens with “Codex starts here”. The claude.ai pages (The Paddock Ledger, Where Paddock Stands, the Paddock Theme Log, How Paddock Runs) are not updated after 17 Dec: docs/HANDOFF.md and docs/plan/components-programme.md hold the record.",
+   "word": "the operator, 2026-12-17 (session 73): “Stop now” and “One hand-over PR”, answering where Claude’s work stops for Codex and how the hand-over goes"
   }
  ],
  "phases": {

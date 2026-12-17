@@ -4,6 +4,10 @@ What's new in Paddock Tracker. Newest first.
 
 Paddock is out of early access. Fifteen championships in one place, every session in your own time zone, and free to browse without an account — built in the open, by one person, over a hundred days.
 
+## 1.0.334 — 2026-12-17
+
+Behind the scenes: the project's own records brought up to date, and its working rules gathered in one place.
+
 ## 1.0.333 — 2026-12-16
 
 The 24 Hours Nürburgring's links to the official result now open the organisers' amended final result, printed on 29 November, where they opened the first print of June. Nothing in Paddock's own tables changes: the amended result moves no car, place or time.

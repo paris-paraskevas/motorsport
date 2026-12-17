@@ -6,7 +6,7 @@ Two-person codebase: Paris (paris-paraskevas) and Fotis. One rule is enforced, n
 
 1. Never push or merge into `main` yourself. Branch from `next` → PR into `next` → review → merge into `next`. Once a day the operator merges `next` into `main` with a merge commit, and that merge is the only deploy.
 2. Every PR needs an approving review before merge. (CI is intentionally not wired yet — see `IDEAS.md` Parked.)
-3. Read `CLAUDE.md` — the operating manual that humans and Claude both follow.
+3. Read `AGENTS.md` — the operating manual that humans and every agent follow (Claude Code reads it through `CLAUDE.md`).
 
 ## Where we work
 

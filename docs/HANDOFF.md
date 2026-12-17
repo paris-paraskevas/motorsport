@@ -6,7 +6,42 @@ This replaces the per-user memory handoff that lived at `~/.claude/projects/C--D
 
 ---
 
-## ⚡ Next session pickup — 2026-11-17 (LATEST, session 72 closed on the operator's word for a fresh context: Task 2 planned and run in three sessions, now wrapped up; Formula 3's rounds on the Calendar done (O32); Formula 1 through round 20 with its Pit wall, the Calendar with IndyCar's and NASCAR's timetables; #1193 to #1202 merged but #1200, which is open; family C's pages and #1202 not on the site yet; the home page stale since 20 Oct)
+## ⚡ Next session pickup — 2026-12-17 (LATEST: session 73 stops here, and the work continues with Codex)
+
+**Codex starts here.** On 17 Dec the operator chose to hand the work from Claude Code to Codex ("Stop now", "One hand-over PR"). Claude's last records commit before the hand-over is ad9f96f8 on `desk/records-2`; at the stop no pull request was open, no run or timer was pending and no other session was working. After the hand-over PR merges, `desk/records-2` is spent: records continue on a branch from `next`.
+
+**Read first, in this order.** `AGENTS.md` (the rules and the laws; Claude Code reads the same file through `CLAUDE.md`) · `docs/plan/rules.md`, whose § 13 holds the operator's working rules moved from Claude's memory · `docs/plan/ledger.json`, or its rendering `docs/plan/components-programme.md` (no decision-free slot is left: the next slot needs the operator's word) · this section, then the section below it from its "Session 73" paragraphs (2 to 17 Dec) · `docs/RUNBOOK.md` for every step done by hand · `IDEAS.md`. This file is about 1 MB: read it a section at a time, never whole.
+
+**The operator's standing word** (session 73, verbatim): "Then wait for my word: begin no work before it. Not without my word: any push, merge, publish run, theme upload, the old Next.js code, DNS, any prod write." And: "Never touch the learning worktree C:\Dev\Personal\Motorsport-learn."
+
+**What no longer guards the work.** Claude Code's six hooks (`.claude/settings.json`: push-guard, agent-model-guard, night-guard, stop-gates, session-start, pre-compact) do not run for Codex. GitHub sees the operator and the agent as one account: the ruleset on `main` requires the `from-next` check, so a pull request into `main` must come from `next`, but nothing on GitHub stops an agent using these credentials from merging `next` into `main`, which deploys. Only the operator merges into `main`; an agent never does. `CONTRIBUTING.md`'s opening still credits Claude's push guard with that.
+
+**What stays outside the repo.** The claude.ai pages The Paddock Ledger, Where Paddock Stands, the Paddock Theme Log and How Paddock Runs were Claude Code's and are not updated after 17 Dec; the operator can still read them, and the Theme Log keeps the steps of the checks listed below. The WordPress.com connector was Claude's: publish runs use the repo's scripts with `.env.wp` (WP_SITE_URL, WP_USER, WP_APP_PASSWORD; never print them), as `docs/RUNBOOK.md` describes. A new theme's test list goes into its PR's entry in `docs/pull-requests.md` and into this file. The family D hand-over note lived in Claude's side-session notes; everything in it is in the 17 Dec paragraph of the section below.
+
+**The site at the stop.** Private, in Coming Soon. Theme 0.1.30, uploaded by the operator on 16 Dec. The series list's fourteen series have their pages (families A, B, C and D, and Formula 1); rally, family E, is planned. `next` is at 1.0.333 before this PR, and everything merged into it is on the site.
+
+**Open on O37, family D.** Theme 0.1.31, the season tiles two a row on phones (the operator's "Two a row", 17 Dec), not built. Then the family D hand-over's questions 2 to 5 and its NOTED list, one at a time, each question with a picture (the 17 Dec paragraph below).
+
+**Waiting for the operator, in the order Claude suggested** (Where Paddock Stands, 16 Dec):
+1. Family C's Standings and Champions, on the site since 19 Nov: the operator's look, four steps (three on the phone) on the Theme Log.
+2. The home page: planned once the families are done (the operator's order of 17 Nov). Until then the front page is the draft of 20 Oct, which still names the United States Grand Prix of 23 to 25 October as this weekend.
+3. Las Vegas's Practice 1 (#1206): the operator's look, two steps on the Theme Log.
+4. Theme 0.1.27: the operator's look, three steps on the Theme Log.
+5. Family A: the operator's look, five steps on the Theme Log.
+6. Formula 1's 2026 title race (#1219): the operator's look, seven steps under 0.1.29 on the Theme Log.
+7. Family B's pages: the operator's check, five steps written on Where Paddock Stands (IndyCar rounds 12 and 7, Formula E round 14, NASCAR Cup race 33, the series list).
+8. Formula 2's and 3's disqualified drivers (#1218): the operator's check of Formula 2's Abu Dhabi Feature Race and its round's tab.
+9. A card to start: the publisher stops on an incomplete page list (proposed by #1212's session: check that the rows, the distinct pages and WordPress's own total agree, and write nothing when they do not).
+10. The second records PR: the hand-over PR is it.
+11. Session 72's ideas sorted a few at a time (`IDEAS.md`, 28 Oct to 17 Nov; the operator's own among them, a month chooser on the Calendar).
+12. The operator's check of rounds 19 and 20's Pit wall (six steps, handed over on 17 Nov).
+13. Housekeeping, each deletion on the operator's word: archive the finished sessions or keep them; delete the old desk/records branches, a scratch copy of the data and the stray second copy of the ledger page.
+
+**What the move to WordPress has left, in order** (Where Paddock Stands): rally, family E; the home page; the post and blog lists, About and privacy; the site plan's open decisions; pass 3, the data pages and the redirects; the control room, then the Studio; last, everything checked, then the operator's comments; the old stack deleted a week after the new site is stable, one thing at a time, each on the operator's word.
+
+---
+
+## ⚡ Next session pickup — 2026-11-17 (session 72 closed on the operator's word for a fresh context: Task 2 planned and run in three sessions, now wrapped up; Formula 3's rounds on the Calendar done (O32); Formula 1 through round 20 with its Pit wall, the Calendar with IndyCar's and NASCAR's timetables; #1193 to #1202 merged but #1200, which is open; family C's pages and #1202 not on the site yet; the home page stale since 20 Oct)
 
 **Session 73's opening corrections (17 Nov, about 10:30Z; each is also marked where it applies below).** (1) #1200 was merged at 10:09:10Z as 9174bf33 (1.0.312), on the operator's "Merge it" in Task 2.b's session, eight minutes before this section was written: nothing is open against `next`, and "but #1200, which is open" in the heading above no longer held. (2) A run for `/series/f1/` from `next` also writes `/series/`, whose cards link family C's pages since #1201: the second landmine below. On the operator's "Go" (17 Nov) family C's pages go on the site before the next Formula 1 run. (3) Where Paddock Stands dated from 27 Oct, not 12 Nov; it was rewritten and republished on 17 Nov (Version 2), the ledger page as version 104. Read on the site the same hour: theme 0.1.22 (the `Version:` line of the stylesheet it serves), the Coming Soon page for a signed-out visitor, `/calendar/` and `/series/` last written 17 Nov 07:59Z, the home page 20 Oct.
 

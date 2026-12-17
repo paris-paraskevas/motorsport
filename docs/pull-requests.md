@@ -14,6 +14,25 @@ How to read an entry: **Readers see** is what a visitor of paddock-tracker.com c
 
 Back-filled 24 September 2026 for #1029 to #1053 (23 and 24 September 2026), from `gh pr view`, each merge commit's `git show --stat`, and `CHANGELOG.md`.
 
+## #PR · 1.0.334 · records, and the hand-over to Codex · opened 2026-12-17 into `next` on the operator's word; the desk's branch `desk/records-2`, `next` merged in on 16 Dec (57d88e25)
+
+**The desk's records since 14 Nov, and the rules where Codex reads them.** On 17 Dec the operator chose to hand the work from Claude Code to Codex: "Stop now" and "One hand-over PR". Codex reads `AGENTS.md` and not `CLAUDE.md`, and could not see the operator's rules that Claude Code kept in its own memory; this PR moves both into the repo, opens the handoff with "Codex starts here", and brings up session 73's records.
+- **Readers see:** nothing.
+- **Editors get:** nothing.
+- **Files (14):**
+  - `AGENTS.md` · the rules and the laws, moved from `CLAUDE.md` below the Next.js block; a preamble; "[Claude Code …]" tags on the hooks and the subagent models.
+  - `CLAUDE.md` · one line, `@AGENTS.md`.
+  - `CONTRIBUTING.md` · the operating manual is `AGENTS.md`.
+  - `docs/plan/rules.md` · § 13, the operator's working rules moved from Claude Code's memory (33 + 15 entries, 13 not carried); "Runs without AI" names the runbook (18 Nov).
+  - `docs/HANDOFF.md` · the LATEST section "Codex starts here"; session 73's paragraphs of 2 to 17 Dec.
+  - `docs/plan/ledger.json`, `docs/plan/components-programme.md` · session 73's evidence; the dated line of 17 Dec.
+  - `docs/RUNBOOK.md` · new on `next`: the steps done by hand (from 18 Nov).
+  - `IDEAS.md` · the findings of 14 Nov to 17 Dec.
+  - `CHANGELOG.md`, `RELEASES.md`, `package.json`, `package-lock.json`, `docs/pull-requests.md` · 1.0.334, the next free number, `next` being at 1.0.333.
+- **Sources** (read 17 Dec): OpenAI's Codex documentation on `AGENTS.md` (https://developers.openai.com/codex/guides/agents-md, which redirects to https://learn.chatgpt.com/docs/agent-configuration/agents-md); Next.js 16.2.12's `node_modules/next/dist/docs/01-app/02-guides/ai-agents.md`, line 99.
+- **Verification** (17 Dec, after the last edit): `node docs/plan/render-ledger.mjs` → "127 slots"; `npx vitest run lib/design/plan-ledger.test.ts` → 6 passed; `package.json` and `package-lock.json` at 1.0.334; `AGENTS.md` 11,952 bytes, under Codex's 32 KiB; `CLAUDE.md` reads `@AGENTS.md`; the ledger's changes list ends with the dated line of 17 Dec (222 lines); no script, hook or test reads `CLAUDE.md`'s text (every hit in code is a comment, read with a search of the repo).
+- **Reviewed:** REVIEW.
+
 ## #1223 · 1.0.333 · O37 (the 24 Hours' result links open the organisers' amended result) · opened 2026-12-16 into `next` on the operator's "Yes, push"; built from `next` at 451c8804 (1.0.332) on the operator's "Yes, prepare it", the follow-up of the desk's runbook entry "After each Nordschleife race" (its step 10); reviewed before opening, and the review folded
 
 **The 24 Hours Nürburgring's result links open the organisers' amended final result.** The organisers printed the 2026 race's final result and class result again on 29 Nov and put them online on 8 Dec under new names (`…_Amended.pdf`); their results page links only those. The entry curated in #1220 cited the June print. Compared word for word, the amended prints change nothing the site shows, so only the two links and the print day move. Content only.
